@@ -1038,7 +1038,8 @@ class Notifier:
                 text = f"Payment check karein: {d.get('customer_name', '')} ji ne {seen_txt} ka screenshot bheja. Mismatch: {', '.join(why)}."
             out.append({"id": s.id, "state": d["state"], "text": text, "has_image": bool(d.get("image_sha256")),
                         "customer_name": d.get("customer_name", ""), "expected_paise": d.get("expected_paise", 0),
-                        "fields": {k: f.get(k) for k in ("payee_vpa", "amount_inr", "status", "utr_or_txn_id", "datetime", "app")},
+                        "fields": {k: f.get(k) for k in ("payee_vpa", "payee_name", "amount_inr", "status", "utr_or_txn_id",
+                                                         "datetime", "app")},
                         "checks_failed": d.get("checks_failed", []),
                         "customer_id": d["customer_id"], "created_at": d["created_at"].isoformat()})
         return sorted(out, key=lambda x: x["created_at"])

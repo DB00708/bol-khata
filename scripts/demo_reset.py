@@ -67,7 +67,12 @@ async def reset(db, shop: str) -> None:
         async for d in shop_ref.collection(sub).stream():
             await d.reference.delete()
     await delete_where(db, "pay_tokens", "shop_id", shop)
+    # Keep shop settings the seed does not know about (registered payee bank names, owner name): they are
+    # set by hand in Firestore and are private, so they are never in the repo.
+    keep = {k: v for k, v in ((await shop_ref.get()).to_dict() or {}).items() if k in ("payee_bank_names", "owner_name")}
     await seed(db, shop, reset=True, with_phone=True)
+    if keep:
+        await shop_ref.set(keep, merge=True)
     from google.cloud import firestore as _fs
     async for c in shop_ref.collection("customers").stream():
         await c.reference.update({k: _fs.DELETE_FIELD for k in ("pay_opened_at", "pay_opened_amount_paise", "pay_token")
