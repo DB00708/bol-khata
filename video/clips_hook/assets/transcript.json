@@ -1,0 +1,422 @@
+[
+  {
+    "id": "w0",
+    "text": "My",
+    "start": 0,
+    "end": 0.16
+  },
+  {
+    "id": "w1",
+    "text": "nani",
+    "start": 0.16,
+    "end": 0.48
+  },
+  {
+    "id": "w2",
+    "text": "bought",
+    "start": 0.72,
+    "end": 0.88
+  },
+  {
+    "id": "w3",
+    "text": "her",
+    "start": 0.88,
+    "end": 1.04
+  },
+  {
+    "id": "w4",
+    "text": "medicines",
+    "start": 1.04,
+    "end": 1.44
+  },
+  {
+    "id": "w5",
+    "text": "on",
+    "start": 1.44,
+    "end": 1.6
+  },
+  {
+    "id": "w6",
+    "text": "Kata",
+    "start": 1.6,
+    "end": 2
+  },
+  {
+    "id": "w7",
+    "text": "from",
+    "start": 2.4,
+    "end": 2.64
+  },
+  {
+    "id": "w8",
+    "text": "the",
+    "start": 2.64,
+    "end": 2.8
+  },
+  {
+    "id": "w9",
+    "text": "same",
+    "start": 2.8,
+    "end": 3.04
+  },
+  {
+    "id": "w10",
+    "text": "chemist",
+    "start": 3.04,
+    "end": 3.6
+  },
+  {
+    "id": "w11",
+    "text": "for",
+    "start": 3.6,
+    "end": 3.84
+  },
+  {
+    "id": "w12",
+    "text": "two",
+    "start": 3.84,
+    "end": 3.92
+  },
+  {
+    "id": "w13",
+    "text": "and",
+    "start": 4.08,
+    "end": 4.24
+  },
+  {
+    "id": "w14",
+    "text": "a",
+    "start": 4.24,
+    "end": 4.32
+  },
+  {
+    "id": "w15",
+    "text": "half",
+    "start": 4.32,
+    "end": 4.64
+  },
+  {
+    "id": "w16",
+    "text": "years.",
+    "start": 4.64,
+    "end": 5.36
+  },
+  {
+    "id": "w17",
+    "text": "Her",
+    "start": 5.36,
+    "end": 5.6
+  },
+  {
+    "id": "w18",
+    "text": "bill",
+    "start": 5.6,
+    "end": 6
+  },
+  {
+    "id": "w19",
+    "text": "was",
+    "start": 6,
+    "end": 6.16
+  },
+  {
+    "id": "w20",
+    "text": "usually",
+    "start": 6.16,
+    "end": 6.56
+  },
+  {
+    "id": "w21",
+    "text": "around",
+    "start": 6.56,
+    "end": 6.96
+  },
+  {
+    "id": "w22",
+    "text": "9,000",
+    "start": 6.96,
+    "end": 7.6
+  },
+  {
+    "id": "w23",
+    "text": "rupees.",
+    "start": 7.68,
+    "end": 8.56
+  },
+  {
+    "id": "w24",
+    "text": "One",
+    "start": 8.56,
+    "end": 8.88
+  },
+  {
+    "id": "w25",
+    "text": "month",
+    "start": 8.88,
+    "end": 9.2
+  },
+  {
+    "id": "w26",
+    "text": "he",
+    "start": 9.2,
+    "end": 9.28
+  },
+  {
+    "id": "w27",
+    "text": "asked",
+    "start": 9.44,
+    "end": 9.68
+  },
+  {
+    "id": "w28",
+    "text": "for",
+    "start": 9.68,
+    "end": 9.84
+  },
+  {
+    "id": "w29",
+    "text": "twelve.",
+    "start": 9.84,
+    "end": 10.72
+  },
+  {
+    "id": "w30",
+    "text": "Neither",
+    "start": 10.72,
+    "end": 11.2
+  },
+  {
+    "id": "w31",
+    "text": "of",
+    "start": 11.2,
+    "end": 11.28
+  },
+  {
+    "id": "w32",
+    "text": "them",
+    "start": 11.28,
+    "end": 11.52
+  },
+  {
+    "id": "w33",
+    "text": "had",
+    "start": 11.52,
+    "end": 11.76
+  },
+  {
+    "id": "w34",
+    "text": "proof.",
+    "start": 11.76,
+    "end": 12.56
+  },
+  {
+    "id": "w35",
+    "text": "It",
+    "start": 12.56,
+    "end": 12.8
+  },
+  {
+    "id": "w36",
+    "text": "took",
+    "start": 12.8,
+    "end": 13.12
+  },
+  {
+    "id": "w37",
+    "text": "90",
+    "start": 13.12,
+    "end": 13.6
+  },
+  {
+    "id": "w38",
+    "text": "minutes",
+    "start": 13.6,
+    "end": 13.92
+  },
+  {
+    "id": "w39",
+    "text": "of",
+    "start": 13.92,
+    "end": 14.08
+  },
+  {
+    "id": "w40",
+    "text": "old",
+    "start": 14.08,
+    "end": 14.4
+  },
+  {
+    "id": "w41",
+    "text": "prescriptions",
+    "start": 14.4,
+    "end": 15.04
+  },
+  {
+    "id": "w42",
+    "text": "to",
+    "start": 15.04,
+    "end": 15.2
+  },
+  {
+    "id": "w43",
+    "text": "agree",
+    "start": 15.2,
+    "end": 15.52
+  },
+  {
+    "id": "w44",
+    "text": "on",
+    "start": 15.52,
+    "end": 15.68
+  },
+  {
+    "id": "w45",
+    "text": "9,500.",
+    "start": 15.68,
+    "end": 17.36
+  },
+  {
+    "id": "w46",
+    "text": "He",
+    "start": 17.36,
+    "end": 17.68
+  },
+  {
+    "id": "w47",
+    "text": "apologized,",
+    "start": 17.68,
+    "end": 18.8
+  },
+  {
+    "id": "w48",
+    "text": "but",
+    "start": 18.8,
+    "end": 18.96
+  },
+  {
+    "id": "w49",
+    "text": "she",
+    "start": 18.96,
+    "end": 19.28
+  },
+  {
+    "id": "w50",
+    "text": "never",
+    "start": 19.28,
+    "end": 19.52
+  },
+  {
+    "id": "w51",
+    "text": "trusted",
+    "start": 19.52,
+    "end": 20
+  },
+  {
+    "id": "w52",
+    "text": "that",
+    "start": 20,
+    "end": 20.16
+  },
+  {
+    "id": "w53",
+    "text": "book",
+    "start": 20.16,
+    "end": 20.48
+  },
+  {
+    "id": "w54",
+    "text": "again.",
+    "start": 20.48,
+    "end": 21.12
+  },
+  {
+    "id": "w55",
+    "text": "So",
+    "start": 21.12,
+    "end": 21.36
+  },
+  {
+    "id": "w56",
+    "text": "I",
+    "start": 21.36,
+    "end": 21.52
+  },
+  {
+    "id": "w57",
+    "text": "built",
+    "start": 21.52,
+    "end": 21.84
+  },
+  {
+    "id": "w58",
+    "text": "Bol",
+    "start": 21.84,
+    "end": 22.16
+  },
+  {
+    "id": "w59",
+    "text": "Kata,",
+    "start": 22.48,
+    "end": 23.2
+  },
+  {
+    "id": "w60",
+    "text": "a",
+    "start": 23.2,
+    "end": 23.36
+  },
+  {
+    "id": "w61",
+    "text": "ledger",
+    "start": 23.36,
+    "end": 24
+  },
+  {
+    "id": "w62",
+    "text": "where",
+    "start": 24,
+    "end": 24.32
+  },
+  {
+    "id": "w63",
+    "text": "every",
+    "start": 24.4,
+    "end": 24.8
+  },
+  {
+    "id": "w64",
+    "text": "entry",
+    "start": 24.8,
+    "end": 25.28
+  },
+  {
+    "id": "w65",
+    "text": "has",
+    "start": 25.28,
+    "end": 25.44
+  },
+  {
+    "id": "w66",
+    "text": "both",
+    "start": 25.44,
+    "end": 25.68
+  },
+  {
+    "id": "w67",
+    "text": "voices",
+    "start": 25.68,
+    "end": 26.16
+  },
+  {
+    "id": "w68",
+    "text": "as",
+    "start": 26.16,
+    "end": 26.4
+  },
+  {
+    "id": "w69",
+    "text": "proof.",
+    "start": 26.4,
+    "end": 26.8
+  }
+]

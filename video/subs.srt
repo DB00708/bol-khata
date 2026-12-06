@@ -1,51 +1,27 @@
 1
-00:00:05,800 --> 00:00:10,100
-{\an8}Owner: "It's written in my copy!"
+00:00:00,400 --> 00:00:05,300
+My nani bought her medicines on khata from the same chemist for two and a half years.
 
 2
-00:00:15,300 --> 00:00:20,000
-Owner: "Ramesh Sharma ji, 200 rupees of atta on credit."
+00:00:05,600 --> 00:00:08,500
+Her bill was usually around ₹9,000.
 
 3
-00:00:20,000 --> 00:00:25,500
-Gemini reads the entry back. The model only proposes; nothing is written yet.
+00:00:08,900 --> 00:00:10,900
+One month he asked for ₹12,000.
 
 4
-00:00:25,500 --> 00:00:29,500
-Customer: "Yes, 200 is right."
+00:00:11,100 --> 00:00:12,800
+Neither of them had proof.
 
 5
-00:00:29,500 --> 00:00:34,500
-Code writes the entry only after the customer's own voice confirms the amount.
+00:00:12,900 --> 00:00:17,500
+It took 90 minutes of old prescriptions to agree on ₹9,500.
 
 6
-00:00:34,500 --> 00:00:42,800
-A WhatsApp receipt in plain words: time, item, amount. Two buttons: "Sahi hai" (right) or "Galat hai" (wrong).
+00:00:17,700 --> 00:00:21,200
+He apologised. But she never trusted that book again.
 
 7
-00:00:43,000 --> 00:00:47,000
-The customer taps "Galat hai" (wrong).
-
-8
-00:00:47,000 --> 00:00:57,000
-The whole exchange comes back as one voice note: the owner's words, a tone, the customer's own "yes". The Rs 200 is held aside, not billed.
-
-9
-00:00:57,000 --> 00:01:01,500
-After hearing it: "Haan, sahi hai" (yes, it's right).
-
-10
-00:01:01,500 --> 00:01:07,800
-The entry counts again. The Pay button asks only for confirmed entries. Disputes are resolved, never deleted.
-
-11
-00:01:08,000 --> 00:01:15,800
-"Pay karein" opens UPI with the shop's ID and the confirmed amount filled in.
-
-12
-00:01:16,000 --> 00:01:21,000
-The customer sends the payment screenshot. Gemini reads it; code checks payee, amount, time and a fresh UTR.
-
-13
-00:01:21,000 --> 00:01:29,300
-The shopkeeper verifies every payment on the dashboard. "Gupta ji ne payment confirm kar diya" (Gupta ji confirmed the payment).
+00:00:21,500 --> 00:00:27,400
+So I built Bol Khata: a ledger where every entry has both voices as proof.

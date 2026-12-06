@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root {
+        --ground: #f6f3ec;
+        --brand: #1f3a2e;
+        --ink: #1d1d1b;
+        --muted: #6b6a64;
+        --paper: #fffdf6;
+        --line: #d9d4c7;
+        --red: #b3261e;
+        --green: #2e7d4f;
+        --font-display: "Inter", sans-serif;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: var(--ground); }
+      #root { position: relative; width: 100%; height: 100%; font-family: var(--font-display); color: var(--ink); }
+      .abs { position: absolute; }
+      #khata { left: 220px; top: 150px; width: 860px; height: 700px; }
+      #page { width: 100%; height: 100%; background: var(--paper); border: 2px solid var(--line); border-radius: 18px;
+        box-shadow: 0 18px 40px rgba(31, 58, 46, 0.12); padding: 52px 64px; position: relative; }
+      #page h2 { font-size: 40px; color: var(--brand); font-weight: 700; margin-bottom: 8px; letter-spacing: -0.01em; }
+      #page .sub { font-size: 26px; color: var(--muted); margin-bottom: 26px; }
+      .row { display: flex; justify-content: space-between; font-size: 36px; padding: 18px 0; border-bottom: 2px dashed var(--line); }
+      .row .amt { font-weight: 700; position: relative; }
+      #r5 { color: var(--red); }
+      #strike { position: absolute; left: -8px; right: -8px; top: 50%; height: 5px; background: var(--ink); transform-origin: left center; }
+      #fix { position: absolute; right: calc(100% + 26px); top: 0; font-size: 40px; color: var(--green); font-weight: 800; white-space: nowrap; }
+      #stamp { left: 470px; top: 430px; font-size: 64px; font-weight: 900; color: var(--red); border: 7px solid var(--red);
+        border-radius: 16px; padding: 10px 30px; letter-spacing: 0.06em; transform: rotate(-9deg); background: rgba(255,253,246,0.85); }
+      #note { left: 220px; top: 80px; font-size: 26px; color: var(--muted); }
+      #avg { left: 1140px; top: 300px; width: 560px; }
+      .chip { font-size: 30px; color: var(--muted); font-weight: 700; margin-bottom: 12px; }
+      .big { font-size: 96px; font-weight: 900; letter-spacing: -0.03em; }
+      #ask { left: 1140px; top: 520px; width: 600px; }
+      #ask .big { color: var(--red); }
+      /* prescriptions + timer */
+      .rx { width: 300px; height: 190px; background: #ffffff; border: 2px solid var(--line); border-radius: 12px;
+        box-shadow: 0 10px 24px rgba(0,0,0,0.08); padding: 22px 26px; font-size: 26px; color: var(--muted); }
+      .rx b { display: block; font-size: 40px; color: var(--brand); margin-bottom: 10px; }
+      .rx i { display: block; height: 12px; margin: 10px 0; background: var(--line); border-radius: 6px; }
+      #rx1 { left: 1180px; top: 250px; transform: rotate(-6deg); }
+      #rx2 { left: 1300px; top: 330px; transform: rotate(5deg); }
+      #rx3 { left: 1210px; top: 430px; transform: rotate(-2deg); }
+      #rx4 { left: 1360px; top: 520px; transform: rotate(8deg); }
+      #timer { left: 1150px; top: 770px; width: 760px; white-space: nowrap; font-size: 44px; font-weight: 800; color: var(--ink); }
+      #timer span { color: var(--red); }
+      /* turn */
+      #dark { left: 0; top: 0; width: 1920px; height: 1080px; background: var(--brand); }
+      #name { left: 0; width: 1920px; top: 250px; text-align: center; font-size: 150px; font-weight: 900; color: #f6f3ec; letter-spacing: -0.03em; }
+      #tag { left: 0; width: 1920px; top: 460px; text-align: center; font-size: 46px; color: #dfe9e2; }
+      .voice { width: 1100px; left: 410px; height: 96px; display: flex; align-items: center; gap: 28px; }
+      .voice .lbl { width: 300px; font-size: 32px; font-weight: 700; color: #f6f3ec; text-align: right; }
+      .voice .wave { flex: 1; height: 96px; display: flex; align-items: center; gap: 7px; }
+      .voice .wave i { display: block; width: 10px; border-radius: 5px; background: #8fd1a8; }
+      #v1 { top: 600px; }
+      #v2 { top: 720px; }
+      #v2 .wave i { background: #f2c46d; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="28" data-width="1920" data-height="1080">
+      <audio id="vo" class="clip" data-start="0.4" data-duration="26.9" src="assets/vo.wav" data-track-index="20"></audio>
+      <div id="khata" class="abs clip" data-start="0" data-duration="21.6" data-track-index="0">
+        <div id="page">
+          <h2>Medicine khata</h2>
+          <div class="sub">Same chemist · 2½ years</div>
+          <div class="row" id="r1"><span>January</span><span class="amt">₹8,900</span></div>
+          <div class="row" id="r2"><span>February</span><span class="amt">₹9,150</span></div>
+          <div class="row" id="r3"><span>March</span><span class="amt">₹8,980</span></div>
+          <div class="row" id="r4"><span>April</span><span class="amt">₹9,070</span></div>
+          <div class="row" id="r5"><span>May</span><span class="amt">₹12,000<i id="strike"></i><em id="fix" style="font-style:normal">₹9,500</em></span></div>
+        </div>
+      </div>
+      <div id="note" class="abs clip" data-start="0.4" data-duration="21.1" data-track-index="14">Illustration of a true story</div>
+      <div id="avg" class="abs clip" data-start="7.2" data-duration="5.6" data-track-index="1">
+        <div id="avgin"><div class="chip">Usual monthly bill</div><div class="big">~₹9,000</div></div>
+      </div>
+      <div id="ask" class="abs clip" data-start="10.1" data-duration="2.7" data-track-index="2">
+        <div id="askin"><div class="chip">One month he asked for</div><div class="big">₹12,000</div></div>
+      </div>
+      <div id="stamp" class="abs clip" data-start="11.9" data-duration="1.4" data-track-index="3"><div id="stampin">NO PROOF</div></div>
+      <div id="rx1" class="abs clip rx" data-start="12.9" data-duration="8.7" data-track-index="4"><b>Rx</b><i></i><i style="width:70%"></i><i style="width:50%"></i></div>
+      <div id="rx2" class="abs clip rx" data-start="13.3" data-duration="8.3" data-track-index="5"><b>Rx</b><i style="width:80%"></i><i></i><i style="width:40%"></i></div>
+      <div id="rx3" class="abs clip rx" data-start="13.7" data-duration="7.9" data-track-index="6"><b>Rx</b><i></i><i style="width:60%"></i><i style="width:75%"></i></div>
+      <div id="rx4" class="abs clip rx" data-start="14.1" data-duration="7.5" data-track-index="7"><b>Rx</b><i style="width:65%"></i><i></i><i style="width:45%"></i></div>
+      <div id="timer" class="abs clip" data-start="13.3" data-duration="8.3" data-track-index="8"><div id="timerin">Sorting old prescriptions: <span id="mins">0</span> min</div></div>
+      <div id="dark" class="abs clip" data-start="21.5" data-duration="6.5" data-track-index="9"></div>
+      <div id="name" class="abs clip" data-start="22.1" data-duration="5.9" data-track-index="10"><div id="namein">Bol Khata</div></div>
+      <div id="tag" class="abs clip" data-start="23.6" data-duration="4.4" data-track-index="11"><div id="tagin">Every entry has both voices as proof.</div></div>
+      <div id="v1" class="abs clip voice" data-start="25.0" data-duration="3.0" data-track-index="12">
+        <div class="lbl">Shopkeeper</div><div class="wave" id="w1"></div>
+      </div>
+      <div id="v2" class="abs clip voice" data-start="25.6" data-duration="2.4" data-track-index="13">
+        <div class="lbl">Customer</div><div class="wave" id="w2"></div>
+      </div>
+    </div>
+    <script>
+      // deterministic waveform bars
+      function bars(id, seed) {
+        const el = document.getElementById(id);
+        let s = seed;
+        for (let i = 0; i < 56; i++) {
+          s = (s * 9301 + 49297) % 233280;
+          const h = 14 + Math.round((s / 233280) * 70 * Math.abs(Math.sin(i / 5)) + 6);
+          const b = document.createElement("i");
+          b.style.height = h + "px";
+          el.appendChild(b);
+        }
+      }
+      bars("w1", 7);
+      bars("w2", 31);
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#page", { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, ease: "power3.out" }, 0);
+      ["#r1", "#r2", "#r3", "#r4"].forEach((id, i) =>
+        tl.fromTo(id, { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: 0.35, ease: "power2.out" }, 0.6 + i * 0.45));
+      tl.fromTo("#r5", { opacity: 0 }, { opacity: 0, duration: 0.01 }, 0);
+      tl.fromTo("#avgin", { opacity: 0, x: 40 }, { opacity: 1, x: 0, duration: 0.5, ease: "power3.out" }, 7.2);
+      tl.fromTo("#r5", { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: 0.4, ease: "power2.out" }, 9.3);
+      tl.fromTo("#askin", { opacity: 0, x: 40 }, { opacity: 1, x: 0, duration: 0.45, ease: "power3.out" }, 10.1);
+      tl.fromTo("#stampin", { opacity: 0, scale: 1.6 }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2)" }, 11.9);
+      ["#rx1", "#rx2", "#rx3", "#rx4"].forEach((id, i) =>
+        tl.fromTo(id, { opacity: 0, y: -60 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 12.9 + i * 0.4));
+      tl.fromTo("#timerin", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 13.3);
+      const counter = { v: 0 };
+      tl.fromTo(counter, { v: 0 }, { v: 90, duration: 2.6, ease: "power1.inOut",
+        onUpdate: () => { document.getElementById("mins").textContent = Math.round(counter.v); } }, 13.4);
+      tl.set("#strike", { scaleX: 0 }, 0);
+      tl.set("#fix", { opacity: 0 }, 0);
+      tl.to("#strike", { scaleX: 1, duration: 0.35, ease: "power2.out" }, 15.9);
+      tl.fromTo("#fix", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" }, 16.1);
+      // "never trusted that book again": the book drains and recedes
+      tl.to("#page", { filter: "grayscale(1)", opacity: 0.45, scale: 0.95, duration: 1.6, ease: "power1.inOut" }, 19.2);
+      tl.to(["#rx1", "#rx2", "#rx3", "#rx4", "#timerin"], { opacity: 0, duration: 1.0 }, 19.2);
+      tl.fromTo("#dark", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.in" }, 21.5);
+      tl.fromTo("#namein", { opacity: 0, y: 30, scale: 1.04 }, { opacity: 1, y: 0, scale: 1, duration: 0.9, ease: "power3.out" }, 22.1);
+      tl.fromTo("#tagin", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" }, 23.6);
+      tl.fromTo("#v1", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.5, ease: "power2.out" }, 25.0);
+      tl.fromTo("#v2", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.5, ease: "power2.out" }, 25.6);
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

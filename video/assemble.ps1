@@ -1,95 +1,81 @@
-# Bol Khata demo video: join the 3 AI clips and the 4 real takes, burn in English subtitles, cap at 2:00.
+# Bol Khata demo video: join the 4 segments, lay the music bed, burn the hook captions, cap at 2:00.
 #
-# Put your takes in video/raw/ as take1..take4.<ext> (mp4, mov, mkv, any size or shape).
 # Run from anywhere:   powershell -ExecutionPolicy Bypass -File video/assemble.ps1
-# Trim dead time at the start of a take:   ... -Take1Start 2.5 -Take2Start 1.0
-# Test the cut without takes (green slates):   ... -Placeholder
 #
-# Layout (default lengths): 0:00 hook (AI, 15 s) | 0:15 take 1 credit (28 s) | 0:43 take 2 dispute (25 s)
-#   | 1:08 take 3 Pay (8 s) | 1:16 take 4 screenshot (13.5 s)
-#   | 1:29.5 architecture + GE (AI, 15 s) | 1:44.5 impact + end card (AI, 15 s) = 1:59.5
-# If you change a -TakeNLen, move the matching cues in subs.srt by the same amount.
+# Segments (play order):
+#   ai/a_hook_nani.mp4     28.0 s  Nani story, Gemini TTS narration     (HyperFrames project clips_hook)
+#   raw/demo_part.mp4      56.9 s  real footage: phone + dashboard      (HyperFrames project raw/clips_demo, local only)
+#   ai/b_arch_ge.mp4       15.0 s  architecture + Gemini Enterprise     (clips_b)
+#   ai/c_impact_end.mp4    15.0 s  measured numbers + end card          (clips_c)
+# Music: raw/music/m1_tension.wav, m2_warm.wav, m3_resolve.wav (Google Lyria 2 on Vertex AI, see video/MUSIC.md).
+# raw/ is gitignored: real footage and private recordings never go into the repo.
 param(
-  [double]$Take1Start = 0,
-  [double]$Take1Len = 28,
-  [double]$Take2Start = 0,
-  [double]$Take2Len = 25,
-  [double]$Take3Start = 0,
-  [double]$Take3Len = 8,
-  [double]$Take4Start = 0,
-  [double]$Take4Len = 13.5,
   [string]$Out = "out/bolkhata_demo.mp4",
-  [switch]$Placeholder,
-  [switch]$NoSubs
+  [double]$MusicGain = 0.16,
+  [switch]$NoSubs,
+  [switch]$NoMusic
 )
 $ErrorActionPreference = "Stop"
 Set-Location $PSScriptRoot
 foreach ($tool in "ffmpeg", "ffprobe") {
   if (-not (Get-Command $tool -ErrorAction SilentlyContinue)) { throw "$tool is not on PATH" }
 }
-
-function Find-Take([string]$name) {
-  $f = Get-ChildItem -Path raw -File -ErrorAction SilentlyContinue | Where-Object { $_.BaseName -eq $name } | Select-Object -First 1
-  if ($f) { return $f.FullName }
-  if ($Placeholder) { return $null }
-  throw "video/raw/$name.* not found. Record it (see RECORDING.md) or run with -Placeholder."
-}
-function Test-Audio([string]$path) {
-  $a = & ffprobe -v error -select_streams a -show_entries stream=index -of csv=p=0 $path
-  return [bool]$a
-}
-
-# segments in play order: file (or $null for a slate), start, length
-$segs = @(
-  @{ f = (Resolve-Path "ai/a_hook.mp4").Path;      s = 0;           l = 15 },
-  @{ f = (Find-Take "take1");                      s = $Take1Start; l = $Take1Len; slate = "TAKE 1" },
-  @{ f = (Find-Take "take2");                      s = $Take2Start; l = $Take2Len; slate = "TAKE 2" },
-  @{ f = (Find-Take "take3");                      s = $Take3Start; l = $Take3Len; slate = "TAKE 3" },
-  @{ f = (Find-Take "take4");                      s = $Take4Start; l = $Take4Len; slate = "TAKE 4" },
-  @{ f = (Resolve-Path "ai/b_arch_ge.mp4").Path;   s = 0;           l = 15 },
-  @{ f = (Resolve-Path "ai/c_impact_end.mp4").Path; s = 0;          l = 15 }
-)
-$total = ($segs | ForEach-Object { $_.l } | Measure-Object -Sum).Sum
-if ($total -gt 120) { Write-Warning "segments add up to $total s; the output is cut at 120 s" }
+$segs = @("ai/a_hook_nani.mp4", "raw/demo_part.mp4", "ai/b_arch_ge.mp4", "ai/c_impact_end.mp4")
+foreach ($s in $segs) { if (-not (Test-Path $s)) { throw "$s not found" } }
+$inv = [Globalization.CultureInfo]::InvariantCulture
+function Get-Dur([string]$p) { [double]::Parse((& ffprobe -v error -show_entries format=duration -of csv=p=0 $p), $inv) }
+function F([double]$x) { $x.ToString("0.###", $inv) }
+function Test-Audio([string]$p) { [bool](& ffprobe -v error -select_streams a -show_entries stream=index -of csv=p=0 $p) }
 
 $inputs = @()
 $filters = @()
-$i = 0
-$k = 0
-foreach ($seg in $segs) {
-  $L = $seg.l.ToString([Globalization.CultureInfo]::InvariantCulture)
-  $S = $seg.s.ToString([Globalization.CultureInfo]::InvariantCulture)
-  $fit = "fps=30,scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2:color=0xf6f3ec,setsar=1,format=yuv420p"
-  if ($null -eq $seg.f) {
-    $inputs += @("-f", "lavfi", "-t", $L, "-i", "color=c=0x1f3a2e:s=1920x1080:r=30")
-    $filters += "[$($i):v]drawtext=text='$($seg.slate) goes here':fontcolor=white:fontsize=90:x=(w-tw)/2:y=(h-th)/2,format=yuv420p,setsar=1[v$k]"
-    $filters += "anullsrc=r=48000:cl=stereo,atrim=duration=$L[a$k]"
+$t = 0.0
+$starts = @()
+for ($i = 0; $i -lt $segs.Count; $i++) {
+  $s = $segs[$i]; $d = Get-Dur $s; $starts += $t
+  $inputs += @("-i", $s)
+  $filters += "[$($i):v]fps=30,scale=1920:1080,setsar=1,format=yuv420p[v$i]"
+  if (Test-Audio $s) {
+    $filters += "[$($i):a]aresample=48000,aformat=channel_layouts=stereo,apad=whole_dur=$(F $d),atrim=duration=$(F $d)[a$i]"
   } else {
-    $inputs += @("-i", $seg.f)
-    $filters += "[$($i):v]trim=start=$($S):duration=$L,setpts=PTS-STARTPTS,$fit[v$k]"
-    if (Test-Audio $seg.f) {
-      $filters += "[$($i):a]atrim=start=$($S):duration=$L,asetpts=PTS-STARTPTS,aresample=48000,aformat=channel_layouts=stereo,apad=whole_dur=$L[a$k]"
-    } else {
-      $filters += "anullsrc=r=48000:cl=stereo,atrim=duration=$L[a$k]"
-    }
+    $filters += "anullsrc=r=48000:cl=stereo,atrim=duration=$(F $d)[a$i]"
   }
-  $i++
-  $k++
+  $t += $d
 }
-$pairs = (0..($k - 1) | ForEach-Object { "[v$_][a$_]" }) -join ""
-$filters += "$($pairs)concat=n=$($k):v=1:a=1[vc][ac]"
-$filters += "[ac]loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[a]"
+$total = $t
+$n = $segs.Count
+$pairs = (0..($n - 1) | ForEach-Object { "[v$_][a$_]" }) -join ""
+$filters += "$($pairs)concat=n=$($n):v=1:a=1[vc][dialog]"
+
+if ($NoMusic) {
+  $filters += "[dialog]anull[mix]"
+} else {
+  # m1 under the story, silent at the turn (21.5 s); m2 (looped once) under the product; m3 from the architecture card on.
+  $demoStart = $starts[1]; $archStart = $starts[2]
+  $k = $n
+  $inputs += @("-i", "raw/music/m1_tension.wav", "-i", "raw/music/m2_warm.wav", "-i", "raw/music/m2_warm.wav", "-i", "raw/music/m3_resolve.wav")
+  $m2Len = $archStart + 1.5 - 22.0
+  $filters += "[$($k):a]atrim=0:21.6,afade=t=in:d=1.5,afade=t=out:st=19.4:d=2.2,asetpts=PTS-STARTPTS[m1]"
+  $filters += "[$($k+1):a][$($k+2):a]acrossfade=d=3[m2l]"
+  $filters += "[m2l]atrim=0:$(F $m2Len),afade=t=in:d=1.2,afade=t=out:st=$(F ($m2Len-1.5)):d=1.5,adelay=22000|22000[m2]"
+  $m3Len = $total - $archStart
+  $filters += "[$($k+3):a]atrim=0:$(F $m3Len),afade=t=in:d=1.5,afade=t=out:st=$(F ($m3Len-2.5)):d=2.5,adelay=$([int]($archStart*1000))|$([int]($archStart*1000))[m3]"
+  # duck the bed under the dispute voice note (demo 13.1 to 20.3 s)
+  $vs = $demoStart + 12.9; $ve = $demoStart + 20.6
+  $filters += "[m1][m2][m3]amix=inputs=3:normalize=0,atrim=duration=$(F $total),volume='if(between(t,$(F $vs),$(F $ve)),0.25,1)':eval=frame,volume=$(F $MusicGain)[bed]"
+  $filters += "[dialog][bed]amix=inputs=2:normalize=0:duration=first[mix]"
+}
+$filters += "[mix]loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[a]"
 if ($NoSubs) {
   $filters += "[vc]null[v]"
 } else {
-  $style = "FontName=Arial,FontSize=11,PrimaryColour=&H00FFFFFF,OutlineColour=&H99000000,BorderStyle=3,Outline=6,Shadow=0,MarginV=34"
+  $style = "FontName=Arial,FontSize=13,PrimaryColour=&H00FFFFFF,OutlineColour=&H99000000,BorderStyle=3,Outline=5,Shadow=0,MarginV=28"
   $filters += "[vc]subtitles=subs.srt:force_style='$style'[v]"
 }
-
 New-Item -ItemType Directory -Force -Path (Split-Path $Out) | Out-Null
 $graph = $filters -join ";"
 & ffmpeg -y -v error -stats @inputs -filter_complex $graph -map "[v]" -map "[a]" `
-  -c:v libx264 -preset medium -crf 18 -c:a aac -b:a 160k -t 120 -movflags +faststart $Out
+  -c:v libx264 -preset medium -crf 18 -c:a aac -b:a 192k -t 120 -movflags +faststart $Out
 if ($LASTEXITCODE -ne 0) { throw "ffmpeg failed ($LASTEXITCODE)" }
-$dur = & ffprobe -v error -show_entries format=duration -of csv=p=0 $Out
-Write-Host "wrote $Out  duration $([math]::Round([double]$dur, 2)) s (limit 120)"
+$dur = Get-Dur $Out
+Write-Host "wrote $Out  duration $([math]::Round($dur, 2)) s (limit 120)"
