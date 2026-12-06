@@ -488,15 +488,36 @@ class Notifier:
             r = await self.resolve_by_customer(shop_id, cus, seq, now)
         else:
             r = await self.escalate(shop_id, cus, seq, now)
-        if r is None and await self._recently_changed(shop_id, seq, now):
-            return QUIET                                # a double tap: one effect, one reply
+        if r is None:
+            return await self._already_answered(shop_id, cus, seq, action, now)
         return r if isinstance(r, int) else None
 
-    async def _recently_changed(self, shop_id: str, seq: int | None, now: datetime, secs: int = 120) -> bool:
-        r = await self._receipt(shop_id, seq) if seq else None
-        hist = (r or {}).get("state_history") or []
+    async def _already_answered(self, shop_id: str, cus: str, seq: int, action: str, now: datetime):
+        """A tap that changes nothing. WhatsApp cannot disable buttons on a sent message, so the customer is
+        told what was already chosen. A double tap of the same button (its state set < 2 min ago) stays quiet."""
+        rc = await self._receipt(shop_id, seq)
+        if not rc or rc.get("customer_id") != cus:
+            return None                                             # -> catch-all reply
+        st = rc.get("state")
+        hist = rc.get("state_history") or []
         at = hist[-1].get("at") if hist else None
-        return isinstance(at, datetime) and now - at < timedelta(seconds=secs)
+        if TARGET.get(action) == st and isinstance(at, datetime) and now - at < timedelta(seconds=120):
+            return QUIET
+        what = cap(self._what(rc))
+        text = {"ACKNOWLEDGED": f"{what} aap pehle hi sahi maan chuke hain.",
+                "DISPUTED": f"{what} par aapne \"Galat hai\" chuna hai. Upar ki voice note sunkar \"Haan, sahi hai\" "
+                            "ya \"Dukaan se baat karni\" chunein.",
+                "ESCALATED": f"{what} dukaan ko bhej di gayi hai. Dukaandaar jald aapse baat karenge.",
+                "RESOLVED_BY_CUSTOMER": f"{what} sahi maani ja chuki hai.",
+                "RESOLVED_BY_OWNER": f"{what} dukaan se baat ke baad sahi maani ja chuki hai.",
+                "REVERSED": f"{what} hata di gayi thi.",
+                "PENDING": f"{what} par abhi \"Sahi hai\" ya \"Galat hai\" chunein."}.get(st)
+        if not text:
+            return None
+        await self.wa.send_text((await self._cus(shop_id, cus)).get("phone_e164", ""), text,
+                                f"stale-{shop_id}-{seq}-{st}-{action}",
+                                {"shop_id": shop_id, "customer_id": cus, "seq": seq, "purpose": "already_answered"})
+        return QUIET
 
     async def _seq_of_wamid(self, wamid: str) -> int | None:
         link = await self.db.collection("wamids").document(wamid).get()
@@ -725,16 +746,18 @@ class Notifier:
                                       "Abhi {payable} baaki hai.", f"res-{shop_id}-{seq}", meta, skip=seq)
 
     async def escalate(self, shop_id: str, cus: str, seq: int | None, at: datetime):
-        """flow.md C3: ESCALATED; one polite message, then nothing more to the customer until the owner acts."""
+        """flow.md C3: ESCALATED; one polite message. The disputed amount waits for the owner, but the rest is
+        billed now: the message carries a Pay button for the payable amount (if any)."""
         r = await self._transition(shop_id, cus, seq, ("DISPUTED",), "ESCALATED", "customer", at) if seq else None
         if not r:
             return None
-        c = await self._cus(shop_id, cus)
-        return await self.wa.send_text(
-            c.get("phone_e164", ""),
-            f"Koi baat nahi. Humne dukaan ko bata diya hai, wo jald aapse baat karenge. Tab tak ye "
-            f"₹{rupees(r['amount_paise'])} aapke baaki mein nahi joda gaya hai.",
-            f"esc-{shop_id}-{seq}", {"shop_id": shop_id, "customer_id": cus, "seq": seq, "purpose": "escalated"})
+        d = await self.due(shop_id, cus)
+        head = (f"Koi baat nahi. Humne dukaan ko bata diya hai, wo jald aapse baat karenge. Tab tak ye "
+                f"₹{rupees(r['amount_paise'])} aapke baaki mein nahi joda gaya hai.")
+        meta = {"shop_id": shop_id, "customer_id": cus, "seq": seq, "purpose": "escalated"}
+        if d.payable > 0:
+            head += " Baaki {payable} abhi de sakte hain."
+        return await self._pay_prompt(shop_id, cus, head, f"esc-{shop_id}-{seq}", meta, skip=seq)
 
     async def escalated(self, shop_id: str) -> list[dict]:
         out = []
@@ -1067,6 +1090,7 @@ class Notifier:
         return {"status": 200, "outcome": "kept"}
 
 
+TARGET = {"ack": "ACKNOWLEDGED", "dis": "DISPUTED", "res": "RESOLVED_BY_CUSTOMER", "esc": "ESCALATED"}
 BILLED = ("ACKNOWLEDGED", "RESOLVED_BY_CUSTOMER", "RESOLVED_BY_OWNER")
 HELD = ("DISPUTED", "ESCALATED")
 STATE_LABEL = {"PENDING": "pending", "ACKNOWLEDGED": "confirmed", "DISPUTED": "vivaad mein", "ESCALATED": "vivaad mein",

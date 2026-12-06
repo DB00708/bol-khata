@@ -190,8 +190,10 @@ sequenceDiagram
 
 ### C3. After proof: **Dukaan se baat karni hai**
 - State → ESCALATED. Customer:
-  > Koi baat nahi. Humne dukaan ko bata diya hai, wo jald aapse baat karenge. Tab tak ye ₹200 aapke baaki mein nahi joda gaya hai.
-- Nothing more goes to the customer until the owner acts.
+  > Koi baat nahi. Humne dukaan ko bata diya hai, wo jald aapse baat karenge. Tab tak ye ₹200 aapke baaki mein nahi joda gaya hai. Baaki ₹1,250 abhi de sakte hain.
+  > [₹1,250 Pay karein]
+- **Rev. 6 Dec:** the disputed amount waits for the owner, but the undisputed amount is billed now (Pay button for the payable amount; no button if nothing is payable).
+- No further flow messages until the owner acts. WhatsApp cannot disable buttons on a sent message, so a later tap on another button of an answered receipt gets one line saying what was already chosen (e.g. "Aaj 11:37 wali ₹200 atta entry dukaan ko bhej di gayi hai. Dukaandaar jald aapse baat karenge."). A double tap of the same button within 2 minutes stays quiet.
 - Owner app card: "Ramesh Sharma ji ko aaj 11:37 wali ₹200 atta entry par aapatti hai. Baat karke theek karein." With ▶ the joined exchange and:
   - **[Entry sahi hai]** → RESOLVED_BY_OWNER → customer: "Dukaan se baat ke baad aaj 11:37 wali ₹200 atta entry sahi maani gayi. Abhi ₹1,450 baaki hai." + Pay button.
   - **[Entry galat thi]** → REVERSAL entry (new seq, references the original) → customer: "Aaj 11:37 wali ₹200 atta entry hata di gayi. Abhi ₹1,250 baaki hai. Takleef ke liye maafi."
@@ -241,6 +243,8 @@ stateDiagram-v2
 | 22 | Screenshot after a demo reset / with no recent link (live bug 15:37) | Reply + owner review card, never silent |
 | 23 | Screenshot 3 days after a link that was never opened | Accepted (payable balance + link within 7 days) |
 | 24 | Handler error | Polite reply + owner card now; sweep retries, max 3, then DEAD |
+| 26 | Tap another button on a receipt already answered (buttons cannot be disabled) | One line naming the earlier choice; state unchanged; double tap quiet |
+| 27 | Customer escalates a ₹200 entry with ₹1,250 undisputed | Escalation message carries [₹1,250 Pay karein] |
 | 25 | No screenshot after a link open | Nudges at +2 h and next day; cancelled by a screenshot or payment; max 2 |
 
 ---

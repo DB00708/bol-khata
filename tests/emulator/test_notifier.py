@@ -847,11 +847,19 @@ async def test_s06_escalate_owner_entry_sahi_hai_resolves_with_pay(env, db, shop
     before = len(meta.sent())
     await n.handle_webhook(tap(phone, "esc:1", "Dukaan se baat karni"))
     [esc] = meta.sent()[before:]
-    assert esc["text"]["body"] == ("Koi baat nahi. Humne dukaan ko bata diya hai, wo jald aapse baat karenge. "
-                                   "Tab tak ye ₹200 aapke baaki mein nahi joda gaya hai.")
-    for rid, title in (("res:1", "Haan, sahi hai"), ("dis:1", "Galat hai"), ("ack:1", "Sahi hai")):
-        await n.handle_webhook(tap(phone, rid, title))                     # silence until the owner acts
+    # The disputed ₹200 waits for the owner; the undisputed ₹1,250 is billed now (Pay button).
+    assert esc["interactive"]["body"]["text"] == ("Koi baat nahi. Humne dukaan ko bata diya hai, wo jald aapse baat karenge. "
+                                                  "Tab tak ye ₹200 aapke baaki mein nahi joda gaya hai. Baaki ₹1,250 abhi de sakte hain.")
+    assert esc["interactive"]["action"]["parameters"]["display_text"] == "₹1,250 Pay karein"
+    await n.handle_webhook(tap(phone, "esc:1", "Dukaan se baat karni"))   # double tap: quiet
     assert len(meta.sent()) == before + 1
+    # Buttons cannot be disabled on WhatsApp: a different button on an answered receipt says what was chosen.
+    w = n._when(clock())
+    for rid, title in (("res:1", "Haan, sahi hai"), ("res:1", "Haan, sahi hai"), ("ack:1", "Sahi hai")):
+        await n.handle_webhook(tap(phone, rid, title))
+    assert [b["text"]["body"] for b in meta.sent()[before + 1:]] == [
+        f"{w[0].upper() + w[1:]} wali ₹200 aata entry dukaan ko bhej di gayi hai. Dukaandaar jald aapse baat karenge."] * 2
+    before += 2
     ledger = Ledger(db, n.cfg, now=clock)
     assert (await n.owner_decides(ledger, shop, 1, True))["outcome"] == "resolved_by_owner"
     [cta] = meta.sent()[before + 1:]
@@ -1324,7 +1332,10 @@ async def test_every_inbound_gets_a_reply_stale_tap_and_unknown_text(env, db, sh
     clock.advance(600)
     k = len(meta.sent())
     await n.handle_webhook(tap(phone, "ack:1", "Sahi hai", ctx=await rcpt_wamid(db, shop, 1)))
-    assert meta.sent()[k]["text"]["body"] == "Shukriya, humein mil gaya. Dukaandaar jald confirm karenge."
+    await n.handle_webhook(tap(phone, "dis:1", "Galat hai", ctx=await rcpt_wamid(db, shop, 1)))   # too late to dispute
+    w = n._when(clock() - timedelta(seconds=600))
+    assert [b["text"]["body"] for b in meta.sent()[k:]] == [f"{w[0].upper() + w[1:]} wali ₹200 aata entry aap pehle hi sahi maan chuke hain."] * 2
+    assert await rstate(db, shop, 1) == "ACKNOWLEDGED"
 
 
 async def test_unknown_sender_gets_nothing(env, db, shop, clock):

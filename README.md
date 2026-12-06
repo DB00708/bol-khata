@@ -79,11 +79,11 @@ These are consistency checks on what the screenshot shows, not bank verification
 | 1 | Customer | Taps **Galat hai** on the receipt (or types NAHI; with several recent entries they pick one from a list) | DISPUTED: the amount leaves the *payable* balance; reminders and Pay links ask only for the payable amount |
 | 2 | Code | Sends ONE voice note: the owner's clip, a 0.4 s tone, the customer's own "haan" (ffmpeg join, mono Ogg/Opus; the stored originals and their hashes in the chain are untouched), then "Ise sunkar kya ye entry sahi lagti hai?" An entry saved without the customer's voice says so ("is entry ka aapki taraf se voice confirmation nahi hai"). | |
 | 3a | Customer | **Haan, sahi hai** → "aapne sahi maani" + Pay for the new payable amount | RESOLVED_BY_CUSTOMER |
-| 3b | Customer | **Dukaan se baat karni** (Meta caps a button title at 20 characters) → "Humne dukaan ko bata diya hai…"; nothing more goes to the customer until the owner acts | ESCALATED |
+| 3b | Customer | **Dukaan se baat karni** (Meta caps a button title at 20 characters) → "Humne dukaan ko bata diya hai…" with a Pay button for the undisputed amount; the disputed amount waits for the owner | ESCALATED |
 | 4a | Owner | **Aapatti** card on the Counter tab with ▶ the exchange: **Entry sahi hai** → message with the Pay button | RESOLVED_BY_OWNER |
 | 4b | Owner | **Entry galat thi** → a new REVERSAL entry (next seq on the hash chain, its hashed item names the original: "#12 hataya"), balance down, "Aaj 11:37 wali ₹200 atta entry hata di gayi… Takleef ke liye maafi." | REVERSED |
 
-Every status change is an event row (time + actor: customer, owner or system) and happens once: a double tap has one effect.
+Every status change is an event row (time + actor: customer, owner or system) and happens once: a double tap has one effect. WhatsApp cannot disable buttons on a sent message, so tapping another button on an answered receipt gets one line saying what was already chosen; nothing changes.
 
 ## Why it is built this way
 
@@ -147,6 +147,7 @@ uv run --with "google-cloud-aiplatform[adk,agent_engines]>=2.2,<3" \
 - **Browser voice for read-back.** Gemini TTS missed the 0.8 s budget on new sentences, so the phone's own Hindi voice speaks the read-back (fixed sentences use cached Gemini TTS).
 ## Next steps
 
+- **Part payments:** let the customer choose an amount ("₹500 abhi, baaki baad mein") instead of the full payable amount.
 - **UPI collect / PSP webhook** so a payment is confirmed by the bank, not by a screenshot.
 - **Model Armor** screening of model inputs and outputs.
 - **Button templates outside the 24-hour window** (`udhaar_receipt_btn_hi`, `udhaar_reminder_btn_hi`, submitted 6 Dec, pending) and a proof template with the `/proof` link.
