@@ -30,17 +30,28 @@ Paper udhaar copies cause "maine nahi liya" disputes. Bol Khata: the owner speak
 
 ## Prototype brief
 
-Bol Khata is a working prototype of a voice udhaar ledger for kirana shops, live on Cloud Run.
-The owner speaks an entry in Hinglish; a Gemini ADK agent proposes it with typed tools; code checks it; the phone reads it back; the customer confirms in their own voice; code commits it to a hash-chained Firestore ledger.
-The customer gets a WhatsApp receipt with Sahi hai / Galat hai. Sahi hai bills only confirmed entries through a UPI Pay button; the UPI screenshot is read by Gemini and checked by code (consistency checks, not bank verification), and the shopkeeper confirms every payment on the owner dashboard.
-Galat hai sends back the recorded exchange as one voice note; the customer accepts it or escalates, and the owner confirms or reverses with a new chained entry. Nothing is ever deleted.
-The same ledger runs as an ADK agent on Agent Runtime, registered in Gemini Enterprise. Measured on 82 real voice clips: 0 wrong commits, 1.27 s per turn, ₹0.08 per entry.
+My grandmother bought medicines on a monthly khata from the same chemist for 2.5 years. One month he asked for ₹12,000. Neither side had proof. After 90 minutes of matching old prescriptions, they agreed on ₹9,500. Nobody cheated, but the trust broke. Bol Khata gives both sides proof.
+
+Bol Khata is a voice udhaar ledger on WhatsApp for kirana shops, chemists and dairies. It is live on Cloud Run.
+- The shopkeeper speaks the entry in Hinglish. A Gemini ADK agent (audio in, typed tools) proposes it. Code checks the customer and amount, and reads the entry back. If anything is unclear, it asks instead of guessing.
+- The customer confirms in their own voice. A second Gemini call hears yes or no and the amount. Code commits the entry only on a yes with the exact amount, into an append-only, hash-chained Firestore ledger.
+- The customer gets a WhatsApp receipt with Sahi hai / Galat hai. Only confirmed entries are billed, through a UPI Pay button. Gemini reads the payment screenshot, code checks payee, amount, time and UTR, and the shopkeeper confirms it.
+- Galat hai sends back both original voice clips as one voice note. A wrong entry is reversed by a new entry, never deleted.
+- The same ledger runs as an ADK agent on Agent Runtime, registered in Gemini Enterprise.
+
+Measured on 82 real voice clips: 0 wrong commits, 86% entry accuracy (every entry is read back first), 1.27 s per turn, ₹0.08 per entry.
+
+Short: A real khata dispute in my family took 90 minutes and broke years of trust because nobody had proof. Bol Khata is a voice udhaar ledger on WhatsApp: the shopkeeper speaks the entry, Gemini proposes it, the customer confirms in their own voice, and code commits it to an append-only ledger. Disputes replay both voices in seconds. Real voices: 0 wrong commits, 86% accuracy, ₹0.08 per entry.
 
 ## Build journey
 
-- **Real voices found real bugs.** The synthetic set (690 Gemini TTS clips) looked fine; our own 82 recorded clips at a counter did not. They showed filler words leaking into items, "saat" vs "saath" (7 vs 60), and a wrong customer on an unclear name. We kept the before-fix number as the official one (86%) and fixed each case so it asks instead of guessing. Wrong commits stayed at 0 throughout.
-- **Gemini Enterprise and an org rule.** The GE web app needs a Workspace or Cloud Identity user, which a personal account cannot create. We deployed the ADK agent on Agent Runtime and registered it in Gemini Enterprise (state ENABLED). Hack2skill support confirmed that this meets the integration requirement when the video and docs show the architecture, the registration and the agent flow.
-- **Live testing redesigned disputes and payments.** On a real phone we saw three problems. The Pay button asked for the full balance, including entries the customer had not confirmed. "Maine pay kar diya" appeared before any payment. Messages showed hashes and entry numbers. We rewrote the flow as a spec (`docs/FLOW.md`): receipts with states, payable = confirmed entries only, a screenshot request right after the Pay link opens, code checks on the screenshot, the shopkeeper verifying every payment, messages that use names ("Gupta ji", "Ramesh ji") instead of "dukaandaar" and "customer", and disputes that replay the recorded exchange. Each of its 20 scenarios has an automated test.
+- **It started with my nani.** A ₹12,000 bill that should have been ₹9,500 took 90 minutes to settle and ended a 2.5-year relationship with her chemist. The design rule came from that: the customer's own voice must be the proof, and nothing is ever erased.
+- **The model proposes, code commits.** Early on we decided Gemini would never write to the ledger. It proposes an entry through typed tools; deterministic code checks names, re-parses Hindi number words and applies limits. Wrong commits stayed at 0 through every test run.
+- **Real voices found real bugs.** 690 synthetic Gemini TTS clips looked fine. 82 clips we recorded ourselves at a counter showed filler words leaking into items, "saat" vs "saath" (7 vs 60), and a wrong customer on an unclear name. We kept the before-fix score (86%) as the official number and changed each case to ask instead of guess.
+- **Gemini Enterprise without an organization.** The GE web app needs a Workspace or Cloud Identity user. We deployed the ADK agent on Agent Runtime and registered it in Gemini Enterprise (ENABLED). Hack2skill support confirmed this meets the requirement.
+- **Testing on a real phone redesigned the flow.** The Pay button asked for unconfirmed entries, "Maine pay kar diya" appeared before any payment, and messages showed hashes. We wrote a flow spec (`docs/FLOW.md`): bill only confirmed entries, check payment screenshots in code with the shopkeeper confirming, speak to people by name, and replay the recording on a dispute. Each of its 20 scenarios has an automated test (224 tests pass).
+
+Short: A 90-minute khata dispute in my family set the rule: the customer's voice is the proof and nothing is erased. Gemini proposes, code commits (0 wrong commits throughout). Our own 82 real recordings exposed bugs synthetic data hid (filler words, "saat" vs "saath"); we kept the before-fix 86% as official and made each case ask instead of guess. Real-phone testing reshaped payments and disputes into a 20-scenario spec, all tested.
 
 ## Technologies used
 

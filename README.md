@@ -105,6 +105,14 @@ These are consistency checks on what the screenshot shows, not bank verification
 
 Every status change is an event row (time + actor: customer, owner or system) and happens once: a double tap has one effect. WhatsApp cannot disable buttons on a sent message, so tapping another button on an answered receipt gets one line saying what was already chosen; nothing changes.
 
+## Why
+
+My grandmother (nani) bought her medicines on a monthly khata from the same neighbourhood chemist for about 2.5 years. She kept no record of her own; his handwritten book was the only one. Her bill was usually ₹8,000 to ₹9,000, sometimes ₹10,000. One month he asked for ₹12,000.
+
+She disagreed, and neither side had proof. They spent about 90 minutes matching every item against her old prescriptions and agreed the real amount was ₹9,500. She paid ₹10,000, and he apologized. Nobody cheated on purpose, but the trust did not come back: from then on she kept her own notebook of every purchase.
+
+On paper, an honest mistake and a dishonest one look the same, because nobody has proof. Bol Khata gives both sides that proof: every entry is confirmed in the customer's own voice, and a dispute replays the recording in seconds. (Real incident from the author's family; names withheld.)
+
 ## Why it is built this way
 
 - **The model never writes money.** It can only propose; a deterministic guard and a transaction commit. Model confidence is not used as a guard (it reported 0.9 to 1.0 on every clip, noisy ones too).
