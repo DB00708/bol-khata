@@ -8,7 +8,7 @@ Built for the Hack2skill *Build with Google Gemini* hackathon, December 2026.
 
 Hack2skill support confirmed this setup meets the Gemini Enterprise integration requirement (ADK agent on Agent Runtime, registered and ENABLED in Gemini Enterprise; email of 6 Dec 2026).
 
-**Live:** https://bolkhata-api-ptqss34j4q-el.a.run.app (API + PWA; the PWA needs a shop token) · **Video:** VIDEO_URL
+**Live:** https://bolkhata-api-ptqss34j4q-el.a.run.app (API + PWA; the PWA needs a shop token) · **Video:** https://youtu.be/tsGyKpJQsMk
 
 ![Architecture](docs/architecture.png)
 

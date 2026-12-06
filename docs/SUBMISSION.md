@@ -77,7 +77,7 @@ https://github.com/DB00708/bol-khata   (public)
 
 ## Demo video URL
 
-VIDEO_URL   (YouTube, Unlisted or Public; also replace VIDEO_URL in README.md)
+https://youtu.be/tsGyKpJQsMk
 
 ## Architecture image (if asked)
 

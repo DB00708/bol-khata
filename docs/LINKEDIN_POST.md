@@ -30,7 +30,7 @@ My partner and I recorded the demo voice notes ourselves: she played the shopkee
 Has a khata dispute ever happened in your family?
 
 Thank you @Google Cloud, @YourStory and @Hack2skill for the Build with Google Gemini hackathon.
-Demo: [VIDEO_LINK]
+Demo: https://youtu.be/tsGyKpJQsMk
 Code: https://github.com/DB00708/bol-khata
 
 #BuildWithGemini #GoogleCloud #Gemini #VertexAI #BuildInPublic
@@ -38,5 +38,4 @@ Code: https://github.com/DB00708/bol-khata
 ---
 Before posting:
 - Type "@" and pick Google Cloud, YourStory and Hack2skill from the dropdown. Pasted text does not tag.
-- Replace [VIDEO_LINK].
 - After it is live, copy the post's own link into Hack2skill's Google Form ("Share your post link" in their 4 Dec email). Today.
