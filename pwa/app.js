@@ -502,7 +502,14 @@ async function loadClaims() {
     box.appendChild(d);
   }
 }
-setInterval(loadClaims, 5000);
+// Poll interval comes from the server (PWA_POLL_MS), so a demo can make it fast without a new build.
+let pollTimer = setInterval(loadClaims, 5000);
+(async () => {
+  try {
+    const r = await api("/v1/config");
+    if (r.ok) { const c = await r.json(); clearInterval(pollTimer); pollTimer = setInterval(loadClaims, Math.max(500, c.pwa_poll_ms || 5000)); }
+  } catch (e) { /* keep 5 s */ }
+})();
 
 // ---------------------------------------------------------------- setup
 function showSetup(msg) {
@@ -520,8 +527,8 @@ $("save-token").onclick = async () => {
   $("counter").hidden = false;
 };
 
-document.querySelectorAll(".tab").forEach((t) => (t.onclick = () => {
-  document.querySelectorAll(".tab").forEach((x) => x.classList.toggle("active", x === t));
+document.querySelectorAll("button.tab").forEach((t) => (t.onclick = () => {
+  document.querySelectorAll("button.tab").forEach((x) => x.classList.toggle("active", x === t));
   document.querySelectorAll(".view").forEach((v) => (v.hidden = v.id !== t.dataset.view));
   if (t.dataset.view === "khata") loadKhata();
 }));

@@ -76,7 +76,7 @@ class CloudTasksEnqueuer:
 
 
 _REPLIES: contextvars.ContextVar = contextvars.ContextVar("bk_replies", default=None)
-FALLBACK_TEXT = "Shukriya, humein mil gaya. Dukaandaar jald confirm karenge."
+FALLBACK_TEXT = "Shukriya, humein mil gaya. {owner} jald confirm karenge."   # .format(owner=...)
 NOT_OURS, QUIET = object(), object()
 
 
@@ -372,7 +372,7 @@ class Notifier:
             out = await self._inbound_once(m)
         except Exception as e:                                      # noqa: BLE001  never leave a customer unanswered
             log.exception("inbound %s failed (attempt %d)", m.get("id"), attempt)
-            dead = attempt >= 3
+            dead = attempt >= self.cfg.inbound_max_attempts
             await ref.update({"state": "DEAD" if dead else "FAILED", "attempts": attempt,
                               "error": type(e).__name__, "failed_at": self.now()})
             await self._fallback(m, error=True)
@@ -397,7 +397,8 @@ class Notifier:
                 return
             shop_id, cus = ph.to_dict()["shop_id"], ph.to_dict()["customer_id"]
             c = await self._cus(shop_id, cus)
-            await self.wa.send_text(c.get("phone_e164") or e164(m["from"]), FALLBACK_TEXT, f"fb-{m['id']}",
+            await self.wa.send_text(c.get("phone_e164") or e164(m["from"]),
+                                    FALLBACK_TEXT.format(owner=await self._owner(shop_id)), f"fb-{m['id']}",
                                     {"shop_id": shop_id, "customer_id": cus, "purpose": "fallback"})
             await self._alert(shop_id, cus, c, m, error)
         except Exception:                                           # noqa: BLE001
@@ -408,7 +409,7 @@ class Notifier:
         kind = m.get("type")
         said = (m.get("text") or {}).get("body") or ((m.get("interactive") or {}).get("button_reply") or {}).get("title") \
             or ((m.get("interactive") or {}).get("list_reply") or {}).get("title") or kind
-        text = (f"Customer ka message process nahi hua: {c.get('name', '')} ji, {kind}, {t:%H:%M}. Dukaan se baat karein."
+        text = (f"Customer ka message process nahi hua: {c.get('name', '')} ji, {kind}, {t:%H:%M}. Unse ek baar baat karein."
                 if error else f"{c.get('name', '')} ji ka message ({t:%H:%M}): \"{str(said)[:80]}\". Koi entry nahi badli.")
         await self.shop(shop_id).collection("alerts").document(m["id"]).set(
             {"customer_id": cus, "name": c.get("name", ""), "text": text, "state": "OPEN", "error": error,
@@ -442,10 +443,10 @@ class Notifier:
         tries; the third failure leaves it DEAD with the owner card already shown."""
         counts: dict[str, int] = {}
         q = self.db.collection("inbound").where(filter=FieldFilter("state", "in", ["FAILED", "PROCESSING"])).limit(limit)
-        stale = self.now() - timedelta(minutes=5)
+        stale = self.now() - timedelta(seconds=self.cfg.inbound_stale_s)
         async for snap in q.stream():
             d = snap.to_dict()
-            if not d.get("msg") or int(d.get("attempts", 1)) >= 3:
+            if not d.get("msg") or int(d.get("attempts", 1)) >= self.cfg.inbound_max_attempts:
                 continue
             if d["state"] == "PROCESSING" and d.get("at") and d["at"] > stale:
                 continue
@@ -501,15 +502,16 @@ class Notifier:
         st = rc.get("state")
         hist = rc.get("state_history") or []
         at = hist[-1].get("at") if hist else None
-        if TARGET.get(action) == st and isinstance(at, datetime) and now - at < timedelta(seconds=120):
+        if TARGET.get(action) == st and isinstance(at, datetime) and now - at < timedelta(seconds=self.cfg.double_tap_quiet_s):
             return QUIET
         what = cap(self._what(rc))
+        owner = await self._owner(shop_id)
         text = {"ACKNOWLEDGED": f"{what} aap pehle hi sahi maan chuke hain.",
                 "DISPUTED": f"{what} par aapne \"Galat hai\" chuna hai. Upar ki voice note sunkar \"Haan, sahi hai\" "
-                            "ya \"Dukaan se baat karni\" chunein.",
-                "ESCALATED": f"{what} dukaan ko bhej di gayi hai. Dukaandaar jald aapse baat karenge.",
+                            f"ya \"{self._talk_button(owner)}\" chunein.",
+                "ESCALATED": f"{what} {owner} tak pahuncha di gayi hai. Wo jald aapse baat karenge.",
                 "RESOLVED_BY_CUSTOMER": f"{what} sahi maani ja chuki hai.",
-                "RESOLVED_BY_OWNER": f"{what} dukaan se baat ke baad sahi maani ja chuki hai.",
+                "RESOLVED_BY_OWNER": f"{what} {owner} se baat ke baad sahi maani ja chuki hai.",
                 "REVERSED": f"{what} hata di gayi thi.",
                 "PENDING": f"{what} par abhi \"Sahi hai\" ya \"Galat hai\" chunein."}.get(st)
         if not text:
@@ -566,6 +568,17 @@ class Notifier:
         if demo > 0 and c.get("phone_e164") and e164(c["phone_e164"]) in self.cfg.wa_recipient_allowlist:
             return demo * 100
         return due
+
+    async def _owner(self, shop_id: str) -> str:
+        """The shopkeeper's name in customer messages ("Gupta ji"), never "dukaandaar": shop doc owner_name,
+        else the OWNER_NAME setting."""
+        s = await self.shop(shop_id).get()
+        return ((s.to_dict() or {}).get("owner_name") if s.exists else None) or self.cfg.owner_name
+
+    @staticmethod
+    def _talk_button(owner: str) -> str:
+        t = f"{owner} se baat"
+        return t if len(t) <= 20 else "Baat karni hai"          # Meta: button title <= 20 characters
 
     async def _cus(self, shop_id: str, cus: str) -> dict:
         return (await self.customer(shop_id, cus).get()).to_dict() or {}
@@ -717,15 +730,16 @@ class Notifier:
             await self.wa.send_audio(c["phone_e164"], voice, "audio/ogg", f"{base}-audio", meta)
         w = cap(self._when(e["committed_at"]))
         d = await self.due(shop_id, cus)
+        owner = await self._owner(shop_id)
         if e.get("proof_status") == "CONFIRMED" and e.get("customer_clip_sha256"):
-            head = f"{w} baje dukaandaar ne kaha \"{await self._readback(shop_id, e)}\", aur aapne confirm kiya tha."
+            head = f"{w} baje {owner} ne kaha \"{await self._readback(shop_id, e)}\", aur aapne confirm kiya tha."
         else:
             head = f"{cap(self._what(e))}: is entry ka aapki taraf se voice confirmation nahi hai."
         text = (f"{head} Abhi ₹{rupees(max(d.payable, 0))} baaki hai (₹{rupees(d.disputed)} vivaad mein).\n\n"
                 "Ise sunkar kya ye entry sahi lagti hai?")
-        # Meta caps a reply-button title at 20 characters: "Dukaan se baat karni hai" (24) cannot fit.
+        # Meta caps a reply-button title at 20 characters ("Gupta ji se baat" = 16; see _talk_button).
         return await self.wa.send_buttons(c["phone_e164"], text,
-                                          [(f"res:{seq}", "Haan, sahi hai"), (f"esc:{seq}", "Dukaan se baat karni")],
+                                          [(f"res:{seq}", "Haan, sahi hai"), (f"esc:{seq}", self._talk_button(owner))],
                                           f"{base}-ask", meta)
 
     async def _readback(self, shop_id: str, e: dict) -> str:
@@ -752,7 +766,7 @@ class Notifier:
         if not r:
             return None
         d = await self.due(shop_id, cus)
-        head = (f"Koi baat nahi. Humne dukaan ko bata diya hai, wo jald aapse baat karenge. Tab tak ye "
+        head = (f"Koi baat nahi. Humne {await self._owner(shop_id)} ko bata diya hai, wo jald aapse baat karenge. Tab tak ye "
                 f"₹{rupees(r['amount_paise'])} aapke baaki mein nahi joda gaya hai.")
         meta = {"shop_id": shop_id, "customer_id": cus, "seq": seq, "purpose": "escalated"}
         if d.payable > 0:
@@ -783,7 +797,7 @@ class Notifier:
         if correct:
             if not await self._transition(shop_id, cus, seq, ("ESCALATED",), "RESOLVED_BY_OWNER", "owner", at):
                 return {"status": 200, "duplicate": True, "outcome": str(r.get("state")).lower()}
-            await self._pay_prompt(shop_id, cus, f"Dukaan se baat ke baad {what} sahi maani gayi. Abhi {{payable}} baaki hai.",
+            await self._pay_prompt(shop_id, cus, f"{await self._owner(shop_id)} se baat ke baad {what} sahi maani gayi. Abhi {{payable}} baaki hai.",
                                    f"own-{shop_id}-{seq}", meta, skip=seq)
             return {"status": 200, "outcome": "resolved_by_owner", "text": "Entry sahi maani gayi."}
         rev = await ledger.reverse_entry(shop_id, seq, at, receipt_ref=self.receipt_ref(shop_id, seq))
@@ -835,7 +849,8 @@ class Notifier:
         day2 = (now.astimezone(IST) + timedelta(days=1)).replace(hour=11, minute=0, second=0, microsecond=0)
         if day2 - now < timedelta(hours=3):
             day2 += timedelta(days=1)
-        for n, when in ((1, now + timedelta(hours=2)), (2, day2.astimezone(timezone.utc))):
+        when2 = now + timedelta(seconds=self.cfg.nudge2_delay_s) if self.cfg.nudge2_delay_s > 0 else day2.astimezone(timezone.utc)
+        for n, when in ((1, now + timedelta(seconds=self.cfg.nudge1_delay_s)), (2, when2)):
             try:
                 await self.enqueuer.enqueue(f"nudge{n}-{h}", self.link("/internal/tasks/pay-nudge"),
                                             json.dumps({"shop_id": shop_id, "customer_id": cus, "token": tok, "n": n}).encode(),
@@ -908,7 +923,7 @@ class Notifier:
         async for s in q.stream():
             d = s.to_dict()
             if d.get("shop_id") == shop_id and isinstance(d.get("created_at"), datetime) \
-                    and now - d["created_at"] <= timedelta(days=7):
+                    and now - d["created_at"] <= timedelta(days=self.cfg.recent_link_days):
                 out.append({**d, "token": s.id})
         return sorted(out, key=lambda d: d["created_at"], reverse=True)
 
@@ -959,7 +974,7 @@ class Notifier:
             failures = payproof.check(
                 fields, vpa=shop.get("vpa") or self.cfg.upi_vpa, amount_paise=expected,
                 payee_names=shop.get("payee_bank_names") or [],
-                opened_at=links[-1]["created_at"], now=now, max_age=timedelta(days=7),
+                opened_at=links[-1]["created_at"], now=now, max_age=timedelta(days=self.cfg.recent_link_days),
                 utr_used=bool(utr_ref and (await utr_ref.get()).exists),
                 image_used=bool(img_ref and (await img_ref.get()).exists))
         doc = {"customer_id": cus, "customer_name": c.get("name", ""), "expected_paise": expected, "fields": fields,
@@ -967,7 +982,8 @@ class Notifier:
                "message_id": m["id"], "pay_token": links[0]["token"] if links else None}
         ref = self.claim_ref(shop_id, m["id"])
         ev_ref = sref.collection("events")
-        if not failures:
+        owner = await self._owner(shop_id)
+        if not failures and self.cfg.auto_accept_payments:
             def extra(seq):
                 return [(ref, {**doc, "state": "AUTO_ACCEPTED", "decision": "auto_accepted", "decided_by": "system",
                                "entry_seq": seq, "amount_paise": expected}),
@@ -982,14 +998,15 @@ class Notifier:
                                                f"Aapka khata ab ₹{rupees(max(r.value['balance_paise'], 0))} hai.",
                                                f"paid-{m['id']}", meta)
             doc["checks_failed"] = failures = ["txn_id_reused"]          # lost a reuse race
+        # Default: the owner verifies every payment. The checks are hints on the owner's card.
         batch = self.db.batch()                                          # claim + event row: one atomic write
         batch.set(ref, {**doc, "state": "REVIEW"})
         batch.set(ev_ref.document(f"pay-{m['id'][-20:]}-REVIEW"),
                   {"kind": "payment", "to": "REVIEW", "actor": "system", "at": now, "customer_id": cus,
                    "checks_failed": failures})
         await batch.commit()
-        text = (FALLBACK_TEXT if failures[0] in ("nothing_due", "no_link")
-                else "Shukriya! Dukaandaar ek baar check karke aapko confirm karenge.")
+        text = (FALLBACK_TEXT.format(owner=owner) if failures and failures[0] in ("nothing_due", "no_link")
+                else f"Shukriya {c.get('name', '')} ji! {owner} payment check karke aapko confirm karenge.")
         return await self.wa.send_text(c["phone_e164"], text, f"review-{m['id']}", meta)
 
     async def payment_cards(self, shop_id: str) -> list[dict]:
@@ -1006,6 +1023,9 @@ class Notifier:
             exp_txt = f"₹{rupees(d.get('expected_paise', 0))}"
             if d["state"] == "AUTO_ACCEPTED":
                 text = f"₹{rupees(d['amount_paise'])} ka payment screenshot se verify hua (UTR …{(d.get('utr') or '')[-4:]})"
+            elif not d.get("checks_failed"):
+                text = (f"Payment check karein: {d.get('customer_name', '')} ji ne {seen_txt} ka screenshot bheja. "
+                        "Checks theek: UPI id, amount, time, naya UTR. Apne bank app mein dekh kar Accept karein.")
             else:
                 why = []
                 for x in d.get("checks_failed", []):
@@ -1017,10 +1037,60 @@ class Notifier:
                         why.append(REASON_TEXT.get(x, x))
                 text = f"Payment check karein: {d.get('customer_name', '')} ji ne {seen_txt} ka screenshot bheja. Mismatch: {', '.join(why)}."
             out.append({"id": s.id, "state": d["state"], "text": text, "has_image": bool(d.get("image_sha256")),
+                        "customer_name": d.get("customer_name", ""), "expected_paise": d.get("expected_paise", 0),
                         "fields": {k: f.get(k) for k in ("payee_vpa", "amount_inr", "status", "utr_or_txn_id", "datetime", "app")},
                         "checks_failed": d.get("checks_failed", []),
                         "customer_id": d["customer_id"], "created_at": d["created_at"].isoformat()})
         return sorted(out, key=lambda x: x["created_at"])
+
+    async def timeline(self, shop_id: str, cus: str) -> dict:
+        """Owner dashboard: one customer's whole history. Ledger entries (with receipt state and payment
+        source), every payment screenshot claim (any state, with the read fields and the checks) and the
+        event rows. Demo scale: filter in code, no composite index."""
+        def iso(v):
+            return v.astimezone(timezone.utc).isoformat() if isinstance(v, datetime) else v
+        sref = self.shop(shop_id)
+        receipts = {}
+        async for r in sref.collection("receipts").where(filter=FieldFilter("customer_id", "==", cus)).stream():
+            d = r.to_dict()
+            receipts[int(d["seq"])] = {"state": d.get("state"),
+                                       "history": [{"to": h.get("to") or h.get("state"), "actor": h.get("actor"),
+                                                    "at": iso(h.get("at"))} for h in d.get("state_history") or []]}
+        claims = []
+        async for s in sref.collection("payment_claims").where(filter=FieldFilter("customer_id", "==", cus)).stream():
+            d = s.to_dict()
+            f = d.get("fields") or {}
+            claims.append({"id": s.id, "state": d.get("state"), "created_at": iso(d.get("created_at")),
+                           "decided_at": iso(d.get("decided_at")), "decided_by": d.get("decided_by"),
+                           "expected_paise": d.get("expected_paise", 0), "amount_paise": d.get("amount_paise"),
+                           "entry_seq": d.get("entry_seq"), "checks_failed": d.get("checks_failed", []),
+                           "has_image": bool(d.get("image_sha256")),
+                           "fields": {k: f.get(k) for k in ("payee_vpa", "payee_name", "amount_inr", "status",
+                                                            "utr_or_txn_id", "datetime", "app")}})
+        claim_of = {c["entry_seq"]: c["id"] for c in claims if c.get("entry_seq")}
+        entries = []
+        async for s in sref.collection("entries").where(filter=FieldFilter("customer_id", "==", cus)).stream():
+            e = s.to_dict()
+            rc = receipts.get(int(e["seq"])) or {}
+            entries.append({"seq": e["seq"], "type": e.get("type"), "item": e.get("item", ""),
+                            "amount_paise": e.get("amount_paise", 0), "committed_at": iso(e.get("committed_at")),
+                            "source": e.get("source") or ("voice" if e.get("type") == "CREDIT" else None),
+                            "proof_status": e.get("proof_status"), "receipt_state": rc.get("state"),
+                            "receipt_history": rc.get("history", []), "claim_id": claim_of.get(e["seq"]),
+                            "reverses_seq": e.get("reverses_seq"), "entry_hash": e.get("entry_hash")})
+        events = []
+        async for s in sref.collection("events").where(filter=FieldFilter("customer_id", "==", cus)).stream():
+            d = s.to_dict()
+            events.append({"id": s.id, "kind": d.get("kind"), "to": d.get("to"), "actor": d.get("actor"),
+                           "at": iso(d.get("at"))})
+        c = await self._cus(shop_id, cus)
+        due = await self.due(shop_id, cus)
+        return {"customer_id": cus, "name": c.get("name", ""), "balance_paise": c.get("balance_paise", 0),
+                "payable_paise": due.payable, "disputed_paise": due.disputed,
+                "pending_paise": sum(x["amount_paise"] for x in due.pending),
+                "entries": sorted(entries, key=lambda x: x["seq"], reverse=True),
+                "claims": sorted(claims, key=lambda x: x["created_at"] or "", reverse=True),
+                "events": sorted(events, key=lambda x: x["at"] or "", reverse=True)}
 
     async def payment_image(self, shop_id: str, check_id: str) -> tuple[bytes, str] | None:
         s = await self.claim_ref(shop_id, check_id).get()
@@ -1069,23 +1139,34 @@ class Notifier:
         if to == "ACCEPTED":
             seen = (d.get("fields") or {}).get("amount_inr")
             amt = round(seen * 100) if isinstance(seen, (int, float)) and seen > 0 else int(d.get("expected_paise", 0))
+            # Mark the UTR and image as used (only those not used yet: the owner may accept despite a hint).
+            sref = self.shop(shop_id)
+            guards = [g for g in (sref.collection("used_utrs").document(d["utr"]) if d.get("utr") else None,
+                                  sref.collection("used_images").document(d["image_sha256"]) if d.get("image_sha256") else None)
+                      if g is not None and not (await g.get()).exists]
             p = await ledger.commit_payment(shop_id, cus, amt, "owner_accepted", d.get("image_sha256") or check_id,
-                                            {"image_sha256": d.get("image_sha256"), "fields": d.get("fields")}, now)
+                                            {"image_sha256": d.get("image_sha256"), "fields": d.get("fields")}, now,
+                                            guards=guards)
+            if not isinstance(p, Ok) and guards:                    # lost a race on a guard: still record it
+                p = await ledger.commit_payment(shop_id, cus, amt, "owner_accepted", d.get("image_sha256") or check_id,
+                                                {"image_sha256": d.get("image_sha256"), "fields": d.get("fields")}, now)
             if isinstance(p, Ok):
                 await ref.update({"entry_seq": p.value["entry"]["seq"], "amount_paise": amt})
-                await self.wa.send_text(c.get("phone_e164", ""), f"Payment mil gaya, dhanyavaad {c.get('name', '')} ji! "
-                                        f"Aapka khata ab ₹{rupees(max(p.value['balance_paise'], 0))} hai.", f"acc-{check_id}", meta)
+                await self.wa.send_text(c.get("phone_e164", ""), f"{await self._owner(shop_id)} ne ₹{rupees(amt)} ka payment "
+                                        f"confirm kar diya. Aapka khata ab ₹{rupees(max(p.value['balance_paise'], 0))} hai. "
+                                        f"Dhanyavaad {c.get('name', '')} ji!", f"acc-{check_id}", meta)
             return {"status": 200, "outcome": "accepted", "text": "Payment likh diya."}
         if to == "REJECTED":
-            await self.wa.send_text(c.get("phone_e164", ""), "Payment abhi dikh nahi raha, kripya dukaan pe baat karein.",
+            await self.wa.send_text(c.get("phone_e164", ""), f"{c.get('name', '')} ji, {await self._owner(shop_id)} ko ye "
+                                    "payment abhi account mein nahi dikha. Kripya unse ek baar baat karein.",
                                     f"rej-{check_id}", meta)
             return {"status": 200, "outcome": "rejected", "text": "Theek hai, payment nahi likha."}
         if to == "UNDONE":
             u = await ledger.undo_payment(shop_id, int(d["entry_seq"]), now)
             if isinstance(u, Ok):
                 due = await self.due(shop_id, cus)
-                await self.wa.send_text(c.get("phone_e164", ""), f"Maaf kijiye, ₹{rupees(d['amount_paise'])} ka payment "
-                                        "abhi confirm nahi ho paya. Dukaandaar aapse baat karenge. Abhi "
+                await self.wa.send_text(c.get("phone_e164", ""), f"Maaf kijiye {c.get('name', '')} ji, ₹{rupees(d['amount_paise'])} "
+                                        f"ka payment abhi confirm nahi ho paya. {await self._owner(shop_id)} aapse baat karenge. Abhi "
                                         f"₹{rupees(max(due.payable, 0))} baaki hai.", f"undo-{check_id}", meta)
             return {"status": 200, "outcome": "undone", "text": "Payment hata diya."}
         return {"status": 200, "outcome": "kept"}

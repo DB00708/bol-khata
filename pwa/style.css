@@ -79,3 +79,5 @@ input { width: 100%; padding: 12px; font-size: 16px; border-radius: 10px; border
 .card.claim img.shot { display: block; max-width: 100%; max-height: 360px; margin-top: 10px; border-radius: 10px; border: 1px solid var(--line); }
 .card.claim img.shot[hidden] { display: none; }
 .entry.reversed .top span:first-child { text-decoration: line-through; color: #6b6a64; }
+
+a.tab { text-decoration: none; display: inline-flex; align-items: center; }

@@ -295,6 +295,70 @@ async def get_payments(request: Request, shop: str = Depends(shop_of)):
     return [] if d.notifier is None else await d.notifier.payment_cards(shop)
 
 
+@app.get("/v1/config")
+async def get_config(request: Request, shop: str = Depends(shop_of)):
+    """Client knobs (owner app and dashboard): poll interval and who verifies payments."""
+    cfg = deps_of(request).cfg
+    owner = cfg.owner_name
+    try:
+        s = await deps_of(request).ledger.shop_ref(shop).get()
+        owner = ((s.to_dict() or {}).get("owner_name") if s.exists else None) or owner
+    except Exception:                                    # noqa: BLE001
+        pass
+    return reply(request, {"pwa_poll_ms": cfg.pwa_poll_ms, "owner_name": owner,
+                           "auto_accept_payments": cfg.auto_accept_payments})
+
+
+@app.get("/v1/dashboard")
+async def get_dashboard(request: Request, shop: str = Depends(shop_of)):
+    """Owner dashboard summary: every customer with total, payable, disputed, pending, last payment."""
+    from app.ledger import speech
+    d = deps_of(request)
+    try:
+        customers = await d.ledger.customers(shop)
+        entries = await d.ledger.entries(shop)
+    except Exception:                                    # noqa: BLE001
+        return reply(request, {"error": "unavailable", "dependency": "store"}, 503)
+    last_pay: dict[str, Any] = {}
+    paid: dict[str, int] = {}
+    for e in entries:
+        if e.get("type") == "PAYMENT":
+            cid = e.get("customer_id")
+            paid[cid] = paid.get(cid, 0) + int(e.get("amount_paise", 0))
+            at = e.get("committed_at")
+            if at and (cid not in last_pay or at > last_pay[cid]):
+                last_pay[cid] = at
+    rows = []
+    for cid, c in customers.items():
+        r = {"id": cid, "name": speech.full_name(c), "balance_paise": c.get("balance_paise", 0),
+             "paid_paise": paid.get(cid, 0),
+             "last_payment_at": last_pay[cid].isoformat() if cid in last_pay else None}
+        if d.notifier is not None:
+            try:
+                due = await d.notifier.due(shop, cid)
+                r.update({"payable_paise": due.payable, "disputed_paise": due.disputed,
+                          "pending_paise": sum(x["amount_paise"] for x in due.pending)})
+            except Exception:                            # noqa: BLE001
+                log.exception("due failed")
+        rows.append(r)
+    cards = [] if d.notifier is None else await d.notifier.payment_cards(shop)
+    return reply(request, {
+        "customers": sorted(rows, key=lambda r: r["name"].lower()),
+        "total_paise": sum(r["balance_paise"] for r in rows),
+        "payable_paise": sum(max(r.get("payable_paise", r["balance_paise"]), 0) for r in rows),
+        "to_verify": sum(1 for c in cards if c["state"] == "REVIEW")})
+
+
+@app.get("/v1/customers/{customer_id}/timeline")
+async def get_timeline(request: Request, customer_id: str, shop: str = Depends(shop_of)):
+    d = deps_of(request)
+    if d.notifier is None:
+        return reply(request, {"error": "unavailable", "dependency": "notifier"}, 503)
+    if not (await d.ledger.customer_ref(shop, customer_id).get()).exists:
+        return reply(request, {"error": "not_found"}, 404)
+    return reply(request, await d.notifier.timeline(shop, customer_id))
+
+
 @app.get("/v1/payments/{check_id}/image")
 async def get_payment_image(request: Request, check_id: str, shop: str = Depends(shop_of)):
     d = deps_of(request)

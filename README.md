@@ -30,7 +30,7 @@ Hack2skill support confirmed this setup meets the Gemini Enterprise integration 
 
 | Metric | Value | How measured |
 | --- | --- | --- |
-| Tests | **217 passed, 2 skipped** (incl. one test per row of the scenario table in `docs/FLOW.md`, and regression tests for the two live bugs of 6 Dec) | `uv run pytest -q` against the Firestore emulator (the 2 skips are live model calls, run with `RUN_LIVE=1`) |
+| Tests | **224 passed, 2 skipped** (incl. one test per row of the scenario table in `docs/FLOW.md`, and regression tests for the two live bugs of 6 Dec) | `uv run pytest -q` against the Firestore emulator (the 2 skips are live model calls, run with `RUN_LIVE=1`) |
 | Wrong commits | **0** of 673 synthetic clips | NO, unclear and wrong-amount replies, end to end through the ledger |
 | Entry accuracy (owner turns) | 87% (307/351), holdout 85% | synthetic set, prompt v2 |
 | Verifier recall on clear YES | 80% (74/92) | synthetic set, prompt v3; a missed YES asks the customer again, it never commits wrongly |
@@ -63,14 +63,34 @@ Each credit receipt has a state: PENDING → ACKNOWLEDGED, or DISPUTED → RESOL
 | Step | What happens |
 | --- | --- |
 | 1 | The customer opens the Pay link (UPI app opens with payee and amount). The open is logged once. |
-| 2 | 90 s later (Cloud Task) one message: "Payment ho gaya ho to UPI app ka screenshot yahan bhejein." No screenshot yet: nudges at +2 h and the next day (max 2 per link, cancelled by a screenshot or payment). |
+| 2 | `SCREENSHOT_ASK_DELAY_S` later (Cloud Task; 90 s for a shop, 1 s in the demo) one message: "Payment ho gaya ho to UPI app ka screenshot yahan bhejein." No screenshot yet: nudges at +2 h and the next day (max 2 per link, cancelled by a screenshot or payment). |
 | 3 | The customer sends the screenshot, **any time** while something is payable and a Pay link or reminder is less than 7 days old (a photo, or an image sent as a document). Gemini (image in, JSON schema out) only **reads** payee UPI id, amount, status, UTR, time. **Code** checks: payee = the shop's UPI id (or, when the app hides the UPI id, the shop's registered bank name), amount = the asked amount, status success, time within 7 days and after the oldest recent link, UTR well formed and never used before, image never used before. |
-| 4 | All pass → a PAYMENT entry (`source: screenshot_verified`) and "Payment mil gaya… khata ab ₹X". The owner gets a **Payment verified** card with **Undo** (a REVERSAL entry). |
-| 5 | Any check fails or the read is unclear → no ledger change, "Dukaandaar ek baar check karke aapko confirm karenge", and a **Payment check** card with the image and the reason (e.g. "amount (₹1 vs ₹1,450)"): **Accept** or **Reject**. |
+| 4 | **The owner verifies every payment.** No ledger change yet. Customer: "Shukriya Ramesh Sharma ji! Gupta ji payment check karke aapko confirm karenge." The owner sees a **Payment check** card (counter app and dashboard) with the screenshot, the read fields and the check results as hints ("✓ checks theek" or "Dekhiye: amount (₹1 vs ₹1,450)"). |
+| 5 | Owner **Accept** → a PAYMENT entry (`source: owner_accepted`) and "Gupta ji ne ₹1,450 ka payment confirm kar diya. Aapka khata ab ₹0 hai. Dhanyavaad Ramesh Sharma ji!" **Reject** → "Ramesh Sharma ji, Gupta ji ko ye payment abhi account mein nahi dikha. Kripya unse ek baar baat karein." (`AUTO_ACCEPT_PAYMENTS=true` restores auto-recording with an Undo card; off by default.) |
 
-Every customer message gets a reply. Anything not answered by a flow (or a handler error) gets "Shukriya, humein mil gaya. Dukaandaar jald confirm karenge." and an owner card. Inbound messages are stored with their media id; a 5-minute sweep retries failures (max 3).
+Messages use names, never "dukaandaar" or "customer": the shopkeeper's name comes from the shop doc (`owner_name`) or the `OWNER_NAME` setting.
 
-These are consistency checks on what the screenshot shows, not bank verification: a skilled fake screenshot with a fresh UTR can pass. The owner's Undo is the safety net; a UPI collect / PSP webhook is the next step.
+## Owner dashboard
+
+`/dashboard.html` (same shop token as the counter app). Totals (kul baaki, payable, payments to verify); the verify queue with screenshots and Accept / Reject; every customer with total, payable, disputed, pending, paid and last payment; per customer the whole ledger (each entry with its receipt state and how it was recorded, reversals, payments with their screenshot) and every screenshot claim with who decided it and when. Refreshes every `PWA_POLL_MS`.
+
+## Settings (all env, change on deploy)
+
+| Setting | Default | Demo deploy |
+| --- | --- | --- |
+| `AUTO_ACCEPT_PAYMENTS` | false (owner verifies) | false |
+| `OWNER_NAME` | Gupta ji (shop doc `owner_name` wins) | Gupta ji |
+| `SCREENSHOT_ASK_DELAY_S` | 90 | 1 |
+| `NUDGE1_DELAY_S` / `NUDGE2_DELAY_S` | 7200 / 0 (0 = next day 11:00 IST) | 120 / 300 |
+| `PWA_POLL_MS` | 5000 | 1500 |
+| `RECENT_LINK_DAYS`, `DOUBLE_TAP_QUIET_S`, `INBOUND_MAX_ATTEMPTS`, `INBOUND_STALE_S` | 7, 120, 3, 300 | same |
+| `DEMO_PAY_AMOUNT_INR` | 0 (Pay asks the full payable amount) | 0 |
+
+Change one: `gcloud run deploy bolkhata-api --source . --region asia-south1 --update-env-vars SCREENSHOT_ASK_DELAY_S=5`.
+
+Every customer message gets a reply. Anything not answered by a flow (or a handler error) gets "Shukriya, humein mil gaya. Gupta ji jald confirm karenge." and an owner card. Inbound messages are stored with their media id; a 5-minute sweep retries failures (max 3).
+
+These are consistency checks on what the screenshot shows, not bank verification: a skilled fake screenshot with a fresh UTR can pass. That is why the owner verifies every payment against their own bank or UPI app; a UPI collect / PSP webhook is the next step.
 
 ## Disputes: resolved, never deleted
 
@@ -79,7 +99,7 @@ These are consistency checks on what the screenshot shows, not bank verification
 | 1 | Customer | Taps **Galat hai** on the receipt (or types NAHI; with several recent entries they pick one from a list) | DISPUTED: the amount leaves the *payable* balance; reminders and Pay links ask only for the payable amount |
 | 2 | Code | Sends ONE voice note: the owner's clip, a 0.4 s tone, the customer's own "haan" (ffmpeg join, mono Ogg/Opus; the stored originals and their hashes in the chain are untouched), then "Ise sunkar kya ye entry sahi lagti hai?" An entry saved without the customer's voice says so ("is entry ka aapki taraf se voice confirmation nahi hai"). | |
 | 3a | Customer | **Haan, sahi hai** → "aapne sahi maani" + Pay for the new payable amount | RESOLVED_BY_CUSTOMER |
-| 3b | Customer | **Dukaan se baat karni** (Meta caps a button title at 20 characters) → "Humne dukaan ko bata diya hai…" with a Pay button for the undisputed amount; the disputed amount waits for the owner | ESCALATED |
+| 3b | Customer | **Gupta ji se baat** (Meta caps a button title at 20 characters) → "Humne Gupta ji ko bata diya hai…" with a Pay button for the undisputed amount; the disputed amount waits for the owner | ESCALATED |
 | 4a | Owner | **Aapatti** card on the Counter tab with ▶ the exchange: **Entry sahi hai** → message with the Pay button | RESOLVED_BY_OWNER |
 | 4b | Owner | **Entry galat thi** → a new REVERSAL entry (next seq on the hash chain, its hashed item names the original: "#12 hataya"), balance down, "Aaj 11:37 wali ₹200 atta entry hata di gayi… Takleef ke liye maafi." | REVERSED |
 
@@ -142,7 +162,7 @@ uv run --with "google-cloud-aiplatform[adk,agent_engines]>=2.2,<3" \
 - **Gemini Enterprise web app needs an organization account.** The agent is deployed on Agent Runtime and registered in a Gemini Enterprise app (state ENABLED), and it answers through the Agent Runtime API; using it inside the GE web app needs a Workspace or Cloud Identity user.
 - **WhatsApp:** buttons (interactive messages) and the proof voice note need the 24-hour customer service window (a customer message opens it). Outside it, receipts and reminders use the approved templates without buttons; templates with the same buttons are submitted and pending approval. The approved out-of-window receipt template still contains a 12-character hash (to be removed with the new templates). Test number, one allowlisted recipient.
 - **Payment screenshots are consistency checks, not bank verification.** See "Payments: screenshot check". The screenshot path is covered by automated tests (scenarios 7 to 14, 21 to 25).
-- **Demo Pay amount.** `DEMO_PAY_AMOUNT_INR=1` makes the Pay button ask ₹1 on the allowlisted demo phone only; unset it for real use.
+- **Demo Pay amount.** The Pay button asks the full payable amount. `DEMO_PAY_AMOUNT_INR` can override it on the allowlisted demo phone only; it is 0 (off) in the deployed demo.
 - **Real-voice eval:** 82 clips from 2 speakers, below the 90% owner and 87.5% verifier ship bars. Every miss asks again or returns unavailable; none wrote a wrong entry. Gemini latency spikes cause timeouts (shown as "unavailable", the owner retries).
 - **Browser voice for read-back.** Gemini TTS missed the 0.8 s budget on new sentences, so the phone's own Hindi voice speaks the read-back (fixed sentences use cached Gemini TTS).
 ## Next steps

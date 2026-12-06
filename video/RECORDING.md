@@ -1,6 +1,6 @@
 # Recording guide: the four real takes
 
-You record 4 short takes (takes 3 and 4 are one action with the 90 s wait cut out). Everything else is built. Total hands-on time: about 30 minutes.
+You record 4 short takes (takes 3 and 4 are one action; the screenshot request comes 1 s after the Pay tap). Everything else is built. Total hands-on time: about 30 minutes.
 Cloud Run already runs with **min-instances 1**, so there is no cold start. Nothing to change on the server.
 
 ## 1. Setup (once, 10 minutes)
@@ -36,11 +36,11 @@ Cloud Run already runs with **min-instances 1**, so there is no cold start. Noth
    ```
    Expect: 8 customers, Ramesh Sharma ₹1,250, chain OK. The reset keeps the WhatsApp window.
 2. **Send "Hi" from Cutu's phone to the business number**, 10 minutes before filming. Buttons and the voice note need WhatsApp's 24-hour window; this message refreshes it.
-3. **Rehearse the whole flow once without recording** (the screenshot step has not run live yet). Do takes 1 to 4 below. You need "Payment mil gaya" and a **Payment verified** card on the PWA. Then reset again (step 1). Cost: 6 WhatsApp sends and ₹1.
+3. **Rehearse the whole flow once without recording** (the screenshot step has not run live yet). Do takes 1 to 4 below. Open `/dashboard.html` on Cutie's laptop or phone (same shop token as the counter app). You need the **Payment check** card, **Accept**, and "Gupta ji ne … confirm kar diya" on Cutu's phone. Then reset again (step 1). Cost: 7 WhatsApp sends and one full payment (the Pay button asks the whole payable amount).
 4. Start recording. Clap once. **Take 1:** Cutie: "Ramesh Sharma ji, do sau ka atta udhaar." Cutu: "Haan, do sau sahi hai." Show the receipt. Stop.
-5. Start recording. **Take 2:** Cutu taps **Galat hai** on that receipt, plays about 6 s of the voice note, taps **Haan, sahi hai**, shows the message with **₹1 Pay karein**. Stop.
-6. Start recording. **Take 3:** Cutu taps **₹1 Pay karein**; the UPI app shows the shop's UPI id and ₹1. Stop before the UPI PIN screen. Enter the PIN off camera and finish the payment. **Take the success screenshot.**
-7. About 60 s after the Pay tap, start recording. **Take 4:** the request "Payment ho gaya ho to UPI app ka screenshot yahan bhejein." arrives (90 s after the tap). Cutu sends the screenshot **as a photo** (gallery/camera icon, not "Document"). Show "Payment mil gaya… khata ab ₹1,449 hai", then Cutie's PWA with the **Payment verified** card. Stop.
+5. Start recording. **Take 2:** Cutu taps **Galat hai** on that receipt, plays about 6 s of the voice note, taps **Haan, sahi hai**, shows the message with **₹1,450 Pay karein**. Stop.
+6. Start recording. **Take 3:** Cutu taps **₹1,450 Pay karein**; the UPI app shows the shop's UPI id and ₹1,450. Stop before the UPI PIN screen. Enter the PIN off camera and finish the payment. **Take the success screenshot.**
+7. Start recording. **Take 4:** the request "Payment ho gaya ho to UPI app ka screenshot yahan bhejein." is already in the chat (1 s after the tap). Cutu sends the screenshot **as a photo** (gallery/camera icon, not "Document") and shows "Gupta ji payment check karke aapko confirm karenge". Cutie taps **Accept** on the dashboard card. Cutu shows "Gupta ji ne ₹1,450 ka payment confirm kar diya… khata ab ₹0 hai". Stop.
 8. Watch all takes once. Check section 4.
 9. If a take fails, go back to step 1. Takes 1 to 4 must come from one run (the receipts belong to one entry).
 
@@ -50,11 +50,11 @@ Cloud Run already runs with **min-instances 1**, so there is no cold start. Noth
 - A notification, a personal message, the UPI PIN, a bank balance or a phone number other than the demo ones is on screen: retake.
 - The receipt arrives without buttons (the window was closed): reset, send "Hi" and retake.
 - Tap the buttons on the **newest** messages only. Buttons from before a reset are ignored on purpose.
-- The screenshot goes to "Dukaandaar ek baar check karke aapko confirm karenge" instead of "Payment mil gaya": a check failed (for example a reused screenshot, or a screenshot from before the Pay tap). The PWA card shows the reason. Reset and redo with a fresh ₹1 payment.
+- The dashboard card says "Dekhiye: …" instead of "✓ checks theek": a check failed (for example a reused screenshot, or one from before the Pay tap). You can still Accept after checking your bank app, or reset and redo.
 
-**WhatsApp sends per full run:** 6 (receipt, voice note, question, Pay message, screenshot request, "Payment mil gaya"), all to the allowlisted number. Rehearsal + one filmed run = 12.
+**WhatsApp sends per full run:** 7 (receipt, voice note, question, Pay message, screenshot request, "check karke confirm karenge", "confirm kar diya"), all to the allowlisted number. Rehearsal + one filmed run = 14.
 
-**Optional extra (not in the 2-minute cut):** send a second, mismatched screenshot. Cutu gets "Dukaandaar ek baar check karke aapko confirm karenge"; the PWA shows a **Payment check** card with the reason and **Accept** / **Reject**. Or tap **Dukaan se baat karni** instead of Haan: the PWA shows an **Aapatti** card; **Entry galat thi** adds a REVERSAL entry and sends an apology.
+**Optional extra (not in the 2-minute cut):** send a second, mismatched screenshot. The dashboard shows "Dekhiye: amount (…)"; **Reject** sends "Ramesh Sharma ji, Gupta ji ko ye payment abhi account mein nahi dikha…". Or tap **Gupta ji se baat** instead of Haan: the PWA shows an **Aapatti** card; **Entry galat thi** adds a REVERSAL entry and sends an apology.
 
 ## 3. Assemble (one command)
 

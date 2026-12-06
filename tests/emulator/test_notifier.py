@@ -24,7 +24,8 @@ from app.notifier.whatsapp import WhatsApp
 from app.results import Duplicate, Ok, Refused
 
 CFG = dataclasses.replace(Settings(), wa_send_enabled=True, public_base_url="https://api.test",
-                          wa_phone_number_id="PNID", tasks_service_account="sa@test")
+                          wa_phone_number_id="PNID", tasks_service_account="sa@test",
+                          auto_accept_payments=True)   # the default (owner verifies) has its own tests
 APP_SECRET, VERIFY = "app-secret-test", "verify-test"
 SECRETS = {CFG.secret_wa_token: "tok-test", CFG.secret_wa_app_secret: APP_SECRET, CFG.secret_wa_verify_token: VERIFY}
 
@@ -543,7 +544,7 @@ async def test_inbound_failure_replies_and_sweep_retries_then_dead(http, env, db
         raise RuntimeError("store down")
     monkeypatch.setattr(n, "handle_customer_reply", boom)
     assert (await http.post("/webhooks/whatsapp", content=raw, headers=headers)).status_code == 200
-    assert meta.sent()[-1]["text"]["body"] == "Shukriya, humein mil gaya. Dukaandaar jald confirm karenge."
+    assert meta.sent()[-1]["text"]["body"] == "Shukriya, humein mil gaya. Gupta ji jald confirm karenge."
     [card] = await n.alerts(shop)
     assert card["error"] is True and card["text"].startswith("Customer ka message process nahi hua: Ramesh Sharma ji, text,")
     assert (await db.collection("inbound").document(mid).get()).to_dict()["state"] == "FAILED"
@@ -820,7 +821,7 @@ async def test_s05_escalate_owner_entry_galat_thi_reverses(env, db, shop, clock,
     ledger = await real_credits(n, db, shop, clock, phone, count=2)
     await n.handle_webhook(tap(phone, "ack:1", "Sahi hai", ctx=await rcpt_wamid(db, shop, 1)))
     await n.handle_webhook(tap(phone, "dis:2", "Galat hai", ctx=await rcpt_wamid(db, shop, 2)))
-    await n.handle_webhook(tap(phone, "esc:2", "Dukaan se baat karni"))
+    await n.handle_webhook(tap(phone, "esc:2", "Gupta ji se baat"))
     assert await rstate(db, shop, 2) == "ESCALATED"
     [card] = await n.escalated(shop)
     w = n._when(clock())
@@ -845,26 +846,26 @@ async def test_s06_escalate_owner_entry_sahi_hai_resolves_with_pay(env, db, shop
     await setup_receipts(n, db, shop, clock, phone, count=1, balance=145000)   # ₹1,250 opening + ₹200
     await n.handle_webhook(tap(phone, "dis:1", "Galat hai", ctx=await rcpt_wamid(db, shop, 1)))
     before = len(meta.sent())
-    await n.handle_webhook(tap(phone, "esc:1", "Dukaan se baat karni"))
+    await n.handle_webhook(tap(phone, "esc:1", "Gupta ji se baat"))
     [esc] = meta.sent()[before:]
     # The disputed ₹200 waits for the owner; the undisputed ₹1,250 is billed now (Pay button).
-    assert esc["interactive"]["body"]["text"] == ("Koi baat nahi. Humne dukaan ko bata diya hai, wo jald aapse baat karenge. "
+    assert esc["interactive"]["body"]["text"] == ("Koi baat nahi. Humne Gupta ji ko bata diya hai, wo jald aapse baat karenge. "
                                                   "Tab tak ye ₹200 aapke baaki mein nahi joda gaya hai. Baaki ₹1,250 abhi de sakte hain.")
     assert esc["interactive"]["action"]["parameters"]["display_text"] == "₹1,250 Pay karein"
-    await n.handle_webhook(tap(phone, "esc:1", "Dukaan se baat karni"))   # double tap: quiet
+    await n.handle_webhook(tap(phone, "esc:1", "Gupta ji se baat"))   # double tap: quiet
     assert len(meta.sent()) == before + 1
     # Buttons cannot be disabled on WhatsApp: a different button on an answered receipt says what was chosen.
     w = n._when(clock())
     for rid, title in (("res:1", "Haan, sahi hai"), ("res:1", "Haan, sahi hai"), ("ack:1", "Sahi hai")):
         await n.handle_webhook(tap(phone, rid, title))
     assert [b["text"]["body"] for b in meta.sent()[before + 1:]] == [
-        f"{w[0].upper() + w[1:]} wali ₹200 aata entry dukaan ko bhej di gayi hai. Dukaandaar jald aapse baat karenge."] * 2
+        f"{w[0].upper() + w[1:]} wali ₹200 aata entry Gupta ji tak pahuncha di gayi hai. Wo jald aapse baat karenge."] * 2
     before += 2
     ledger = Ledger(db, n.cfg, now=clock)
     assert (await n.owner_decides(ledger, shop, 1, True))["outcome"] == "resolved_by_owner"
     [cta] = meta.sent()[before + 1:]
     w = n._when(clock())
-    assert cta["interactive"]["body"]["text"] == f"Dukaan se baat ke baad {w} wali ₹200 aata entry sahi maani gayi. Abhi ₹1,450 baaki hai."
+    assert cta["interactive"]["body"]["text"] == f"Gupta ji se baat ke baad {w} wali ₹200 aata entry sahi maani gayi. Abhi ₹1,450 baaki hai."
     assert cta["interactive"]["action"]["parameters"]["display_text"] == "₹1,450 Pay karein"
     assert await rstate(db, shop, 1) == "RESOLVED_BY_OWNER" and await n.escalated(shop) == []
 
@@ -926,13 +927,14 @@ async def test_s10_one_rupee_instead_of_1450_goes_to_review(http, env, db, shop,
     await opened_link(http, n, db, shop, clock, phone)
     await send_shot(n, meta, phone, b"shot-1rs", good_fields(clock, amount=1.0))
     assert await entries_of(db, shop) == [] and await balance_of(db, shop) == 145000
-    assert meta.sent()[-1]["text"]["body"] == "Shukriya! Dukaandaar ek baar check karke aapko confirm karenge."
+    assert meta.sent()[-1]["text"]["body"] == "Shukriya Ramesh Sharma ji! Gupta ji payment check karke aapko confirm karenge."
     [card] = await n.payment_cards(shop)
     assert card["state"] == "REVIEW"
     assert card["text"] == "Payment check karein: Ramesh Sharma ji ne ₹1 ka screenshot bheja. Mismatch: amount (₹1 vs ₹1,450)."
     r = await http.post(f"/v1/payments/{card['id']}/decision", json={"op_id": str(uuid.uuid4()), "yes": False})   # owner Reject
     assert r.json()["outcome"] == "rejected" and await entries_of(db, shop) == []
-    assert meta.sent()[-1]["text"]["body"] == "Payment abhi dikh nahi raha, kripya dukaan pe baat karein."
+    assert meta.sent()[-1]["text"]["body"] == ("Ramesh Sharma ji, Gupta ji ko ye payment abhi account mein nahi dikha. "
+                                               "Kripya unse ek baar baat karein.")
     assert await n.payment_cards(shop) == []
 
 
@@ -985,8 +987,8 @@ async def test_s14_owner_undo_appends_reversal_and_tells_customer(http, env, db,
     assert [(e["type"], e["item"]) for e in es] == [("PAYMENT", ""), ("REVERSAL", "#1 payment hataya")]
     assert verify_chain(es)[:2] == (True, 2)
     assert await balance_of(db, shop) == 145000
-    assert meta.sent()[-1]["text"]["body"] == ("Maaf kijiye, ₹1,450 ka payment abhi confirm nahi ho paya. "
-                                               "Dukaandaar aapse baat karenge. Abhi ₹1,450 baaki hai.")
+    assert meta.sent()[-1]["text"]["body"] == ("Maaf kijiye Ramesh Sharma ji, ₹1,450 ka payment abhi confirm nahi ho paya. "
+                                               "Gupta ji aapse baat karenge. Abhi ₹1,450 baaki hai.")
     assert await n.payment_cards(shop) == []
 
 
@@ -995,7 +997,7 @@ async def test_s15_double_tap_any_button_one_effect_one_reply(http, env, db, sho
     n, meta, *_ = env
     ledger = await real_credits(n, db, shop, clock, phone, count=3)
     steps = [("ack:1", "Sahi hai", 1), ("dis:2", "Galat hai", 2), ("res:2", "Haan, sahi hai", None),
-             ("dis:3", "Galat hai", 3), ("esc:3", "Dukaan se baat karni", None)]
+             ("dis:3", "Galat hai", 3), ("esc:3", "Gupta ji se baat", None)]
     for rid, title, ctxseq in steps:
         before = len(meta.sent())
         ctx = await rcpt_wamid(db, shop, ctxseq) if ctxseq else None
@@ -1056,10 +1058,10 @@ async def test_s18_customer_messages_have_no_hash_or_entry_number(http, env, db,
     await n.handle_webhook(tap(phone, "dis:2", "Galat hai", ctx=await rcpt_wamid(db, shop, 2)))
     await n.handle_webhook(tap(phone, "res:2", "Haan, sahi hai"))
     await n.handle_webhook(tap(phone, "dis:3", "Galat hai", ctx=await rcpt_wamid(db, shop, 3)))
-    await n.handle_webhook(tap(phone, "esc:3", "Dukaan se baat karni"))
+    await n.handle_webhook(tap(phone, "esc:3", "Gupta ji se baat"))
     await n.owner_decides(ledger, shop, 3, False)
     await n.handle_webhook(inbound(phone, "galat"))                         # one pending (#4) -> disputed
-    await n.handle_webhook(tap(phone, "esc:4", "Dukaan se baat karni"))
+    await n.handle_webhook(tap(phone, "esc:4", "Gupta ji se baat"))
     await n.owner_decides(ledger, shop, 4, True)
     hashes = [e["entry_hash"][:8] for e in await ledger.entries(shop)]
     all_text = texts(meta)
@@ -1100,7 +1102,7 @@ async def test_s19_unconfirmed_entry_disputed_gets_clip_and_no_confirmation_text
                                    "confirmation nahi hai. Abhi ₹0 baaki hai (₹200 vivaad mein).\n\n"
                                    "Ise sunkar kya ye entry sahi lagti hai?")
     assert [b["reply"] for b in ask["action"]["buttons"]] == [
-        {"id": "res:1", "title": "Haan, sahi hai"}, {"id": "esc:1", "title": "Dukaan se baat karni"}]
+        {"id": "res:1", "title": "Haan, sahi hai"}, {"id": "esc:1", "title": "Gupta ji se baat"}]
 
 
 async def test_s20_non_allowlisted_number_never_gets_a_send(db, shop, clock, phone):
@@ -1128,7 +1130,7 @@ async def test_send_dispute_proof_with_real_audio_joins_both_clips(env, db, shop
     sent = meta.sent()
     assert [b["type"] for b in sent] == ["interactive", "audio", "interactive"]
     ask = sent[2]["interactive"]["body"]["text"]
-    assert ask.startswith(f"{n._when(clock())[0].upper()}") and 'dukaandaar ne kaha "₹200 aata", aur aapne confirm kiya tha.' in ask
+    assert ask.startswith(f"{n._when(clock())[0].upper()}") and 'Gupta ji ne kaha "₹200 aata", aur aapne confirm kiya tha.' in ask
     r = (await db.collection("shops").document(shop).collection("receipts").document("00000001").get()).to_dict()
     joined = await clips.get(shop, r["exchange_clip_sha256"])
     assert joined[:4] == b"OggS" and (await entry_doc(db, shop, 1)).get("exchange_clip_sha256") is None
@@ -1225,7 +1227,7 @@ async def test_bug_1537_image_after_demo_reset_gets_reply_and_owner_card(env, db
     await db.collection("shops").document(shop).set({"vpa": VPA}, merge=True)
     mid = f"wamid.img1537{uuid.uuid4().hex[:8]}"
     await send_shot(n, meta, phone, b"shot-after-reset", good_fields(clock, amount=1.0), mid=mid)
-    assert meta.sent()[-1]["text"]["body"] == "Shukriya, humein mil gaya. Dukaandaar jald confirm karenge."
+    assert meta.sent()[-1]["text"]["body"] == "Shukriya, humein mil gaya. Gupta ji jald confirm karenge."
     [card] = await n.payment_cards(shop)
     assert card["state"] == "REVIEW" and "haal ka koi Pay link nahi" in card["text"]
     assert await entries_of(db, shop) == []
@@ -1266,7 +1268,7 @@ async def test_nothing_payable_screenshot_goes_to_review_with_reply(env, db, sho
     await send_shot(n, meta, phone, b"shot-zero", good_fields(clock))
     [c] = await claims_of(db, shop)
     assert c["checks_failed"] == ["nothing_due"]
-    assert meta.sent()[-1]["text"]["body"] == "Shukriya, humein mil gaya. Dukaandaar jald confirm karenge."
+    assert meta.sent()[-1]["text"]["body"] == "Shukriya, humein mil gaya. Gupta ji jald confirm karenge."
 
 
 async def test_document_image_is_a_screenshot_pdf_asks_for_photo(http, env, db, shop, clock, phone):
@@ -1321,7 +1323,7 @@ async def test_every_inbound_gets_a_reply_stale_tap_and_unknown_text(env, db, sh
     await n.handle_webhook(tap(phone, "dis:1", "Galat hai", ctx="wamid.from-before-reset"))   # stale button
     await n.handle_webhook(inbound(phone, "Hi"))
     new = meta.sent()[before:]
-    assert [b["text"]["body"] for b in new] == ["Shukriya, humein mil gaya. Dukaandaar jald confirm karenge."] * 2
+    assert [b["text"]["body"] for b in new] == ["Shukriya, humein mil gaya. Gupta ji jald confirm karenge."] * 2
     assert await rstate(db, shop, 1) == "PENDING"
     cards = await n.alerts(shop)
     assert len(cards) == 2 and any('"Hi"' in c["text"] for c in cards)
@@ -1368,3 +1370,81 @@ def test_payee_ok_rules():
     assert payee_ok({"payee_vpa": None, "payee_name": "sunita gupta."}, "gupta@upi", ["Sunita Gupta"])
     assert not payee_ok({"payee_vpa": None, "payee_name": "Sunita"}, "gupta@upi", ["Sunita Gupta"])
     assert not payee_ok({"payee_vpa": None, "payee_name": "Sunita Gupta"}, "gupta@upi", [])
+
+
+# ---- owner verifies every payment (user decision 6 Dec) -------------------------------------------------
+def owner_verifies(n):
+    n.cfg = dataclasses.replace(n.cfg, auto_accept_payments=False)
+
+
+def test_default_is_owner_verifies_and_real_shop_timers():
+    s = Settings()
+    assert s.auto_accept_payments is False and s.owner_name == "Gupta ji"
+    assert (s.screenshot_ask_delay_s, s.nudge1_delay_s, s.nudge2_delay_s, s.recent_link_days) == (90, 7200, 0, 7)
+    assert (s.double_tap_quiet_s, s.inbound_max_attempts, s.pwa_poll_ms, s.demo_pay_amount_inr) == (120, 3, 5000, 0)
+
+
+async def test_good_screenshot_waits_for_owner_then_named_confirmation(http, env, db, shop, clock, phone):
+    n, meta, *_ = env
+    owner_verifies(n)
+    await opened_link(http, n, db, shop, clock, phone)
+    await send_shot(n, meta, phone, b"shot-ov", good_fields(clock))
+    assert await entries_of(db, shop) == [] and await balance_of(db, shop) == 145000     # system never records it
+    assert meta.sent()[-1]["text"]["body"] == "Shukriya Ramesh Sharma ji! Gupta ji payment check karke aapko confirm karenge."
+    [card] = await n.payment_cards(shop)
+    assert card["state"] == "REVIEW" and card["checks_failed"] == [] and "Checks theek" in card["text"]
+    r = await http.post(f"/v1/payments/{card['id']}/decision", json={"op_id": str(uuid.uuid4()), "yes": True})
+    assert r.json()["outcome"] == "accepted"
+    [e] = await entries_of(db, shop)
+    assert (e["type"], e["amount_paise"], e["source"]) == ("PAYMENT", 145000, "owner_accepted")
+    assert meta.sent()[-1]["text"]["body"] == ("Gupta ji ne ₹1,450 ka payment confirm kar diya. Aapka khata ab ₹0 hai. "
+                                               "Dhanyavaad Ramesh Sharma ji!")
+    assert await n.payment_cards(shop) == []
+    # The accepted UTR and image are now marked used: the same screenshot again is flagged for the owner.
+    await give_phone(db, shop, phone, balance=145000)
+    await n.make_token("pay", {"shop_id": shop, "customer_id": "cus_ramesh_sharma", "amount_paise": 145000}, 7)
+    await send_shot(n, meta, phone, b"shot-ov", good_fields(clock))
+    [again] = await n.payment_cards(shop)
+    assert set(again["checks_failed"]) == {"txn_id_reused", "image_reused"}
+
+
+async def test_owner_name_comes_from_the_shop_doc(http, env, db, shop, clock, phone):
+    n, meta, *_ = env
+    owner_verifies(n)
+    await opened_link(http, n, db, shop, clock, phone)
+    await db.collection("shops").document(shop).set({"owner_name": "Sharma ji"}, merge=True)
+    await send_shot(n, meta, phone, b"shot-name", good_fields(clock, amount=1.0))
+    assert meta.sent()[-1]["text"]["body"] == "Shukriya Ramesh Sharma ji! Sharma ji payment check karke aapko confirm karenge."
+    assert (await http.get("/v1/config")).json()["owner_name"] == "Sharma ji"
+
+
+async def test_demo_timers_are_configurable(http, env, db, shop, clock, phone):
+    n, meta, tasks, _ = env
+    n.cfg = dataclasses.replace(n.cfg, screenshot_ask_delay_s=1, nudge1_delay_s=20, nudge2_delay_s=60)
+    await opened_link(http, n, db, shop, clock, phone)
+    when = {k.split("-")[0]: v[2] for k, v in tasks.tasks.items() if k.split("-")[0] in ("shot", "nudge1", "nudge2")}
+    assert when == {"shot": clock() + timedelta(seconds=1), "nudge1": clock() + timedelta(seconds=20),
+                    "nudge2": clock() + timedelta(seconds=60)}
+
+
+async def test_dashboard_timeline_and_config(http, env, db, shop, clock, phone):
+    n, meta, *_ = env
+    owner_verifies(n)
+    await opened_link(http, n, db, shop, clock, phone)
+    await send_shot(n, meta, phone, b"shot-dash", good_fields(clock))
+    d = (await http.get("/v1/dashboard")).json()
+    assert d["to_verify"] == 1 and d["total_paise"] == 145000
+    [card] = await n.payment_cards(shop)
+    await n.decide_payment(shop, card["id"], True)
+    d = (await http.get("/v1/dashboard")).json()
+    [c] = [c for c in d["customers"] if c["id"] == "cus_ramesh_sharma"]
+    assert d["to_verify"] == 0 and c["balance_paise"] == 0 and c["paid_paise"] == 145000 and c["last_payment_at"]
+    t = (await http.get("/v1/customers/cus_ramesh_sharma/timeline")).json()
+    [e] = t["entries"]
+    assert (e["type"], e["source"], e["claim_id"]) == ("PAYMENT", "owner_accepted", card["id"])
+    [cl] = t["claims"]
+    assert (cl["state"], cl["decided_by"], cl["has_image"], cl["fields"]["utr_or_txn_id"]) == ("ACCEPTED", "owner", True, "412345678901")
+    assert {"REVIEW", "ACCEPTED"} <= {ev["to"] for ev in t["events"]}
+    assert (await http.get("/v1/customers/nobody/timeline")).status_code == 404
+    cfg = (await http.get("/v1/config")).json()
+    assert cfg["pwa_poll_ms"] == 5000 and cfg["owner_name"] == "Gupta ji"

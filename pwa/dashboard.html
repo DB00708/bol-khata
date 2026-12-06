@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1f3a2e">
+  <title>Bol Khata · Dashboard</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+  <header>
+    <div>
+      <h1 id="shop">Bol Khata</h1>
+      <div class="sub">Dashboard · <span id="updated">…</span></div>
+    </div>
+    <nav><a href="/">Counter app</a></nav>
+  </header>
+
+  <section id="setup" hidden>
+    <h2>Shop token</h2>
+    <p>Paste the shop token once. It stays in this browser.</p>
+    <input id="token" type="password" autocomplete="off" placeholder="shop token">
+    <button id="save-token" class="btn primary">Save</button>
+    <p id="setup-msg" class="muted"></p>
+  </section>
+
+  <main id="main" hidden>
+    <section class="tiles">
+      <div class="tile"><div class="k">Kul baaki</div><div class="v" id="t-total">…</div><div class="h">all entries</div></div>
+      <div class="tile"><div class="k">Payable</div><div class="v" id="t-payable">…</div><div class="h">confirmed by customers</div></div>
+      <div class="tile warn"><div class="k">Verify karne hain</div><div class="v" id="t-verify">…</div><div class="h">payment screenshots</div></div>
+    </section>
+
+    <section>
+      <h2>Payments to verify</h2>
+      <p class="muted small">You verify every payment. Check the screenshot against your bank or UPI app, then Accept or Reject. The customer gets a message with your name.</p>
+      <div id="verify" class="cards"></div>
+    </section>
+
+    <section>
+      <h2>Customers</h2>
+      <table class="grid" id="customers">
+        <thead><tr><th>Name</th><th class="r">Kul baaki</th><th class="r">Payable</th><th class="r">Vivaad</th>
+          <th class="r">Pending</th><th class="r">Paid</th><th>Last payment</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <section id="detail" hidden>
+      <h2 id="d-name"></h2>
+      <div class="tiles small" id="d-tiles"></div>
+      <h3>Ledger</h3>
+      <table class="grid" id="d-entries">
+        <thead><tr><th>#</th><th>When</th><th>Type</th><th>Item</th><th class="r">Amount</th><th>How</th><th>Customer said</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <h3>Payment screenshots</h3>
+      <div id="d-claims" class="cards"></div>
+    </section>
+  </main>
+
+  <dialog id="shot"><img id="shot-img" alt="payment screenshot"><form method="dialog"><button class="btn">Close</button></form></dialog>
+  <script src="dashboard.js"></script>
+</body>
+</html>

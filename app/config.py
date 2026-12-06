@@ -89,7 +89,18 @@ class Settings:
     # Master switch for real WhatsApp sends. Off until the owner approves the first send.
     wa_send_enabled: bool = field(default_factory=lambda: _flag("WA_SEND_ENABLED", False))
     demo_pay_amount_inr: int = field(default_factory=lambda: int(_env("DEMO_PAY_AMOUNT_INR", "0") or 0))   # demo phone only
+    # Demo knobs (all env, change on deploy with --update-env-vars). Defaults are the real-shop values.
     screenshot_ask_delay_s: int = field(default_factory=lambda: int(_env("SCREENSHOT_ASK_DELAY_S", "90") or 90))
+    nudge1_delay_s: int = field(default_factory=lambda: int(_env("NUDGE1_DELAY_S", "7200") or 7200))          # first "send the screenshot" nudge
+    nudge2_delay_s: int = field(default_factory=lambda: int(_env("NUDGE2_DELAY_S", "0") or 0))             # 0 = next day 11:00 IST
+    recent_link_days: int = field(default_factory=lambda: int(_env("RECENT_LINK_DAYS", "7") or 7))         # a screenshot needs a Pay link this recent
+    double_tap_quiet_s: int = field(default_factory=lambda: int(_env("DOUBLE_TAP_QUIET_S", "120") or 120))   # same button again within this: no reply
+    inbound_max_attempts: int = field(default_factory=lambda: int(_env("INBOUND_MAX_ATTEMPTS", "3") or 3))
+    inbound_stale_s: int = field(default_factory=lambda: int(_env("INBOUND_STALE_S", "300") or 300))         # PROCESSING longer than this is retried
+    pwa_poll_ms: int = field(default_factory=lambda: int(_env("PWA_POLL_MS", "5000") or 5000))                # owner app and dashboard refresh
+    # The owner verifies every payment screenshot (user decision 6 Dec). True = old auto-accept path.
+    auto_accept_payments: bool = field(default_factory=lambda: _flag("AUTO_ACCEPT_PAYMENTS", False))
+    owner_name: str = field(default_factory=lambda: _env("OWNER_NAME", "Gupta ji"))   # shop doc owner_name wins
     # DEMO ONLY: treat the 24 h window as open for allowlisted numbers even without our own record
     # of an inbound message (used while the Meta webhook is not set). Meta still rejects a send
     # (131047) if its own window is closed. Off by default; never on for real customers.

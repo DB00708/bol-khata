@@ -40,12 +40,12 @@ The entry counts again. The Pay button asks only for confirmed entries. Disputes
 
 11
 00:01:08,000 --> 00:01:15,800
-"Pay karein" opens UPI with the shop's ID and the amount filled in. (Demo: a Rs 1 test payment.)
+"Pay karein" opens UPI with the shop's ID and the confirmed amount filled in.
 
 12
 00:01:16,000 --> 00:01:21,000
-90 seconds after the link opens, WhatsApp asks for the payment screenshot.
+The customer sends the payment screenshot. Gemini reads it; code checks payee, amount, time and a fresh UTR.
 
 13
 00:01:21,000 --> 00:01:29,300
-Gemini reads the screenshot; code checks payee, amount, time and a fresh UTR. "Payment mil gaya" (payment received). The owner can Undo.
+The shopkeeper verifies every payment on the dashboard. "Gupta ji ne payment confirm kar diya" (Gupta ji confirmed the payment).
