@@ -1,0 +1,85 @@
+"""Demo reset in one command: wipe the demo shop and seed it again, ready for the 2-minute script.
+
+Usage:  uv run python scripts/demo_reset.py [--shop shop_gupta] [--yes]
+
+What it does (demo shop only; it refuses any shop id that does not start with "shop_"):
+1. Deletes the shop's proposals, entries, used clips, customers, its outbox rows and its WhatsApp
+   message records (else the first receipt after a reset is taken as a duplicate of an old one).
+2. Seeds the 8 customers (scripts/seed_shop.py), with the demo phone on Ramesh Sharma only, and the
+   inbound phone map (so a WhatsApp reply opens the 24 h window and "NAHI" finds the entry).
+3. Commits an opening balance of Rs 1,250 for Ramesh Sharma through the real ledger (hash chain
+   entry #1, "pichhla hisaab", saved without proof), so the story matches the HLD example.
+4. Removes the outbox rows of that seed entry: no receipt or reminder goes out for it.
+5. Prints the balance and the chain check.
+Cloud Tasks reminders queued before the reset are not deleted; each one re-checks the balance.
+"""
+from __future__ import annotations
+
+import argparse
+import asyncio
+import hashlib
+import os
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from google.cloud import firestore  # noqa: E402
+from google.cloud.firestore_v1.base_query import FieldFilter  # noqa: E402
+
+from app.config import settings  # noqa: E402  (loads .env)
+from app.ledger.guard import ProposalArgs  # noqa: E402
+from app.ledger.hashing import verify_chain  # noqa: E402
+from app.ledger.store import Ledger  # noqa: E402
+from app.results import Ok  # noqa: E402
+from scripts.seed_shop import CUSTOMERS, seed  # noqa: E402
+
+OPENING = ("cus_ramesh_sharma", 1250, "pichhla hisaab")
+
+
+async def delete_where(db, collection: str, field: str, shop: str) -> int:
+    n = 0
+    async for snap in db.collection(collection).where(filter=FieldFilter(field, "==", shop)).stream():
+        await snap.reference.delete()
+        n += 1
+    return n
+
+
+async def reset(db, shop: str) -> None:
+    outbox = await delete_where(db, "outbox", "payload.shop_id", shop)
+    msgs = await delete_where(db, "messages", "shop_id", shop)
+    await seed(db, shop, reset=True, with_phone=True)
+    ledger = Ledger(db, settings)
+    cus, amount, item = OPENING
+    p = await ledger.create_proposal(shop, ProposalArgs(type="CREDIT", customer_ref=cus, amount_inr=amount,
+                                                        item=item, confidence=1.0),
+                                     hashlib.sha256(b"bolkhata-demo-opening-balance").hexdigest())
+    if not isinstance(p, Ok):
+        sys.exit(f"opening balance refused: {p}")
+    c = await ledger.commit_unconfirmed(shop, p.value["proposal"]["id"])
+    if not isinstance(c, Ok):
+        sys.exit(f"opening balance commit failed: {c}")
+    seeded = await delete_where(db, "outbox", "payload.shop_id", shop)
+    bal = await ledger.balance(shop, cus)
+    ok, n, bad = verify_chain(await ledger.entries(shop))
+    print(f"reset {shop}: removed {outbox} outbox rows, {msgs} message records; "
+          f"{len(CUSTOMERS)} customers; seed outbox rows removed: {seeded}")
+    print(f"Ramesh Sharma balance: Rs {bal.value['balance_paise'] // 100 if isinstance(bal, Ok) else bal}")
+    print(f"chain: {'OK' if ok else f'BROKEN at seq {bad}'}, {n} entries")
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--shop", default=os.environ.get("DEMO_SHOP_ID", "shop_gupta"))
+    ap.add_argument("--yes", action="store_true", help="skip the confirmation prompt")
+    a = ap.parse_args()
+    if not a.shop.startswith("shop_"):
+        sys.exit("refusing: demo shop ids start with shop_")
+    if not a.yes and input(f"Wipe and re-seed {a.shop}? Type the shop id: ").strip() != a.shop:
+        sys.exit("cancelled")
+    db = firestore.AsyncClient(project=os.environ.get("GCP_PROJECT_ID", "bolkhata-demo"))
+    asyncio.run(reset(db, a.shop))
+
+
+if __name__ == "__main__":
+    main()

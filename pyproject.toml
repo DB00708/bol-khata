@@ -1,0 +1,36 @@
+[project]
+name = "bolkhata"
+version = "0.1.0"
+description = "Bol Khata: a voice ledger for kirana shops. The model proposes, code commits."
+license = "Apache-2.0"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi==0.165.1",
+    "uvicorn[standard]",
+    "python-multipart",
+    "pydantic>=2",
+    "httpx",
+    "google-cloud-firestore==2.34.2",
+    "google-cloud-storage",
+    "google-cloud-tasks",
+    "google-cloud-secret-manager",
+    "google-genai==3.7.0",
+    "google-adk==2.16.0",
+]
+
+[dependency-groups]
+dev = [
+    "numpy>=2.5.5",
+    "pytest",
+    "pytest-asyncio",
+]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.uv]
+package = false

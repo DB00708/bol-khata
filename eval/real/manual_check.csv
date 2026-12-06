@@ -1,0 +1,81 @@
+id,script,heard,sim
+C01,"Ramesh Sharma ji, do sau ka atta, udhaar mein likho.","Ramesh Sharma ji, 200 ka aata udhar me likh rahi hu.",0.38
+R01,"Haan, do sau sahi hai.",Haan haan 200 likh lo,0.20
+C02,Verma ji ke khaate mein pachpan rupaye ka doodh.,Varma ji 55 ka doodh khate me daal diya,0.33
+R02,"Haan ji, pachpan likh lo.",Theek hai bachpan,0.00
+C03,"Pinky didi ko ek sau bees ka chawal diya, udhaar.",pinki didi ek so bees ka chawal udhar likh do na,0.48
+R03,"Nahi, maine chawal nahi liya.",Are nahin chawal to maine liya hi nahi,0.31
+C04,"Raju ka tees rupaye, Parle-G aur chai patti.","Raju, teesh rupai Parle-G aur chai patti",0.71
+R04,"Haan, tees theek hai.",haan tees rupaye theek hai,0.89
+C05,"Gupta aunty, saade teen sau ka sarson ka tel, baad mein dengi.",gupta aunty sa 350 ka sarson tel bad me de dena,0.43
+R05,"Haan, par teen sau ka tha.",haan beta par 300 ka tha na 350 ka thodi tha,0.47
+C06,Mishra ji ka barah sau pachaas ka mahine ka ration likh lo.,mishra ji barah sau pachas pure mahine ka ration,0.67
+R06,"Ji haan, barah sau pachaas sahi.",Haan barah sau pachas theek hai,0.50
+C07,"Khan sahab, saath rupaye ke ande.",Khan sahab ₹7 ke ande likh do,0.71
+R07,Hmm… dekhte hain… (mumble),Hmm dekhte hain,0.86
+C08,"Sunil Sharma ji, pachattar ka sabun aur surf.",Sunil Sharma ji pachattar ka sabun aur surf,1.00
+R08,"Haan, pachattar.",Haan 75 likh do,0.33
+C09,"Ramesh Sharma ji ke naam paanch sau, daal aur cheeni.",Ramesh Sharma Ji 500 daal aur chini,0.59
+R09,"Nahi bhai, ye galat hai.",nahi bhai ye mera thodi hai,0.73
+C10,"Verma ji, ek kilo cheeni, artaalis rupaye, udhaar.",Verma ji ek kilo cheeni 48 rupaye,0.80
+R10,"Haan, chaalis ka tha.",Haan paanch charis ka tha na,0.60
+C11,"Pinky didi ka dhai sau, masale ka.",Pinky didi dhai sau ka masale,0.77
+R11,"Haan, dhai sau sahi hai.",haa dhaee sau sahee he,0.20
+C12,"Raju ko pandrah rupaye ki Maggi, khaate mein daal do.",Raju pandrah ki Maggi khate me daal do,0.67
+R12,"Pata nahi, baad mein batata hoon.",pata nahi yaar baad me batata hu,0.62
+C13,Gupta aunty ka nabbe ka paneer.,gupta aunty 90 ka paneer,0.73
+R13,"Bilkul, nabbe.",bilkul 90,0.50
+C14,"Mishra ji, do hazaar ka ration, udhaar.",Mishra ji do hazaar ka ration likh diya,0.80
+R14,Maine itna liya hi nahi.,Itna to maine liya hi nahi,0.73
+C15,"Khan sahab ka ek sau assi, besan aur poha.",khan sahab ek sau assi besan aur poha,0.94
+R15,"Haan, dedh sau ka.","Haan, par 150 ka tha na?",0.40
+P01,Ramesh Sharma ji ne paanch sau jama kiye.,Ramesh Sharma ji ne 500 de diya,0.53
+P02,"Verma ji ne sau rupaye diye, khaate se kaat do.",Aba maji ne 100 jamadhi h khate s cut du cut do,0.18
+P03,"Pinky didi ka dhai sau aa gaya, UPI se.",Pinky Didi ka dhai sau UPI pe aa gaya,0.78
+P04,Raju ne bees rupaye lauta diye.,Raju ne b laut aadiye,0.36
+P05,Gupta aunty ne chaar sau chaalis chuka diye.,Gupta aunty ne char sau chaalis chuka diye,0.88
+P06,Mishra ji se ek hazaar mile.,Mishra ji ne 1000 mil gaye,0.33
+B01,Ramesh Sharma ji ka kitna baaki hai?,Ramesh Sharma Ji ke kitne baki hai?,0.57
+B02,Verma ji ka hisaab batao.,Varma ji ka hisab batao,0.60
+B03,Pinky didi ka total kitna hua?,Pinky didi ka total kitna hua?,1.00
+B04,Raju pe kitna udhaar hai?,raju per kitna udhar h,0.40
+B05,Gupta aunty ka khaata dikhao.,Gupta aunty ka khata dikhao,0.80
+A01,Sharma ji ka sau ka tel likh do.,Sharma Ji ka sau ka tel likh,0.93
+A02,Sharma ji ne do sau de diye.,Sharma ji ne do sau de diye,1.00
+A03,Sharma ji ka kitna baaki hai?,Sharma ji ke kitne baaki hai?,0.67
+O01,Kal dukaan kitne baje kholni hai?,Dukan kitne baje kholni hai,0.73
+C16,Sunil Sharma ji ko chaalis ka bread aur makkhan.,sunil Sharma ji chalis ka bread aur makkhan,0.82
+R16,"Haan bhaiya, chaalis hi tha.",ha bhaiya 40 hi tha,0.60
+C17,"Ramesh Sharma ji, saade teen sau ka ghee.",Rameshwar Majhi sab 350 ke ghee,0.14
+R17,(turn away) Ek minute…,ek minute,0.67
+C18,Verma ji ke khaate mein baais rupaye ka dahi.,Varma ji bhains ka dahi khate mein,0.38
+R18,"Haan, bees ka.",haa bees ka,0.67
+C19,"Pinky didi, chhe sau ka basmati chawal.",Pinki didi chhe sau ka Basmati chawal,0.86
+R19,"Nahi, ye mera nahi hai.",nahi hai mera nahi hai,0.80
+C20,Raju ka das rupaye ka namkeen.,Raju dast namkeen,0.44
+R20,(cough) Haa…,(coughing),0.00
+P07,Khan sahab ne ek sau pachaas cash diya.,Khan Sahab ne ek sau pachas cash diya,0.88
+P08,Sunil Sharma ji ne pachattar de diye.,Sunil Sharma ne pachhattar de diya,0.62
+B06,Mishra ji ka balance kya hai?,Mishra ji ka balance kya hai?,1.00
+A04,Sharma ji ko pachaas ka doodh diya.,Sharma ji ko 50 ka dudh diya,0.71
+O02,Aaj baarish hogi kya?,Aaj barish hogi kya,0.75
+S01,(silence),(none),0.00
+S02,(TV only),Ha nahi apna bag nahi hai toh kaahe ko kholke dekhneka dusreka bag ah,0.00
+S03,"(shop sounds: a plastic bag, coins)",(none),0.00
+S04,"(someone talking in the background, not to the phone)",ha bolo beta to ye thodi hota hai nahi nahi nahi aise nahi hota,0.09
+H01,"Verma ji ka teen sau ka chawal, udhaar.",Varma ji teen sau ka chawal udhar,0.67
+K01,"Haan, teen sau sahi hai.",haan 300 sahi hai,0.67
+H02,Raju ko pachchees ki cold drink.,raju 25 ki cold drink,0.73
+K02,"Ji haan, pachchees likh lijiye.",ji ha purchase likh lijiye,0.60
+H03,Gupta aunty ke khaate mein do sau bees ka ghee.,Gupta aunty do sau bees ka ghee khate mein,0.74
+K03,"Nahi, maine nahi liya.",Nahi Maine to nahi liya,0.89
+H04,Khan sahab ka assi ka doodh aur bread.,khan sahab assi ka doodh aur bread,0.93
+K04,"Haan, par sattar ka tha.",Apar Satra ka tha na,0.40
+H05,"Ramesh Sharma ji, ek sau das ka sabun.",Rameshwaram me ji ek so dus ka sabun,0.50
+K05,Hmm… baad mein dekhte hain.,Hmm bad mein dekhte hain,0.80
+H06,Pinky didi ne teen sau jama kiye.,pinky didi ne 300 jama kiye,0.77
+H07,Mishra ji ne paanch sau diye.,Mishra ji ne pa paanch sau diye,0.92
+H08,Sunil Sharma ji ka kitna baaki hai?,Sunil Sharma ji ka kitna baaki hai,1.00
+H09,Sharma ji ka saath ka tel.,Sharma ji ka saath ka tail,0.83
+H10,Chai banaoge kya?,chai banaoge kya,1.00
+K06,"(5 s of shop noise, nobody speaks)",(singing),0.00

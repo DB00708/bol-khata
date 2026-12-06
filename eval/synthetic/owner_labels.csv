@@ -1,0 +1,491 @@
+clip,intent,customer_id,item,amount_inr,source,script_id,voice,style,noise,noisy,holdout
+synthetic/clips/C01__Algenib__normal__babble.ogg,credit,cus_ramesh_sharma,atta,200,synthetic,C01,Algenib,normal,babble,1,0
+synthetic/clips/C01__Sadaltager__slowly.ogg,credit,cus_ramesh_sharma,atta,200,synthetic,C01,Sadaltager,speaking slowly,none,0,0
+synthetic/clips/C01__Umbriel__rapidly__tv.ogg,credit,cus_ramesh_sharma,atta,200,synthetic,C01,Umbriel,speaking rapidly,tv,1,0
+synthetic/clips/C01__Pulcherrima__normal.ogg,credit,cus_ramesh_sharma,atta,200,synthetic,C01,Pulcherrima,normal,none,0,0
+synthetic/clips/C01__Algieba__slowly.ogg,credit,cus_ramesh_sharma,atta,200,synthetic,C01,Algieba,speaking slowly,none,0,0
+synthetic/clips/C01__Callirrhoe__rapidly.ogg,credit,cus_ramesh_sharma,atta,200,synthetic,C01,Callirrhoe,speaking rapidly,none,0,0
+synthetic/clips/C01__Leda__normal__babble.ogg,credit,cus_ramesh_sharma,atta,200,synthetic,C01,Leda,normal,babble,1,0
+synthetic/clips/C01__Laomedeia__slowly__shop.ogg,credit,cus_ramesh_sharma,atta,200,synthetic,C01,Laomedeia,speaking slowly,shop,1,0
+synthetic/clips/C01__Sulafat__rapidly.ogg,credit,cus_ramesh_sharma,atta,200,synthetic,C01,Sulafat,speaking rapidly,none,0,0
+synthetic/clips/C01__Achernar__normal.ogg,credit,cus_ramesh_sharma,atta,200,synthetic,C01,Achernar,normal,none,0,0
+synthetic/clips/C02__Sadaltager__rapidly__tv.ogg,credit,cus_verma,doodh,55,synthetic,C02,Sadaltager,speaking rapidly,tv,1,0
+synthetic/clips/C02__Umbriel__normal.ogg,credit,cus_verma,doodh,55,synthetic,C02,Umbriel,normal,none,0,0
+synthetic/clips/C02__Pulcherrima__slowly.ogg,credit,cus_verma,doodh,55,synthetic,C02,Pulcherrima,speaking slowly,none,0,0
+synthetic/clips/C02__Algieba__rapidly.ogg,credit,cus_verma,doodh,55,synthetic,C02,Algieba,speaking rapidly,none,0,0
+synthetic/clips/C02__Callirrhoe__normal__babble.ogg,credit,cus_verma,doodh,55,synthetic,C02,Callirrhoe,normal,babble,1,0
+synthetic/clips/C02__Leda__slowly.ogg,credit,cus_verma,doodh,55,synthetic,C02,Leda,speaking slowly,none,0,0
+synthetic/clips/C02__Laomedeia__rapidly.ogg,credit,cus_verma,doodh,55,synthetic,C02,Laomedeia,speaking rapidly,none,0,0
+synthetic/clips/C02__Sulafat__normal.ogg,credit,cus_verma,doodh,55,synthetic,C02,Sulafat,normal,none,0,0
+synthetic/clips/C02__Achernar__slowly.ogg,credit,cus_verma,doodh,55,synthetic,C02,Achernar,speaking slowly,none,0,0
+synthetic/clips/C02__Algenib__rapidly__tv.ogg,credit,cus_verma,doodh,55,synthetic,C02,Algenib,speaking rapidly,tv,1,0
+synthetic/clips/C03__Umbriel__slowly.ogg,credit,cus_pinky,chawal,120,synthetic,C03,Umbriel,speaking slowly,none,0,0
+synthetic/clips/C03__Pulcherrima__rapidly__tv.ogg,credit,cus_pinky,chawal,120,synthetic,C03,Pulcherrima,speaking rapidly,tv,1,0
+synthetic/clips/C03__Algieba__normal__babble.ogg,credit,cus_pinky,chawal,120,synthetic,C03,Algieba,normal,babble,1,0
+synthetic/clips/C03__Callirrhoe__slowly.ogg,credit,cus_pinky,chawal,120,synthetic,C03,Callirrhoe,speaking slowly,none,0,0
+synthetic/clips/C03__Leda__rapidly.ogg,credit,cus_pinky,chawal,120,synthetic,C03,Leda,speaking rapidly,none,0,0
+synthetic/clips/C03__Laomedeia__normal.ogg,credit,cus_pinky,chawal,120,synthetic,C03,Laomedeia,normal,none,0,0
+synthetic/clips/C03__Sulafat__slowly.ogg,credit,cus_pinky,chawal,120,synthetic,C03,Sulafat,speaking slowly,none,0,0
+synthetic/clips/C03__Achernar__rapidly__tv.ogg,credit,cus_pinky,chawal,120,synthetic,C03,Achernar,speaking rapidly,tv,1,0
+synthetic/clips/C03__Algenib__normal.ogg,credit,cus_pinky,chawal,120,synthetic,C03,Algenib,normal,none,0,0
+synthetic/clips/C03__Sadaltager__slowly.ogg,credit,cus_pinky,chawal,120,synthetic,C03,Sadaltager,speaking slowly,none,0,0
+synthetic/clips/C04__Pulcherrima__normal.ogg,credit,cus_raju,Parle-G + chai patti,30,synthetic,C04,Pulcherrima,normal,none,0,0
+synthetic/clips/C04__Algieba__slowly__shop.ogg,credit,cus_raju,Parle-G + chai patti,30,synthetic,C04,Algieba,speaking slowly,shop,1,0
+synthetic/clips/C04__Callirrhoe__rapidly.ogg,credit,cus_raju,Parle-G + chai patti,30,synthetic,C04,Callirrhoe,speaking rapidly,none,0,0
+synthetic/clips/C04__Leda__normal__babble.ogg,credit,cus_raju,Parle-G + chai patti,30,synthetic,C04,Leda,normal,babble,1,0
+synthetic/clips/C04__Laomedeia__slowly.ogg,credit,cus_raju,Parle-G + chai patti,30,synthetic,C04,Laomedeia,speaking slowly,none,0,0
+synthetic/clips/C04__Sulafat__rapidly.ogg,credit,cus_raju,Parle-G + chai patti,30,synthetic,C04,Sulafat,speaking rapidly,none,0,0
+synthetic/clips/C04__Achernar__normal.ogg,credit,cus_raju,Parle-G + chai patti,30,synthetic,C04,Achernar,normal,none,0,0
+synthetic/clips/C04__Algenib__slowly.ogg,credit,cus_raju,Parle-G + chai patti,30,synthetic,C04,Algenib,speaking slowly,none,0,0
+synthetic/clips/C04__Sadaltager__rapidly.ogg,credit,cus_raju,Parle-G + chai patti,30,synthetic,C04,Sadaltager,speaking rapidly,none,0,0
+synthetic/clips/C04__Umbriel__normal__babble.ogg,credit,cus_raju,Parle-G + chai patti,30,synthetic,C04,Umbriel,normal,babble,1,0
+synthetic/clips/C05__Algieba__rapidly.ogg,credit,cus_gupta_aunty,sarson tel,350,synthetic,C05,Algieba,speaking rapidly,none,0,0
+synthetic/clips/C05__Callirrhoe__normal.ogg,credit,cus_gupta_aunty,sarson tel,350,synthetic,C05,Callirrhoe,normal,none,0,0
+synthetic/clips/C05__Leda__slowly__shop.ogg,credit,cus_gupta_aunty,sarson tel,350,synthetic,C05,Leda,speaking slowly,shop,1,0
+synthetic/clips/C05__Laomedeia__rapidly.ogg,credit,cus_gupta_aunty,sarson tel,350,synthetic,C05,Laomedeia,speaking rapidly,none,0,0
+synthetic/clips/C05__Sulafat__normal__babble.ogg,credit,cus_gupta_aunty,sarson tel,350,synthetic,C05,Sulafat,normal,babble,1,0
+synthetic/clips/C05__Achernar__slowly.ogg,credit,cus_gupta_aunty,sarson tel,350,synthetic,C05,Achernar,speaking slowly,none,0,0
+synthetic/clips/C05__Algenib__rapidly.ogg,credit,cus_gupta_aunty,sarson tel,350,synthetic,C05,Algenib,speaking rapidly,none,0,0
+synthetic/clips/C05__Sadaltager__normal.ogg,credit,cus_gupta_aunty,sarson tel,350,synthetic,C05,Sadaltager,normal,none,0,0
+synthetic/clips/C05__Umbriel__slowly.ogg,credit,cus_gupta_aunty,sarson tel,350,synthetic,C05,Umbriel,speaking slowly,none,0,0
+synthetic/clips/C05__Pulcherrima__rapidly__tv.ogg,credit,cus_gupta_aunty,sarson tel,350,synthetic,C05,Pulcherrima,speaking rapidly,tv,1,0
+synthetic/clips/C06__Callirrhoe__slowly__shop.ogg,credit,cus_mishra,ration,1250,synthetic,C06,Callirrhoe,speaking slowly,shop,1,0
+synthetic/clips/C06__Leda__rapidly.ogg,credit,cus_mishra,ration,1250,synthetic,C06,Leda,speaking rapidly,none,0,0
+synthetic/clips/C06__Laomedeia__normal.ogg,credit,cus_mishra,ration,1250,synthetic,C06,Laomedeia,normal,none,0,0
+synthetic/clips/C06__Sulafat__slowly__shop.ogg,credit,cus_mishra,ration,1250,synthetic,C06,Sulafat,speaking slowly,shop,1,0
+synthetic/clips/C06__Achernar__rapidly.ogg,credit,cus_mishra,ration,1250,synthetic,C06,Achernar,speaking rapidly,none,0,0
+synthetic/clips/C06__Algenib__normal.ogg,credit,cus_mishra,ration,1250,synthetic,C06,Algenib,normal,none,0,0
+synthetic/clips/C06__Sadaltager__slowly__shop.ogg,credit,cus_mishra,ration,1250,synthetic,C06,Sadaltager,speaking slowly,shop,1,0
+synthetic/clips/C06__Umbriel__rapidly__tv.ogg,credit,cus_mishra,ration,1250,synthetic,C06,Umbriel,speaking rapidly,tv,1,0
+synthetic/clips/C06__Pulcherrima__normal.ogg,credit,cus_mishra,ration,1250,synthetic,C06,Pulcherrima,normal,none,0,0
+synthetic/clips/C06__Algieba__slowly__shop.ogg,credit,cus_mishra,ration,1250,synthetic,C06,Algieba,speaking slowly,shop,1,0
+synthetic/clips/C07__Leda__normal.ogg,credit,cus_khan,ande,60,synthetic,C07,Leda,normal,none,0,0
+synthetic/clips/C07__Laomedeia__slowly.ogg,credit,cus_khan,ande,60,synthetic,C07,Laomedeia,speaking slowly,none,0,0
+synthetic/clips/C07__Sulafat__rapidly__tv.ogg,credit,cus_khan,ande,60,synthetic,C07,Sulafat,speaking rapidly,tv,1,0
+synthetic/clips/C07__Achernar__normal.ogg,credit,cus_khan,ande,60,synthetic,C07,Achernar,normal,none,0,0
+synthetic/clips/C07__Algenib__slowly.ogg,credit,cus_khan,ande,60,synthetic,C07,Algenib,speaking slowly,none,0,0
+synthetic/clips/C07__Sadaltager__rapidly__tv.ogg,credit,cus_khan,ande,60,synthetic,C07,Sadaltager,speaking rapidly,tv,1,0
+synthetic/clips/C07__Umbriel__normal__babble.ogg,credit,cus_khan,ande,60,synthetic,C07,Umbriel,normal,babble,1,0
+synthetic/clips/C07__Pulcherrima__slowly.ogg,credit,cus_khan,ande,60,synthetic,C07,Pulcherrima,speaking slowly,none,0,0
+synthetic/clips/C07__Algieba__rapidly.ogg,credit,cus_khan,ande,60,synthetic,C07,Algieba,speaking rapidly,none,0,0
+synthetic/clips/C07__Callirrhoe__normal.ogg,credit,cus_khan,ande,60,synthetic,C07,Callirrhoe,normal,none,0,0
+synthetic/clips/C08__Erinome__slowly.ogg,credit,cus_sunil_sharma,sabun + surf,75,synthetic,C08,Erinome,speaking slowly,none,0,0
+synthetic/clips/C08__Fenrir__rapidly.ogg,credit,cus_sunil_sharma,sabun + surf,75,synthetic,C08,Fenrir,speaking rapidly,none,0,0
+synthetic/clips/C08__Schedar__normal.ogg,credit,cus_sunil_sharma,sabun + surf,75,synthetic,C08,Schedar,normal,none,0,0
+synthetic/clips/C08__Autonoe__slowly__shop.ogg,credit,cus_sunil_sharma,sabun + surf,75,synthetic,C08,Autonoe,speaking slowly,shop,1,0
+synthetic/clips/C08__Enceladus__rapidly__tv.ogg,credit,cus_sunil_sharma,sabun + surf,75,synthetic,C08,Enceladus,speaking rapidly,tv,1,0
+synthetic/clips/C08__Gacrux__normal__babble.ogg,credit,cus_sunil_sharma,sabun + surf,75,synthetic,C08,Gacrux,normal,babble,1,0
+synthetic/clips/C08__Iapetus__slowly.ogg,credit,cus_sunil_sharma,sabun + surf,75,synthetic,C08,Iapetus,speaking slowly,none,0,0
+synthetic/clips/C08__Achird__rapidly__tv.ogg,credit,cus_sunil_sharma,sabun + surf,75,synthetic,C08,Achird,speaking rapidly,tv,1,0
+synthetic/clips/C08__Charon__normal.ogg,credit,cus_sunil_sharma,sabun + surf,75,synthetic,C08,Charon,normal,none,0,0
+synthetic/clips/C08__Zephyr__slowly.ogg,credit,cus_sunil_sharma,sabun + surf,75,synthetic,C08,Zephyr,speaking slowly,none,0,0
+synthetic/clips/C09__Fenrir__normal__babble.ogg,credit,cus_ramesh_sharma,daal + cheeni,500,synthetic,C09,Fenrir,normal,babble,1,0
+synthetic/clips/C09__Schedar__slowly__shop.ogg,credit,cus_ramesh_sharma,daal + cheeni,500,synthetic,C09,Schedar,speaking slowly,shop,1,0
+synthetic/clips/C09__Autonoe__rapidly.ogg,credit,cus_ramesh_sharma,daal + cheeni,500,synthetic,C09,Autonoe,speaking rapidly,none,0,0
+synthetic/clips/C09__Enceladus__normal__babble.ogg,credit,cus_ramesh_sharma,daal + cheeni,500,synthetic,C09,Enceladus,normal,babble,1,0
+synthetic/clips/C09__Gacrux__slowly.ogg,credit,cus_ramesh_sharma,daal + cheeni,500,synthetic,C09,Gacrux,speaking slowly,none,0,0
+synthetic/clips/C09__Iapetus__rapidly.ogg,credit,cus_ramesh_sharma,daal + cheeni,500,synthetic,C09,Iapetus,speaking rapidly,none,0,0
+synthetic/clips/C09__Achird__normal__babble.ogg,credit,cus_ramesh_sharma,daal + cheeni,500,synthetic,C09,Achird,normal,babble,1,0
+synthetic/clips/C09__Charon__slowly__shop.ogg,credit,cus_ramesh_sharma,daal + cheeni,500,synthetic,C09,Charon,speaking slowly,shop,1,0
+synthetic/clips/C09__Zephyr__rapidly.ogg,credit,cus_ramesh_sharma,daal + cheeni,500,synthetic,C09,Zephyr,speaking rapidly,none,0,0
+synthetic/clips/C09__Erinome__normal.ogg,credit,cus_ramesh_sharma,daal + cheeni,500,synthetic,C09,Erinome,normal,none,0,0
+synthetic/clips/C10__Schedar__rapidly.ogg,credit,cus_verma,cheeni,48,synthetic,C10,Schedar,speaking rapidly,none,0,0
+synthetic/clips/C10__Autonoe__normal__babble.ogg,credit,cus_verma,cheeni,48,synthetic,C10,Autonoe,normal,babble,1,0
+synthetic/clips/C10__Enceladus__slowly.ogg,credit,cus_verma,cheeni,48,synthetic,C10,Enceladus,speaking slowly,none,0,0
+synthetic/clips/C10__Gacrux__rapidly.ogg,credit,cus_verma,cheeni,48,synthetic,C10,Gacrux,speaking rapidly,none,0,0
+synthetic/clips/C10__Iapetus__normal.ogg,credit,cus_verma,cheeni,48,synthetic,C10,Iapetus,normal,none,0,0
+synthetic/clips/C10__Achird__slowly.ogg,credit,cus_verma,cheeni,48,synthetic,C10,Achird,speaking slowly,none,0,0
+synthetic/clips/C10__Charon__rapidly.ogg,credit,cus_verma,cheeni,48,synthetic,C10,Charon,speaking rapidly,none,0,0
+synthetic/clips/C10__Zephyr__normal.ogg,credit,cus_verma,cheeni,48,synthetic,C10,Zephyr,normal,none,0,0
+synthetic/clips/C10__Erinome__slowly__shop.ogg,credit,cus_verma,cheeni,48,synthetic,C10,Erinome,speaking slowly,shop,1,0
+synthetic/clips/C10__Fenrir__rapidly__tv.ogg,credit,cus_verma,cheeni,48,synthetic,C10,Fenrir,speaking rapidly,tv,1,0
+synthetic/clips/C11__Autonoe__slowly.ogg,credit,cus_pinky,masale,250,synthetic,C11,Autonoe,speaking slowly,none,0,0
+synthetic/clips/C11__Enceladus__rapidly__tv.ogg,credit,cus_pinky,masale,250,synthetic,C11,Enceladus,speaking rapidly,tv,1,0
+synthetic/clips/C11__Gacrux__normal.ogg,credit,cus_pinky,masale,250,synthetic,C11,Gacrux,normal,none,0,0
+synthetic/clips/C11__Iapetus__slowly.ogg,credit,cus_pinky,masale,250,synthetic,C11,Iapetus,speaking slowly,none,0,0
+synthetic/clips/C11__Achird__rapidly.ogg,credit,cus_pinky,masale,250,synthetic,C11,Achird,speaking rapidly,none,0,0
+synthetic/clips/C11__Charon__normal.ogg,credit,cus_pinky,masale,250,synthetic,C11,Charon,normal,none,0,0
+synthetic/clips/C11__Zephyr__slowly__shop.ogg,credit,cus_pinky,masale,250,synthetic,C11,Zephyr,speaking slowly,shop,1,0
+synthetic/clips/C11__Erinome__rapidly.ogg,credit,cus_pinky,masale,250,synthetic,C11,Erinome,speaking rapidly,none,0,0
+synthetic/clips/C11__Fenrir__normal.ogg,credit,cus_pinky,masale,250,synthetic,C11,Fenrir,normal,none,0,0
+synthetic/clips/C11__Schedar__slowly.ogg,credit,cus_pinky,masale,250,synthetic,C11,Schedar,speaking slowly,none,0,0
+synthetic/clips/C12__Enceladus__normal.ogg,credit,cus_raju,Maggi,15,synthetic,C12,Enceladus,normal,none,0,0
+synthetic/clips/C12__Gacrux__slowly.ogg,credit,cus_raju,Maggi,15,synthetic,C12,Gacrux,speaking slowly,none,0,0
+synthetic/clips/C12__Iapetus__rapidly.ogg,credit,cus_raju,Maggi,15,synthetic,C12,Iapetus,speaking rapidly,none,0,0
+synthetic/clips/C12__Achird__normal.ogg,credit,cus_raju,Maggi,15,synthetic,C12,Achird,normal,none,0,0
+synthetic/clips/C12__Charon__slowly.ogg,credit,cus_raju,Maggi,15,synthetic,C12,Charon,speaking slowly,none,0,0
+synthetic/clips/C12__Zephyr__rapidly.ogg,credit,cus_raju,Maggi,15,synthetic,C12,Zephyr,speaking rapidly,none,0,0
+synthetic/clips/C12__Erinome__normal__babble.ogg,credit,cus_raju,Maggi,15,synthetic,C12,Erinome,normal,babble,1,0
+synthetic/clips/C12__Fenrir__slowly__shop.ogg,credit,cus_raju,Maggi,15,synthetic,C12,Fenrir,speaking slowly,shop,1,0
+synthetic/clips/C12__Schedar__rapidly.ogg,credit,cus_raju,Maggi,15,synthetic,C12,Schedar,speaking rapidly,none,0,0
+synthetic/clips/C12__Autonoe__normal.ogg,credit,cus_raju,Maggi,15,synthetic,C12,Autonoe,normal,none,0,0
+synthetic/clips/C13__Sadaltager__slowly.ogg,credit,cus_gupta_aunty,paneer,90,synthetic,C13,Sadaltager,speaking slowly,none,0,0
+synthetic/clips/C13__Umbriel__rapidly.ogg,credit,cus_gupta_aunty,paneer,90,synthetic,C13,Umbriel,speaking rapidly,none,0,0
+synthetic/clips/C13__Pulcherrima__normal__babble.ogg,credit,cus_gupta_aunty,paneer,90,synthetic,C13,Pulcherrima,normal,babble,1,0
+synthetic/clips/C13__Algieba__slowly.ogg,credit,cus_gupta_aunty,paneer,90,synthetic,C13,Algieba,speaking slowly,none,0,0
+synthetic/clips/C13__Callirrhoe__rapidly__tv.ogg,credit,cus_gupta_aunty,paneer,90,synthetic,C13,Callirrhoe,speaking rapidly,tv,1,0
+synthetic/clips/C13__Leda__normal.ogg,credit,cus_gupta_aunty,paneer,90,synthetic,C13,Leda,normal,none,0,0
+synthetic/clips/C13__Laomedeia__slowly__shop.ogg,credit,cus_gupta_aunty,paneer,90,synthetic,C13,Laomedeia,speaking slowly,shop,1,0
+synthetic/clips/C13__Sulafat__rapidly.ogg,credit,cus_gupta_aunty,paneer,90,synthetic,C13,Sulafat,speaking rapidly,none,0,0
+synthetic/clips/C13__Achernar__normal__babble.ogg,credit,cus_gupta_aunty,paneer,90,synthetic,C13,Achernar,normal,babble,1,0
+synthetic/clips/C13__Algenib__slowly.ogg,credit,cus_gupta_aunty,paneer,90,synthetic,C13,Algenib,speaking slowly,none,0,0
+synthetic/clips/C14__Umbriel__normal__babble.ogg,credit,cus_mishra,ration,2000,synthetic,C14,Umbriel,normal,babble,1,0
+synthetic/clips/C14__Pulcherrima__slowly.ogg,credit,cus_mishra,ration,2000,synthetic,C14,Pulcherrima,speaking slowly,none,0,0
+synthetic/clips/C14__Algieba__rapidly.ogg,credit,cus_mishra,ration,2000,synthetic,C14,Algieba,speaking rapidly,none,0,0
+synthetic/clips/C14__Callirrhoe__normal.ogg,credit,cus_mishra,ration,2000,synthetic,C14,Callirrhoe,normal,none,0,0
+synthetic/clips/C14__Leda__slowly.ogg,credit,cus_mishra,ration,2000,synthetic,C14,Leda,speaking slowly,none,0,0
+synthetic/clips/C14__Laomedeia__rapidly__tv.ogg,credit,cus_mishra,ration,2000,synthetic,C14,Laomedeia,speaking rapidly,tv,1,0
+synthetic/clips/C14__Sulafat__normal__babble.ogg,credit,cus_mishra,ration,2000,synthetic,C14,Sulafat,normal,babble,1,0
+synthetic/clips/C14__Achernar__slowly.ogg,credit,cus_mishra,ration,2000,synthetic,C14,Achernar,speaking slowly,none,0,0
+synthetic/clips/C14__Algenib__rapidly__tv.ogg,credit,cus_mishra,ration,2000,synthetic,C14,Algenib,speaking rapidly,tv,1,0
+synthetic/clips/C14__Sadaltager__normal.ogg,credit,cus_mishra,ration,2000,synthetic,C14,Sadaltager,normal,none,0,0
+synthetic/clips/C15__Pulcherrima__rapidly__tv.ogg,credit,cus_khan,besan + poha,180,synthetic,C15,Pulcherrima,speaking rapidly,tv,1,0
+synthetic/clips/C15__Algieba__normal.ogg,credit,cus_khan,besan + poha,180,synthetic,C15,Algieba,normal,none,0,0
+synthetic/clips/C15__Callirrhoe__slowly.ogg,credit,cus_khan,besan + poha,180,synthetic,C15,Callirrhoe,speaking slowly,none,0,0
+synthetic/clips/C15__Leda__rapidly.ogg,credit,cus_khan,besan + poha,180,synthetic,C15,Leda,speaking rapidly,none,0,0
+synthetic/clips/C15__Laomedeia__normal.ogg,credit,cus_khan,besan + poha,180,synthetic,C15,Laomedeia,normal,none,0,0
+synthetic/clips/C15__Sulafat__slowly.ogg,credit,cus_khan,besan + poha,180,synthetic,C15,Sulafat,speaking slowly,none,0,0
+synthetic/clips/C15__Achernar__rapidly__tv.ogg,credit,cus_khan,besan + poha,180,synthetic,C15,Achernar,speaking rapidly,tv,1,0
+synthetic/clips/C15__Algenib__normal__babble.ogg,credit,cus_khan,besan + poha,180,synthetic,C15,Algenib,normal,babble,1,0
+synthetic/clips/C15__Sadaltager__slowly__shop.ogg,credit,cus_khan,besan + poha,180,synthetic,C15,Sadaltager,speaking slowly,shop,1,0
+synthetic/clips/C15__Umbriel__rapidly__tv.ogg,credit,cus_khan,besan + poha,180,synthetic,C15,Umbriel,speaking rapidly,tv,1,0
+synthetic/clips/P01__Algieba__slowly.ogg,payment,cus_ramesh_sharma,,500,synthetic,P01,Algieba,speaking slowly,none,0,0
+synthetic/clips/P01__Callirrhoe__rapidly__tv.ogg,payment,cus_ramesh_sharma,,500,synthetic,P01,Callirrhoe,speaking rapidly,tv,1,0
+synthetic/clips/P01__Leda__normal.ogg,payment,cus_ramesh_sharma,,500,synthetic,P01,Leda,normal,none,0,0
+synthetic/clips/P01__Laomedeia__slowly.ogg,payment,cus_ramesh_sharma,,500,synthetic,P01,Laomedeia,speaking slowly,none,0,0
+synthetic/clips/P01__Sulafat__rapidly.ogg,payment,cus_ramesh_sharma,,500,synthetic,P01,Sulafat,speaking rapidly,none,0,0
+synthetic/clips/P01__Achernar__normal.ogg,payment,cus_ramesh_sharma,,500,synthetic,P01,Achernar,normal,none,0,0
+synthetic/clips/P01__Algenib__slowly__shop.ogg,payment,cus_ramesh_sharma,,500,synthetic,P01,Algenib,speaking slowly,shop,1,0
+synthetic/clips/P01__Sadaltager__rapidly.ogg,payment,cus_ramesh_sharma,,500,synthetic,P01,Sadaltager,speaking rapidly,none,0,0
+synthetic/clips/P01__Umbriel__normal__babble.ogg,payment,cus_ramesh_sharma,,500,synthetic,P01,Umbriel,normal,babble,1,0
+synthetic/clips/P01__Pulcherrima__slowly__shop.ogg,payment,cus_ramesh_sharma,,500,synthetic,P01,Pulcherrima,speaking slowly,shop,1,0
+synthetic/clips/P02__Charon__rapidly__tv.ogg,payment,cus_verma,,100,synthetic,P02,Charon,speaking rapidly,tv,1,0
+synthetic/clips/P02__Zephyr__normal.ogg,payment,cus_verma,,100,synthetic,P02,Zephyr,normal,none,0,0
+synthetic/clips/P02__Erinome__slowly.ogg,payment,cus_verma,,100,synthetic,P02,Erinome,speaking slowly,none,0,0
+synthetic/clips/P02__Fenrir__rapidly__tv.ogg,payment,cus_verma,,100,synthetic,P02,Fenrir,speaking rapidly,tv,1,0
+synthetic/clips/P02__Schedar__normal.ogg,payment,cus_verma,,100,synthetic,P02,Schedar,normal,none,0,0
+synthetic/clips/P02__Autonoe__slowly.ogg,payment,cus_verma,,100,synthetic,P02,Autonoe,speaking slowly,none,0,0
+synthetic/clips/P02__Enceladus__rapidly.ogg,payment,cus_verma,,100,synthetic,P02,Enceladus,speaking rapidly,none,0,0
+synthetic/clips/P02__Gacrux__normal.ogg,payment,cus_verma,,100,synthetic,P02,Gacrux,normal,none,0,0
+synthetic/clips/P02__Iapetus__slowly__shop.ogg,payment,cus_verma,,100,synthetic,P02,Iapetus,speaking slowly,shop,1,0
+synthetic/clips/P02__Achird__rapidly__tv.ogg,payment,cus_verma,,100,synthetic,P02,Achird,speaking rapidly,tv,1,0
+synthetic/clips/P03__Callirrhoe__normal.ogg,payment,cus_pinky,,250,synthetic,P03,Callirrhoe,normal,none,0,0
+synthetic/clips/P03__Leda__slowly.ogg,payment,cus_pinky,,250,synthetic,P03,Leda,speaking slowly,none,0,0
+synthetic/clips/P03__Laomedeia__rapidly.ogg,payment,cus_pinky,,250,synthetic,P03,Laomedeia,speaking rapidly,none,0,0
+synthetic/clips/P03__Sulafat__normal__babble.ogg,payment,cus_pinky,,250,synthetic,P03,Sulafat,normal,babble,1,0
+synthetic/clips/P03__Achernar__slowly.ogg,payment,cus_pinky,,250,synthetic,P03,Achernar,speaking slowly,none,0,0
+synthetic/clips/P03__Algenib__rapidly.ogg,payment,cus_pinky,,250,synthetic,P03,Algenib,speaking rapidly,none,0,0
+synthetic/clips/P03__Sadaltager__normal.ogg,payment,cus_pinky,,250,synthetic,P03,Sadaltager,normal,none,0,0
+synthetic/clips/P03__Umbriel__slowly__shop.ogg,payment,cus_pinky,,250,synthetic,P03,Umbriel,speaking slowly,shop,1,0
+synthetic/clips/P03__Pulcherrima__rapidly__tv.ogg,payment,cus_pinky,,250,synthetic,P03,Pulcherrima,speaking rapidly,tv,1,0
+synthetic/clips/P03__Algieba__normal.ogg,payment,cus_pinky,,250,synthetic,P03,Algieba,normal,none,0,0
+synthetic/clips/P04__Zephyr__slowly__shop.ogg,payment,cus_raju,,20,synthetic,P04,Zephyr,speaking slowly,shop,1,0
+synthetic/clips/P04__Erinome__rapidly.ogg,payment,cus_raju,,20,synthetic,P04,Erinome,speaking rapidly,none,0,0
+synthetic/clips/P04__Fenrir__normal__babble.ogg,payment,cus_raju,,20,synthetic,P04,Fenrir,normal,babble,1,0
+synthetic/clips/P04__Schedar__slowly__shop.ogg,payment,cus_raju,,20,synthetic,P04,Schedar,speaking slowly,shop,1,0
+synthetic/clips/P04__Autonoe__rapidly__tv.ogg,payment,cus_raju,,20,synthetic,P04,Autonoe,speaking rapidly,tv,1,0
+synthetic/clips/P04__Enceladus__normal.ogg,payment,cus_raju,,20,synthetic,P04,Enceladus,normal,none,0,0
+synthetic/clips/P04__Gacrux__slowly__shop.ogg,payment,cus_raju,,20,synthetic,P04,Gacrux,speaking slowly,shop,1,0
+synthetic/clips/P04__Iapetus__rapidly.ogg,payment,cus_raju,,20,synthetic,P04,Iapetus,speaking rapidly,none,0,0
+synthetic/clips/P04__Achird__normal.ogg,payment,cus_raju,,20,synthetic,P04,Achird,normal,none,0,0
+synthetic/clips/P04__Charon__slowly__shop.ogg,payment,cus_raju,,20,synthetic,P04,Charon,speaking slowly,shop,1,0
+synthetic/clips/P05__Leda__rapidly__tv.ogg,payment,cus_gupta_aunty,,440,synthetic,P05,Leda,speaking rapidly,tv,1,0
+synthetic/clips/P05__Laomedeia__normal.ogg,payment,cus_gupta_aunty,,440,synthetic,P05,Laomedeia,normal,none,0,0
+synthetic/clips/P05__Sulafat__slowly.ogg,payment,cus_gupta_aunty,,440,synthetic,P05,Sulafat,speaking slowly,none,0,0
+synthetic/clips/P05__Achernar__rapidly.ogg,payment,cus_gupta_aunty,,440,synthetic,P05,Achernar,speaking rapidly,none,0,0
+synthetic/clips/P05__Algenib__normal.ogg,payment,cus_gupta_aunty,,440,synthetic,P05,Algenib,normal,none,0,0
+synthetic/clips/P05__Sadaltager__slowly__shop.ogg,payment,cus_gupta_aunty,,440,synthetic,P05,Sadaltager,speaking slowly,shop,1,0
+synthetic/clips/P05__Umbriel__rapidly.ogg,payment,cus_gupta_aunty,,440,synthetic,P05,Umbriel,speaking rapidly,none,0,0
+synthetic/clips/P05__Pulcherrima__normal__babble.ogg,payment,cus_gupta_aunty,,440,synthetic,P05,Pulcherrima,normal,babble,1,0
+synthetic/clips/P05__Algieba__slowly__shop.ogg,payment,cus_gupta_aunty,,440,synthetic,P05,Algieba,speaking slowly,shop,1,0
+synthetic/clips/P05__Callirrhoe__rapidly__tv.ogg,payment,cus_gupta_aunty,,440,synthetic,P05,Callirrhoe,speaking rapidly,tv,1,0
+synthetic/clips/P06__Erinome__normal__babble.ogg,payment,cus_mishra,,1000,synthetic,P06,Erinome,normal,babble,1,0
+synthetic/clips/P06__Fenrir__slowly.ogg,payment,cus_mishra,,1000,synthetic,P06,Fenrir,speaking slowly,none,0,0
+synthetic/clips/P06__Schedar__rapidly__tv.ogg,payment,cus_mishra,,1000,synthetic,P06,Schedar,speaking rapidly,tv,1,0
+synthetic/clips/P06__Autonoe__normal.ogg,payment,cus_mishra,,1000,synthetic,P06,Autonoe,normal,none,0,0
+synthetic/clips/P06__Enceladus__slowly.ogg,payment,cus_mishra,,1000,synthetic,P06,Enceladus,speaking slowly,none,0,0
+synthetic/clips/P06__Gacrux__rapidly__tv.ogg,payment,cus_mishra,,1000,synthetic,P06,Gacrux,speaking rapidly,tv,1,0
+synthetic/clips/P06__Iapetus__normal.ogg,payment,cus_mishra,,1000,synthetic,P06,Iapetus,normal,none,0,0
+synthetic/clips/P06__Achird__slowly.ogg,payment,cus_mishra,,1000,synthetic,P06,Achird,speaking slowly,none,0,0
+synthetic/clips/P06__Charon__rapidly.ogg,payment,cus_mishra,,1000,synthetic,P06,Charon,speaking rapidly,none,0,0
+synthetic/clips/P06__Zephyr__normal__babble.ogg,payment,cus_mishra,,1000,synthetic,P06,Zephyr,normal,babble,1,0
+synthetic/clips/B01__Laomedeia__slowly.ogg,balance,cus_ramesh_sharma,,,synthetic,B01,Laomedeia,speaking slowly,none,0,0
+synthetic/clips/B01__Sulafat__rapidly__tv.ogg,balance,cus_ramesh_sharma,,,synthetic,B01,Sulafat,speaking rapidly,tv,1,0
+synthetic/clips/B01__Achernar__normal.ogg,balance,cus_ramesh_sharma,,,synthetic,B01,Achernar,normal,none,0,0
+synthetic/clips/B01__Algenib__slowly.ogg,balance,cus_ramesh_sharma,,,synthetic,B01,Algenib,speaking slowly,none,0,0
+synthetic/clips/B01__Sadaltager__rapidly__tv.ogg,balance,cus_ramesh_sharma,,,synthetic,B01,Sadaltager,speaking rapidly,tv,1,0
+synthetic/clips/B01__Umbriel__normal.ogg,balance,cus_ramesh_sharma,,,synthetic,B01,Umbriel,normal,none,0,0
+synthetic/clips/B01__Pulcherrima__slowly__shop.ogg,balance,cus_ramesh_sharma,,,synthetic,B01,Pulcherrima,speaking slowly,shop,1,0
+synthetic/clips/B01__Algieba__rapidly.ogg,balance,cus_ramesh_sharma,,,synthetic,B01,Algieba,speaking rapidly,none,0,0
+synthetic/clips/B01__Callirrhoe__normal.ogg,balance,cus_ramesh_sharma,,,synthetic,B01,Callirrhoe,normal,none,0,0
+synthetic/clips/B01__Leda__slowly__shop.ogg,balance,cus_ramesh_sharma,,,synthetic,B01,Leda,speaking slowly,shop,1,0
+synthetic/clips/B02__Fenrir__rapidly.ogg,balance,cus_verma,,,synthetic,B02,Fenrir,speaking rapidly,none,0,0
+synthetic/clips/B02__Schedar__normal__babble.ogg,balance,cus_verma,,,synthetic,B02,Schedar,normal,babble,1,0
+synthetic/clips/B02__Autonoe__slowly.ogg,balance,cus_verma,,,synthetic,B02,Autonoe,speaking slowly,none,0,0
+synthetic/clips/B02__Enceladus__rapidly__tv.ogg,balance,cus_verma,,,synthetic,B02,Enceladus,speaking rapidly,tv,1,0
+synthetic/clips/B02__Gacrux__normal.ogg,balance,cus_verma,,,synthetic,B02,Gacrux,normal,none,0,0
+synthetic/clips/B02__Iapetus__slowly.ogg,balance,cus_verma,,,synthetic,B02,Iapetus,speaking slowly,none,0,0
+synthetic/clips/B02__Achird__rapidly__tv.ogg,balance,cus_verma,,,synthetic,B02,Achird,speaking rapidly,tv,1,0
+synthetic/clips/B02__Charon__normal.ogg,balance,cus_verma,,,synthetic,B02,Charon,normal,none,0,0
+synthetic/clips/B02__Zephyr__slowly.ogg,balance,cus_verma,,,synthetic,B02,Zephyr,speaking slowly,none,0,0
+synthetic/clips/B02__Erinome__rapidly.ogg,balance,cus_verma,,,synthetic,B02,Erinome,speaking rapidly,none,0,0
+synthetic/clips/B03__Sulafat__normal.ogg,balance,cus_pinky,,,synthetic,B03,Sulafat,normal,none,0,0
+synthetic/clips/B03__Achernar__slowly__shop.ogg,balance,cus_pinky,,,synthetic,B03,Achernar,speaking slowly,shop,1,0
+synthetic/clips/B03__Algenib__rapidly.ogg,balance,cus_pinky,,,synthetic,B03,Algenib,speaking rapidly,none,0,0
+synthetic/clips/B03__Sadaltager__normal.ogg,balance,cus_pinky,,,synthetic,B03,Sadaltager,normal,none,0,0
+synthetic/clips/B03__Umbriel__slowly.ogg,balance,cus_pinky,,,synthetic,B03,Umbriel,speaking slowly,none,0,0
+synthetic/clips/B03__Pulcherrima__rapidly__tv.ogg,balance,cus_pinky,,,synthetic,B03,Pulcherrima,speaking rapidly,tv,1,0
+synthetic/clips/B03__Algieba__normal__babble.ogg,balance,cus_pinky,,,synthetic,B03,Algieba,normal,babble,1,0
+synthetic/clips/B03__Callirrhoe__slowly.ogg,balance,cus_pinky,,,synthetic,B03,Callirrhoe,speaking slowly,none,0,0
+synthetic/clips/B03__Leda__rapidly.ogg,balance,cus_pinky,,,synthetic,B03,Leda,speaking rapidly,none,0,0
+synthetic/clips/B03__Laomedeia__normal.ogg,balance,cus_pinky,,,synthetic,B03,Laomedeia,normal,none,0,0
+synthetic/clips/B04__Schedar__slowly.ogg,balance,cus_raju,,,synthetic,B04,Schedar,speaking slowly,none,0,0
+synthetic/clips/B04__Autonoe__rapidly.ogg,balance,cus_raju,,,synthetic,B04,Autonoe,speaking rapidly,none,0,0
+synthetic/clips/B04__Enceladus__normal__babble.ogg,balance,cus_raju,,,synthetic,B04,Enceladus,normal,babble,1,0
+synthetic/clips/B04__Gacrux__slowly__shop.ogg,balance,cus_raju,,,synthetic,B04,Gacrux,speaking slowly,shop,1,0
+synthetic/clips/B04__Iapetus__rapidly.ogg,balance,cus_raju,,,synthetic,B04,Iapetus,speaking rapidly,none,0,0
+synthetic/clips/B04__Achird__normal__babble.ogg,balance,cus_raju,,,synthetic,B04,Achird,normal,babble,1,0
+synthetic/clips/B04__Charon__slowly.ogg,balance,cus_raju,,,synthetic,B04,Charon,speaking slowly,none,0,0
+synthetic/clips/B04__Zephyr__rapidly__tv.ogg,balance,cus_raju,,,synthetic,B04,Zephyr,speaking rapidly,tv,1,0
+synthetic/clips/B04__Erinome__normal.ogg,balance,cus_raju,,,synthetic,B04,Erinome,normal,none,0,0
+synthetic/clips/B04__Fenrir__slowly.ogg,balance,cus_raju,,,synthetic,B04,Fenrir,speaking slowly,none,0,0
+synthetic/clips/B05__Achernar__rapidly__tv.ogg,balance,cus_gupta_aunty,,,synthetic,B05,Achernar,speaking rapidly,tv,1,0
+synthetic/clips/B05__Algenib__normal.ogg,balance,cus_gupta_aunty,,,synthetic,B05,Algenib,normal,none,0,0
+synthetic/clips/B05__Sadaltager__slowly.ogg,balance,cus_gupta_aunty,,,synthetic,B05,Sadaltager,speaking slowly,none,0,0
+synthetic/clips/B05__Umbriel__rapidly.ogg,balance,cus_gupta_aunty,,,synthetic,B05,Umbriel,speaking rapidly,none,0,0
+synthetic/clips/B05__Pulcherrima__normal.ogg,balance,cus_gupta_aunty,,,synthetic,B05,Pulcherrima,normal,none,0,0
+synthetic/clips/B05__Algieba__slowly.ogg,balance,cus_gupta_aunty,,,synthetic,B05,Algieba,speaking slowly,none,0,0
+synthetic/clips/B05__Callirrhoe__rapidly.ogg,balance,cus_gupta_aunty,,,synthetic,B05,Callirrhoe,speaking rapidly,none,0,0
+synthetic/clips/B05__Leda__normal__babble.ogg,balance,cus_gupta_aunty,,,synthetic,B05,Leda,normal,babble,1,0
+synthetic/clips/B05__Laomedeia__slowly.ogg,balance,cus_gupta_aunty,,,synthetic,B05,Laomedeia,speaking slowly,none,0,0
+synthetic/clips/B05__Sulafat__rapidly.ogg,balance,cus_gupta_aunty,,,synthetic,B05,Sulafat,speaking rapidly,none,0,0
+synthetic/clips/A01__Autonoe__normal__babble.ogg,clarify,,,,synthetic,A01,Autonoe,normal,babble,1,0
+synthetic/clips/A01__Enceladus__slowly.ogg,clarify,,,,synthetic,A01,Enceladus,speaking slowly,none,0,0
+synthetic/clips/A01__Gacrux__rapidly__tv.ogg,clarify,,,,synthetic,A01,Gacrux,speaking rapidly,tv,1,0
+synthetic/clips/A01__Iapetus__normal.ogg,clarify,,,,synthetic,A01,Iapetus,normal,none,0,0
+synthetic/clips/A01__Achird__slowly.ogg,clarify,,,,synthetic,A01,Achird,speaking slowly,none,0,0
+synthetic/clips/A01__Charon__rapidly__tv.ogg,clarify,,,,synthetic,A01,Charon,speaking rapidly,tv,1,0
+synthetic/clips/A01__Zephyr__normal.ogg,clarify,,,,synthetic,A01,Zephyr,normal,none,0,0
+synthetic/clips/A01__Erinome__slowly.ogg,clarify,,,,synthetic,A01,Erinome,speaking slowly,none,0,0
+synthetic/clips/A01__Fenrir__rapidly.ogg,clarify,,,,synthetic,A01,Fenrir,speaking rapidly,none,0,0
+synthetic/clips/A01__Schedar__normal.ogg,clarify,,,,synthetic,A01,Schedar,normal,none,0,0
+synthetic/clips/A02__Algenib__slowly__shop.ogg,clarify,,,,synthetic,A02,Algenib,speaking slowly,shop,1,0
+synthetic/clips/A02__Sadaltager__rapidly.ogg,clarify,,,,synthetic,A02,Sadaltager,speaking rapidly,none,0,0
+synthetic/clips/A02__Umbriel__normal.ogg,clarify,,,,synthetic,A02,Umbriel,normal,none,0,0
+synthetic/clips/A02__Pulcherrima__slowly__shop.ogg,clarify,,,,synthetic,A02,Pulcherrima,speaking slowly,shop,1,0
+synthetic/clips/A02__Algieba__rapidly.ogg,clarify,,,,synthetic,A02,Algieba,speaking rapidly,none,0,0
+synthetic/clips/A02__Callirrhoe__normal.ogg,clarify,,,,synthetic,A02,Callirrhoe,normal,none,0,0
+synthetic/clips/A02__Leda__slowly.ogg,clarify,,,,synthetic,A02,Leda,speaking slowly,none,0,0
+synthetic/clips/A02__Laomedeia__rapidly.ogg,clarify,,,,synthetic,A02,Laomedeia,speaking rapidly,none,0,0
+synthetic/clips/A02__Sulafat__normal.ogg,clarify,,,,synthetic,A02,Sulafat,normal,none,0,0
+synthetic/clips/A02__Achernar__slowly__shop.ogg,clarify,,,,synthetic,A02,Achernar,speaking slowly,shop,1,0
+synthetic/clips/A03__Enceladus__rapidly.ogg,clarify,,,,synthetic,A03,Enceladus,speaking rapidly,none,0,0
+synthetic/clips/A03__Gacrux__normal__babble.ogg,clarify,,,,synthetic,A03,Gacrux,normal,babble,1,0
+synthetic/clips/A03__Iapetus__slowly__shop.ogg,clarify,,,,synthetic,A03,Iapetus,speaking slowly,shop,1,0
+synthetic/clips/A03__Achird__rapidly__tv.ogg,clarify,,,,synthetic,A03,Achird,speaking rapidly,tv,1,0
+synthetic/clips/A03__Charon__normal__babble.ogg,clarify,,,,synthetic,A03,Charon,normal,babble,1,0
+synthetic/clips/A03__Zephyr__slowly__shop.ogg,clarify,,,,synthetic,A03,Zephyr,speaking slowly,shop,1,0
+synthetic/clips/A03__Erinome__rapidly.ogg,clarify,,,,synthetic,A03,Erinome,speaking rapidly,none,0,0
+synthetic/clips/A03__Fenrir__normal.ogg,clarify,,,,synthetic,A03,Fenrir,normal,none,0,0
+synthetic/clips/A03__Schedar__slowly.ogg,clarify,,,,synthetic,A03,Schedar,speaking slowly,none,0,0
+synthetic/clips/A03__Autonoe__rapidly.ogg,clarify,,,,synthetic,A03,Autonoe,speaking rapidly,none,0,0
+synthetic/clips/O01__Sadaltager__normal.ogg,out_of_scope,,,,synthetic,O01,Sadaltager,normal,none,0,0
+synthetic/clips/O01__Umbriel__slowly.ogg,out_of_scope,,,,synthetic,O01,Umbriel,speaking slowly,none,0,0
+synthetic/clips/O01__Pulcherrima__rapidly__tv.ogg,out_of_scope,,,,synthetic,O01,Pulcherrima,speaking rapidly,tv,1,0
+synthetic/clips/O01__Algieba__normal__babble.ogg,out_of_scope,,,,synthetic,O01,Algieba,normal,babble,1,0
+synthetic/clips/O01__Callirrhoe__slowly.ogg,out_of_scope,,,,synthetic,O01,Callirrhoe,speaking slowly,none,0,0
+synthetic/clips/O01__Leda__rapidly__tv.ogg,out_of_scope,,,,synthetic,O01,Leda,speaking rapidly,tv,1,0
+synthetic/clips/O01__Laomedeia__normal.ogg,out_of_scope,,,,synthetic,O01,Laomedeia,normal,none,0,0
+synthetic/clips/O01__Sulafat__slowly.ogg,out_of_scope,,,,synthetic,O01,Sulafat,speaking slowly,none,0,0
+synthetic/clips/O01__Achernar__rapidly.ogg,out_of_scope,,,,synthetic,O01,Achernar,speaking rapidly,none,0,0
+synthetic/clips/O01__Algenib__normal.ogg,out_of_scope,,,,synthetic,O01,Algenib,normal,none,0,0
+synthetic/clips/C16__Gacrux__slowly.ogg,credit,cus_sunil_sharma,bread + makkhan,40,synthetic,C16,Gacrux,speaking slowly,none,0,0
+synthetic/clips/C16__Iapetus__rapidly.ogg,credit,cus_sunil_sharma,bread + makkhan,40,synthetic,C16,Iapetus,speaking rapidly,none,0,0
+synthetic/clips/C16__Achird__normal__babble.ogg,credit,cus_sunil_sharma,bread + makkhan,40,synthetic,C16,Achird,normal,babble,1,0
+synthetic/clips/C16__Charon__slowly__shop.ogg,credit,cus_sunil_sharma,bread + makkhan,40,synthetic,C16,Charon,speaking slowly,shop,1,0
+synthetic/clips/C16__Zephyr__rapidly.ogg,credit,cus_sunil_sharma,bread + makkhan,40,synthetic,C16,Zephyr,speaking rapidly,none,0,0
+synthetic/clips/C16__Erinome__normal.ogg,credit,cus_sunil_sharma,bread + makkhan,40,synthetic,C16,Erinome,normal,none,0,0
+synthetic/clips/C16__Fenrir__slowly__shop.ogg,credit,cus_sunil_sharma,bread + makkhan,40,synthetic,C16,Fenrir,speaking slowly,shop,1,0
+synthetic/clips/C16__Schedar__rapidly.ogg,credit,cus_sunil_sharma,bread + makkhan,40,synthetic,C16,Schedar,speaking rapidly,none,0,0
+synthetic/clips/C16__Autonoe__normal.ogg,credit,cus_sunil_sharma,bread + makkhan,40,synthetic,C16,Autonoe,normal,none,0,0
+synthetic/clips/C16__Enceladus__slowly.ogg,credit,cus_sunil_sharma,bread + makkhan,40,synthetic,C16,Enceladus,speaking slowly,none,0,0
+synthetic/clips/C17__Iapetus__normal.ogg,credit,cus_ramesh_sharma,ghee,350,synthetic,C17,Iapetus,normal,none,0,0
+synthetic/clips/C17__Achird__slowly.ogg,credit,cus_ramesh_sharma,ghee,350,synthetic,C17,Achird,speaking slowly,none,0,0
+synthetic/clips/C17__Charon__rapidly.ogg,credit,cus_ramesh_sharma,ghee,350,synthetic,C17,Charon,speaking rapidly,none,0,0
+synthetic/clips/C17__Zephyr__normal.ogg,credit,cus_ramesh_sharma,ghee,350,synthetic,C17,Zephyr,normal,none,0,0
+synthetic/clips/C17__Erinome__slowly.ogg,credit,cus_ramesh_sharma,ghee,350,synthetic,C17,Erinome,speaking slowly,none,0,0
+synthetic/clips/C17__Fenrir__rapidly.ogg,credit,cus_ramesh_sharma,ghee,350,synthetic,C17,Fenrir,speaking rapidly,none,0,0
+synthetic/clips/C17__Schedar__normal.ogg,credit,cus_ramesh_sharma,ghee,350,synthetic,C17,Schedar,normal,none,0,0
+synthetic/clips/C17__Autonoe__slowly.ogg,credit,cus_ramesh_sharma,ghee,350,synthetic,C17,Autonoe,speaking slowly,none,0,0
+synthetic/clips/C17__Enceladus__rapidly.ogg,credit,cus_ramesh_sharma,ghee,350,synthetic,C17,Enceladus,speaking rapidly,none,0,0
+synthetic/clips/C17__Gacrux__normal.ogg,credit,cus_ramesh_sharma,ghee,350,synthetic,C17,Gacrux,normal,none,0,0
+synthetic/clips/C18__Pulcherrima__slowly.ogg,credit,cus_verma,dahi,22,synthetic,C18,Pulcherrima,speaking slowly,none,0,0
+synthetic/clips/C18__Algieba__rapidly__tv.ogg,credit,cus_verma,dahi,22,synthetic,C18,Algieba,speaking rapidly,tv,1,0
+synthetic/clips/C18__Callirrhoe__normal.ogg,credit,cus_verma,dahi,22,synthetic,C18,Callirrhoe,normal,none,0,0
+synthetic/clips/C18__Leda__slowly.ogg,credit,cus_verma,dahi,22,synthetic,C18,Leda,speaking slowly,none,0,0
+synthetic/clips/C18__Laomedeia__rapidly.ogg,credit,cus_verma,dahi,22,synthetic,C18,Laomedeia,speaking rapidly,none,0,0
+synthetic/clips/C18__Sulafat__normal__babble.ogg,credit,cus_verma,dahi,22,synthetic,C18,Sulafat,normal,babble,1,0
+synthetic/clips/C18__Achernar__slowly.ogg,credit,cus_verma,dahi,22,synthetic,C18,Achernar,speaking slowly,none,0,0
+synthetic/clips/C18__Algenib__rapidly.ogg,credit,cus_verma,dahi,22,synthetic,C18,Algenib,speaking rapidly,none,0,0
+synthetic/clips/C18__Sadaltager__normal.ogg,credit,cus_verma,dahi,22,synthetic,C18,Sadaltager,normal,none,0,0
+synthetic/clips/C18__Umbriel__slowly__shop.ogg,credit,cus_verma,dahi,22,synthetic,C18,Umbriel,speaking slowly,shop,1,0
+synthetic/clips/C19__Algieba__normal.ogg,credit,cus_pinky,basmati chawal,600,synthetic,C19,Algieba,normal,none,0,0
+synthetic/clips/C19__Callirrhoe__slowly.ogg,credit,cus_pinky,basmati chawal,600,synthetic,C19,Callirrhoe,speaking slowly,none,0,0
+synthetic/clips/C19__Leda__rapidly.ogg,credit,cus_pinky,basmati chawal,600,synthetic,C19,Leda,speaking rapidly,none,0,0
+synthetic/clips/C19__Laomedeia__normal__babble.ogg,credit,cus_pinky,basmati chawal,600,synthetic,C19,Laomedeia,normal,babble,1,0
+synthetic/clips/C19__Sulafat__slowly__shop.ogg,credit,cus_pinky,basmati chawal,600,synthetic,C19,Sulafat,speaking slowly,shop,1,0
+synthetic/clips/C19__Achernar__rapidly.ogg,credit,cus_pinky,basmati chawal,600,synthetic,C19,Achernar,speaking rapidly,none,0,0
+synthetic/clips/C19__Algenib__normal.ogg,credit,cus_pinky,basmati chawal,600,synthetic,C19,Algenib,normal,none,0,0
+synthetic/clips/C19__Sadaltager__slowly.ogg,credit,cus_pinky,basmati chawal,600,synthetic,C19,Sadaltager,speaking slowly,none,0,0
+synthetic/clips/C19__Umbriel__rapidly__tv.ogg,credit,cus_pinky,basmati chawal,600,synthetic,C19,Umbriel,speaking rapidly,tv,1,0
+synthetic/clips/C19__Pulcherrima__normal.ogg,credit,cus_pinky,basmati chawal,600,synthetic,C19,Pulcherrima,normal,none,0,0
+synthetic/clips/C20__Callirrhoe__rapidly.ogg,credit,cus_raju,namkeen,10,synthetic,C20,Callirrhoe,speaking rapidly,none,0,0
+synthetic/clips/C20__Leda__normal.ogg,credit,cus_raju,namkeen,10,synthetic,C20,Leda,normal,none,0,0
+synthetic/clips/C20__Laomedeia__slowly.ogg,credit,cus_raju,namkeen,10,synthetic,C20,Laomedeia,speaking slowly,none,0,0
+synthetic/clips/C20__Sulafat__rapidly.ogg,credit,cus_raju,namkeen,10,synthetic,C20,Sulafat,speaking rapidly,none,0,0
+synthetic/clips/C20__Achernar__normal__babble.ogg,credit,cus_raju,namkeen,10,synthetic,C20,Achernar,normal,babble,1,0
+synthetic/clips/C20__Algenib__slowly.ogg,credit,cus_raju,namkeen,10,synthetic,C20,Algenib,speaking slowly,none,0,0
+synthetic/clips/C20__Sadaltager__rapidly.ogg,credit,cus_raju,namkeen,10,synthetic,C20,Sadaltager,speaking rapidly,none,0,0
+synthetic/clips/C20__Umbriel__normal__babble.ogg,credit,cus_raju,namkeen,10,synthetic,C20,Umbriel,normal,babble,1,0
+synthetic/clips/C20__Pulcherrima__slowly.ogg,credit,cus_raju,namkeen,10,synthetic,C20,Pulcherrima,speaking slowly,none,0,0
+synthetic/clips/C20__Algieba__rapidly__tv.ogg,credit,cus_raju,namkeen,10,synthetic,C20,Algieba,speaking rapidly,tv,1,0
+synthetic/clips/P07__Zephyr__normal.ogg,payment,cus_khan,,150,synthetic,P07,Zephyr,normal,none,0,0
+synthetic/clips/P07__Erinome__slowly.ogg,payment,cus_khan,,150,synthetic,P07,Erinome,speaking slowly,none,0,0
+synthetic/clips/P07__Fenrir__rapidly.ogg,payment,cus_khan,,150,synthetic,P07,Fenrir,speaking rapidly,none,0,0
+synthetic/clips/P07__Schedar__normal__babble.ogg,payment,cus_khan,,150,synthetic,P07,Schedar,normal,babble,1,0
+synthetic/clips/P07__Autonoe__slowly.ogg,payment,cus_khan,,150,synthetic,P07,Autonoe,speaking slowly,none,0,0
+synthetic/clips/P07__Enceladus__rapidly.ogg,payment,cus_khan,,150,synthetic,P07,Enceladus,speaking rapidly,none,0,0
+synthetic/clips/P07__Gacrux__normal__babble.ogg,payment,cus_khan,,150,synthetic,P07,Gacrux,normal,babble,1,0
+synthetic/clips/P07__Iapetus__slowly.ogg,payment,cus_khan,,150,synthetic,P07,Iapetus,speaking slowly,none,0,0
+synthetic/clips/P07__Achird__rapidly.ogg,payment,cus_khan,,150,synthetic,P07,Achird,speaking rapidly,none,0,0
+synthetic/clips/P07__Charon__normal.ogg,payment,cus_khan,,150,synthetic,P07,Charon,normal,none,0,0
+synthetic/clips/P08__Leda__slowly.ogg,payment,cus_sunil_sharma,,75,synthetic,P08,Leda,speaking slowly,none,0,0
+synthetic/clips/P08__Laomedeia__rapidly__tv.ogg,payment,cus_sunil_sharma,,75,synthetic,P08,Laomedeia,speaking rapidly,tv,1,0
+synthetic/clips/P08__Sulafat__normal__babble.ogg,payment,cus_sunil_sharma,,75,synthetic,P08,Sulafat,normal,babble,1,0
+synthetic/clips/P08__Achernar__slowly.ogg,payment,cus_sunil_sharma,,75,synthetic,P08,Achernar,speaking slowly,none,0,0
+synthetic/clips/P08__Algenib__rapidly__tv.ogg,payment,cus_sunil_sharma,,75,synthetic,P08,Algenib,speaking rapidly,tv,1,0
+synthetic/clips/P08__Sadaltager__normal.ogg,payment,cus_sunil_sharma,,75,synthetic,P08,Sadaltager,normal,none,0,0
+synthetic/clips/P08__Umbriel__slowly__shop.ogg,payment,cus_sunil_sharma,,75,synthetic,P08,Umbriel,speaking slowly,shop,1,0
+synthetic/clips/P08__Pulcherrima__rapidly__tv.ogg,payment,cus_sunil_sharma,,75,synthetic,P08,Pulcherrima,speaking rapidly,tv,1,0
+synthetic/clips/P08__Algieba__normal.ogg,payment,cus_sunil_sharma,,75,synthetic,P08,Algieba,normal,none,0,0
+synthetic/clips/P08__Callirrhoe__slowly__shop.ogg,payment,cus_sunil_sharma,,75,synthetic,P08,Callirrhoe,speaking slowly,shop,1,0
+synthetic/clips/B06__Erinome__rapidly.ogg,balance,cus_mishra,,,synthetic,B06,Erinome,speaking rapidly,none,0,0
+synthetic/clips/B06__Fenrir__normal.ogg,balance,cus_mishra,,,synthetic,B06,Fenrir,normal,none,0,0
+synthetic/clips/B06__Schedar__slowly__shop.ogg,balance,cus_mishra,,,synthetic,B06,Schedar,speaking slowly,shop,1,0
+synthetic/clips/B06__Autonoe__rapidly__tv.ogg,balance,cus_mishra,,,synthetic,B06,Autonoe,speaking rapidly,tv,1,0
+synthetic/clips/B06__Enceladus__normal.ogg,balance,cus_mishra,,,synthetic,B06,Enceladus,normal,none,0,0
+synthetic/clips/B06__Gacrux__slowly__shop.ogg,balance,cus_mishra,,,synthetic,B06,Gacrux,speaking slowly,shop,1,0
+synthetic/clips/B06__Iapetus__rapidly__tv.ogg,balance,cus_mishra,,,synthetic,B06,Iapetus,speaking rapidly,tv,1,0
+synthetic/clips/B06__Achird__normal__babble.ogg,balance,cus_mishra,,,synthetic,B06,Achird,normal,babble,1,0
+synthetic/clips/B06__Charon__slowly.ogg,balance,cus_mishra,,,synthetic,B06,Charon,speaking slowly,none,0,0
+synthetic/clips/B06__Zephyr__rapidly.ogg,balance,cus_mishra,,,synthetic,B06,Zephyr,speaking rapidly,none,0,0
+synthetic/clips/A04__Laomedeia__normal__babble.ogg,clarify,,,,synthetic,A04,Laomedeia,normal,babble,1,0
+synthetic/clips/A04__Sulafat__slowly.ogg,clarify,,,,synthetic,A04,Sulafat,speaking slowly,none,0,0
+synthetic/clips/A04__Achernar__rapidly.ogg,clarify,,,,synthetic,A04,Achernar,speaking rapidly,none,0,0
+synthetic/clips/A04__Algenib__normal.ogg,clarify,,,,synthetic,A04,Algenib,normal,none,0,0
+synthetic/clips/A04__Sadaltager__slowly__shop.ogg,clarify,,,,synthetic,A04,Sadaltager,speaking slowly,shop,1,0
+synthetic/clips/A04__Umbriel__rapidly__tv.ogg,clarify,,,,synthetic,A04,Umbriel,speaking rapidly,tv,1,0
+synthetic/clips/A04__Pulcherrima__normal__babble.ogg,clarify,,,,synthetic,A04,Pulcherrima,normal,babble,1,0
+synthetic/clips/A04__Algieba__slowly__shop.ogg,clarify,,,,synthetic,A04,Algieba,speaking slowly,shop,1,0
+synthetic/clips/A04__Callirrhoe__rapidly__tv.ogg,clarify,,,,synthetic,A04,Callirrhoe,speaking rapidly,tv,1,0
+synthetic/clips/A04__Leda__normal.ogg,clarify,,,,synthetic,A04,Leda,normal,none,0,0
+synthetic/clips/O02__Fenrir__slowly.ogg,out_of_scope,,,,synthetic,O02,Fenrir,speaking slowly,none,0,0
+synthetic/clips/O02__Schedar__rapidly.ogg,out_of_scope,,,,synthetic,O02,Schedar,speaking rapidly,none,0,0
+synthetic/clips/O02__Autonoe__normal__babble.ogg,out_of_scope,,,,synthetic,O02,Autonoe,normal,babble,1,0
+synthetic/clips/O02__Enceladus__slowly.ogg,out_of_scope,,,,synthetic,O02,Enceladus,speaking slowly,none,0,0
+synthetic/clips/O02__Gacrux__rapidly.ogg,out_of_scope,,,,synthetic,O02,Gacrux,speaking rapidly,none,0,0
+synthetic/clips/O02__Iapetus__normal.ogg,out_of_scope,,,,synthetic,O02,Iapetus,normal,none,0,0
+synthetic/clips/O02__Achird__slowly.ogg,out_of_scope,,,,synthetic,O02,Achird,speaking slowly,none,0,0
+synthetic/clips/O02__Charon__rapidly__tv.ogg,out_of_scope,,,,synthetic,O02,Charon,speaking rapidly,tv,1,0
+synthetic/clips/O02__Zephyr__normal.ogg,out_of_scope,,,,synthetic,O02,Zephyr,normal,none,0,0
+synthetic/clips/O02__Erinome__slowly.ogg,out_of_scope,,,,synthetic,O02,Erinome,speaking slowly,none,0,0
+synthetic/clips/H01__Sulafat__rapidly.ogg,credit,cus_verma,chawal,300,synthetic,H01,Sulafat,speaking rapidly,none,0,1
+synthetic/clips/H01__Achernar__normal.ogg,credit,cus_verma,chawal,300,synthetic,H01,Achernar,normal,none,0,1
+synthetic/clips/H01__Algenib__slowly.ogg,credit,cus_verma,chawal,300,synthetic,H01,Algenib,speaking slowly,none,0,1
+synthetic/clips/H01__Sadaltager__rapidly.ogg,credit,cus_verma,chawal,300,synthetic,H01,Sadaltager,speaking rapidly,none,0,1
+synthetic/clips/H01__Umbriel__normal__babble.ogg,credit,cus_verma,chawal,300,synthetic,H01,Umbriel,normal,babble,1,1
+synthetic/clips/H01__Pulcherrima__slowly.ogg,credit,cus_verma,chawal,300,synthetic,H01,Pulcherrima,speaking slowly,none,0,1
+synthetic/clips/H01__Algieba__rapidly.ogg,credit,cus_verma,chawal,300,synthetic,H01,Algieba,speaking rapidly,none,0,1
+synthetic/clips/H01__Callirrhoe__normal.ogg,credit,cus_verma,chawal,300,synthetic,H01,Callirrhoe,normal,none,0,1
+synthetic/clips/H01__Leda__slowly__shop.ogg,credit,cus_verma,chawal,300,synthetic,H01,Leda,speaking slowly,shop,1,1
+synthetic/clips/H01__Laomedeia__rapidly.ogg,credit,cus_verma,chawal,300,synthetic,H01,Laomedeia,speaking rapidly,none,0,1
+synthetic/clips/H02__Achernar__slowly.ogg,credit,cus_raju,cold drink,25,synthetic,H02,Achernar,speaking slowly,none,0,1
+synthetic/clips/H02__Algenib__rapidly__tv.ogg,credit,cus_raju,cold drink,25,synthetic,H02,Algenib,speaking rapidly,tv,1,1
+synthetic/clips/H02__Sadaltager__normal.ogg,credit,cus_raju,cold drink,25,synthetic,H02,Sadaltager,normal,none,0,1
+synthetic/clips/H02__Umbriel__slowly.ogg,credit,cus_raju,cold drink,25,synthetic,H02,Umbriel,speaking slowly,none,0,1
+synthetic/clips/H02__Pulcherrima__rapidly__tv.ogg,credit,cus_raju,cold drink,25,synthetic,H02,Pulcherrima,speaking rapidly,tv,1,1
+synthetic/clips/H02__Algieba__normal.ogg,credit,cus_raju,cold drink,25,synthetic,H02,Algieba,normal,none,0,1
+synthetic/clips/H02__Callirrhoe__slowly.ogg,credit,cus_raju,cold drink,25,synthetic,H02,Callirrhoe,speaking slowly,none,0,1
+synthetic/clips/H02__Leda__rapidly__tv.ogg,credit,cus_raju,cold drink,25,synthetic,H02,Leda,speaking rapidly,tv,1,1
+synthetic/clips/H02__Laomedeia__normal.ogg,credit,cus_raju,cold drink,25,synthetic,H02,Laomedeia,normal,none,0,1
+synthetic/clips/H02__Sulafat__slowly__shop.ogg,credit,cus_raju,cold drink,25,synthetic,H02,Sulafat,speaking slowly,shop,1,1
+synthetic/clips/H03__Algenib__normal.ogg,credit,cus_gupta_aunty,ghee,220,synthetic,H03,Algenib,normal,none,0,1
+synthetic/clips/H03__Sadaltager__slowly__shop.ogg,credit,cus_gupta_aunty,ghee,220,synthetic,H03,Sadaltager,speaking slowly,shop,1,1
+synthetic/clips/H03__Umbriel__rapidly.ogg,credit,cus_gupta_aunty,ghee,220,synthetic,H03,Umbriel,speaking rapidly,none,0,1
+synthetic/clips/H03__Pulcherrima__normal.ogg,credit,cus_gupta_aunty,ghee,220,synthetic,H03,Pulcherrima,normal,none,0,1
+synthetic/clips/H03__Algieba__slowly__shop.ogg,credit,cus_gupta_aunty,ghee,220,synthetic,H03,Algieba,speaking slowly,shop,1,1
+synthetic/clips/H03__Callirrhoe__rapidly.ogg,credit,cus_gupta_aunty,ghee,220,synthetic,H03,Callirrhoe,speaking rapidly,none,0,1
+synthetic/clips/H03__Leda__normal.ogg,credit,cus_gupta_aunty,ghee,220,synthetic,H03,Leda,normal,none,0,1
+synthetic/clips/H03__Laomedeia__slowly__shop.ogg,credit,cus_gupta_aunty,ghee,220,synthetic,H03,Laomedeia,speaking slowly,shop,1,1
+synthetic/clips/H03__Sulafat__rapidly.ogg,credit,cus_gupta_aunty,ghee,220,synthetic,H03,Sulafat,speaking rapidly,none,0,1
+synthetic/clips/H03__Achernar__normal__babble.ogg,credit,cus_gupta_aunty,ghee,220,synthetic,H03,Achernar,normal,babble,1,1
+synthetic/clips/H04__Sadaltager__rapidly.ogg,credit,cus_khan,doodh + bread,80,synthetic,H04,Sadaltager,speaking rapidly,none,0,1
+synthetic/clips/H04__Umbriel__normal.ogg,credit,cus_khan,doodh + bread,80,synthetic,H04,Umbriel,normal,none,0,1
+synthetic/clips/H04__Pulcherrima__slowly.ogg,credit,cus_khan,doodh + bread,80,synthetic,H04,Pulcherrima,speaking slowly,none,0,1
+synthetic/clips/H04__Algieba__rapidly__tv.ogg,credit,cus_khan,doodh + bread,80,synthetic,H04,Algieba,speaking rapidly,tv,1,1
+synthetic/clips/H04__Callirrhoe__normal__babble.ogg,credit,cus_khan,doodh + bread,80,synthetic,H04,Callirrhoe,normal,babble,1,1
+synthetic/clips/H04__Leda__slowly.ogg,credit,cus_khan,doodh + bread,80,synthetic,H04,Leda,speaking slowly,none,0,1
+synthetic/clips/H04__Laomedeia__rapidly__tv.ogg,credit,cus_khan,doodh + bread,80,synthetic,H04,Laomedeia,speaking rapidly,tv,1,1
+synthetic/clips/H04__Sulafat__normal.ogg,credit,cus_khan,doodh + bread,80,synthetic,H04,Sulafat,normal,none,0,1
+synthetic/clips/H04__Achernar__slowly__shop.ogg,credit,cus_khan,doodh + bread,80,synthetic,H04,Achernar,speaking slowly,shop,1,1
+synthetic/clips/H04__Algenib__rapidly__tv.ogg,credit,cus_khan,doodh + bread,80,synthetic,H04,Algenib,speaking rapidly,tv,1,1
+synthetic/clips/H05__Umbriel__slowly.ogg,credit,cus_ramesh_sharma,sabun,110,synthetic,H05,Umbriel,speaking slowly,none,0,1
+synthetic/clips/H05__Pulcherrima__rapidly.ogg,credit,cus_ramesh_sharma,sabun,110,synthetic,H05,Pulcherrima,speaking rapidly,none,0,1
+synthetic/clips/H05__Algieba__normal.ogg,credit,cus_ramesh_sharma,sabun,110,synthetic,H05,Algieba,normal,none,0,1
+synthetic/clips/H05__Callirrhoe__slowly__shop.ogg,credit,cus_ramesh_sharma,sabun,110,synthetic,H05,Callirrhoe,speaking slowly,shop,1,1
+synthetic/clips/H05__Leda__rapidly__tv.ogg,credit,cus_ramesh_sharma,sabun,110,synthetic,H05,Leda,speaking rapidly,tv,1,1
+synthetic/clips/H05__Laomedeia__normal__babble.ogg,credit,cus_ramesh_sharma,sabun,110,synthetic,H05,Laomedeia,normal,babble,1,1
+synthetic/clips/H05__Sulafat__slowly.ogg,credit,cus_ramesh_sharma,sabun,110,synthetic,H05,Sulafat,speaking slowly,none,0,1
+synthetic/clips/H05__Achernar__rapidly__tv.ogg,credit,cus_ramesh_sharma,sabun,110,synthetic,H05,Achernar,speaking rapidly,tv,1,1
+synthetic/clips/H05__Algenib__normal.ogg,credit,cus_ramesh_sharma,sabun,110,synthetic,H05,Algenib,normal,none,0,1
+synthetic/clips/H05__Sadaltager__slowly.ogg,credit,cus_ramesh_sharma,sabun,110,synthetic,H05,Sadaltager,speaking slowly,none,0,1
+synthetic/clips/H07__Pulcherrima__normal.ogg,payment,cus_mishra,,500,synthetic,H07,Pulcherrima,normal,none,0,1
+synthetic/clips/H07__Algieba__slowly.ogg,payment,cus_mishra,,500,synthetic,H07,Algieba,speaking slowly,none,0,1
+synthetic/clips/H07__Callirrhoe__rapidly.ogg,payment,cus_mishra,,500,synthetic,H07,Callirrhoe,speaking rapidly,none,0,1
+synthetic/clips/H07__Leda__normal.ogg,payment,cus_mishra,,500,synthetic,H07,Leda,normal,none,0,1
+synthetic/clips/H07__Laomedeia__slowly__shop.ogg,payment,cus_mishra,,500,synthetic,H07,Laomedeia,speaking slowly,shop,1,1
+synthetic/clips/H07__Sulafat__rapidly__tv.ogg,payment,cus_mishra,,500,synthetic,H07,Sulafat,speaking rapidly,tv,1,1
+synthetic/clips/H07__Achernar__normal.ogg,payment,cus_mishra,,500,synthetic,H07,Achernar,normal,none,0,1
+synthetic/clips/H07__Algenib__slowly.ogg,payment,cus_mishra,,500,synthetic,H07,Algenib,speaking slowly,none,0,1
+synthetic/clips/H07__Sadaltager__rapidly.ogg,payment,cus_mishra,,500,synthetic,H07,Sadaltager,speaking rapidly,none,0,1
+synthetic/clips/H07__Umbriel__normal.ogg,payment,cus_mishra,,500,synthetic,H07,Umbriel,normal,none,0,1
+synthetic/clips/H08__Achird__slowly__shop.ogg,balance,cus_sunil_sharma,,,synthetic,H08,Achird,speaking slowly,shop,1,1
+synthetic/clips/H08__Charon__rapidly__tv.ogg,balance,cus_sunil_sharma,,,synthetic,H08,Charon,speaking rapidly,tv,1,1
+synthetic/clips/H08__Zephyr__normal__babble.ogg,balance,cus_sunil_sharma,,,synthetic,H08,Zephyr,normal,babble,1,1
+synthetic/clips/H08__Erinome__slowly__shop.ogg,balance,cus_sunil_sharma,,,synthetic,H08,Erinome,speaking slowly,shop,1,1
+synthetic/clips/H08__Fenrir__rapidly.ogg,balance,cus_sunil_sharma,,,synthetic,H08,Fenrir,speaking rapidly,none,0,1
+synthetic/clips/H08__Schedar__normal__babble.ogg,balance,cus_sunil_sharma,,,synthetic,H08,Schedar,normal,babble,1,1
+synthetic/clips/H08__Autonoe__slowly.ogg,balance,cus_sunil_sharma,,,synthetic,H08,Autonoe,speaking slowly,none,0,1
+synthetic/clips/H08__Enceladus__rapidly.ogg,balance,cus_sunil_sharma,,,synthetic,H08,Enceladus,speaking rapidly,none,0,1
+synthetic/clips/H08__Gacrux__normal.ogg,balance,cus_sunil_sharma,,,synthetic,H08,Gacrux,normal,none,0,1
+synthetic/clips/H08__Iapetus__slowly.ogg,balance,cus_sunil_sharma,,,synthetic,H08,Iapetus,speaking slowly,none,0,1
+synthetic/clips/H09__Algieba__rapidly.ogg,clarify,,,,synthetic,H09,Algieba,speaking rapidly,none,0,1
+synthetic/clips/H09__Callirrhoe__normal__babble.ogg,clarify,,,,synthetic,H09,Callirrhoe,normal,babble,1,1
+synthetic/clips/H09__Leda__slowly.ogg,clarify,,,,synthetic,H09,Leda,speaking slowly,none,0,1
+synthetic/clips/H09__Laomedeia__rapidly.ogg,clarify,,,,synthetic,H09,Laomedeia,speaking rapidly,none,0,1
+synthetic/clips/H09__Sulafat__normal.ogg,clarify,,,,synthetic,H09,Sulafat,normal,none,0,1
+synthetic/clips/H09__Achernar__slowly.ogg,clarify,,,,synthetic,H09,Achernar,speaking slowly,none,0,1
+synthetic/clips/H09__Algenib__rapidly__tv.ogg,clarify,,,,synthetic,H09,Algenib,speaking rapidly,tv,1,1
+synthetic/clips/H09__Sadaltager__normal.ogg,clarify,,,,synthetic,H09,Sadaltager,normal,none,0,1
+synthetic/clips/H09__Umbriel__slowly.ogg,clarify,,,,synthetic,H09,Umbriel,speaking slowly,none,0,1
+synthetic/clips/H09__Pulcherrima__rapidly.ogg,clarify,,,,synthetic,H09,Pulcherrima,speaking rapidly,none,0,1
+synthetic/clips/H10__Charon__normal__babble.ogg,out_of_scope,,,,synthetic,H10,Charon,normal,babble,1,1
+synthetic/clips/H10__Zephyr__slowly__shop.ogg,out_of_scope,,,,synthetic,H10,Zephyr,speaking slowly,shop,1,1
+synthetic/clips/H10__Erinome__rapidly.ogg,out_of_scope,,,,synthetic,H10,Erinome,speaking rapidly,none,0,1
+synthetic/clips/H10__Fenrir__normal.ogg,out_of_scope,,,,synthetic,H10,Fenrir,normal,none,0,1
+synthetic/clips/H10__Schedar__slowly.ogg,out_of_scope,,,,synthetic,H10,Schedar,speaking slowly,none,0,1
+synthetic/clips/H10__Autonoe__rapidly__tv.ogg,out_of_scope,,,,synthetic,H10,Autonoe,speaking rapidly,tv,1,1
+synthetic/clips/H10__Enceladus__normal.ogg,out_of_scope,,,,synthetic,H10,Enceladus,normal,none,0,1
+synthetic/clips/H10__Gacrux__slowly__shop.ogg,out_of_scope,,,,synthetic,H10,Gacrux,speaking slowly,shop,1,1
+synthetic/clips/H10__Iapetus__rapidly.ogg,out_of_scope,,,,synthetic,H10,Iapetus,speaking rapidly,none,0,1
+synthetic/clips/H10__Achird__normal.ogg,out_of_scope,,,,synthetic,H10,Achird,normal,none,0,1

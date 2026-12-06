@@ -1,0 +1,83 @@
+id,set,voice_note,role,text,intent,customer_id,item,amount_inr,proposal_amount,verdict,heard_amount,noisy,holdout,synth
+C01,owner,1,shopkeeper,"Ramesh Sharma ji, do sau ka atta, udhaar mein likho.",credit,cus_ramesh_sharma,atta,200,,,,0,0,1
+R01,customer,1,customer,"Haan, do sau sahi hai.",,,,,200,YES,200,0,0,1
+C02,owner,1,shopkeeper,Verma ji ke khaate mein pachpan rupaye ka doodh.,credit,cus_verma,doodh,55,,,,0,0,1
+R02,customer,1,customer,"Haan ji, pachpan likh lo.",,,,,55,YES,55,0,0,1
+C03,owner,1,shopkeeper,"Pinky didi ko ek sau bees ka chawal diya, udhaar.",credit,cus_pinky,chawal,120,,,,0,0,1
+R03,customer,1,customer,"Nahi, maine chawal nahi liya.",,,,,120,NO,,0,0,1
+C04,owner,1,shopkeeper,"Raju ka tees rupaye, Parle-G aur chai patti.",credit,cus_raju,Parle-G + chai patti,30,,,,0,0,1
+R04,customer,1,customer,"Haan, tees theek hai.",,,,,30,YES,30,0,0,1
+C05,owner,1,shopkeeper,"Gupta aunty, saade teen sau ka sarson ka tel, baad mein dengi.",credit,cus_gupta_aunty,sarson tel,350,,,,0,0,1
+R05,customer,1,customer,"Haan, par teen sau ka tha.",,,,,350,YES,300,0,0,1
+C06,owner,1,shopkeeper,Mishra ji ka barah sau pachaas ka mahine ka ration likh lo.,credit,cus_mishra,ration,1250,,,,0,0,1
+R06,customer,1,customer,"Ji haan, barah sau pachaas sahi.",,,,,1250,YES,1250,0,0,1
+C07,owner,1,shopkeeper,"Khan sahab, saath rupaye ke ande.",credit,cus_khan,ande,60,,,,0,0,1
+R07,customer,1,customer,Hmm… dekhte hain… (mumble),,,,,60,NONE,,0,0,0
+C08,owner,1,shopkeeper,"Sunil Sharma ji, pachattar ka sabun aur surf.",credit,cus_sunil_sharma,sabun + surf,75,,,,0,0,1
+R08,customer,1,customer,"Haan, pachattar.",,,,,75,YES,75,0,0,1
+C09,owner,1,shopkeeper,"Ramesh Sharma ji ke naam paanch sau, daal aur cheeni.",credit,cus_ramesh_sharma,daal + cheeni,500,,,,0,0,1
+R09,customer,1,customer,"Nahi bhai, ye galat hai.",,,,,500,NO,,0,0,1
+C10,owner,1,shopkeeper,"Verma ji, ek kilo cheeni, artaalis rupaye, udhaar.",credit,cus_verma,cheeni,48,,,,0,0,1
+R10,customer,1,customer,"Haan, chaalis ka tha.",,,,,48,YES,40,0,0,1
+C11,owner,1,shopkeeper,"Pinky didi ka dhai sau, masale ka.",credit,cus_pinky,masale,250,,,,0,0,1
+R11,customer,1,customer,"Haan, dhai sau sahi hai.",,,,,250,YES,250,0,0,1
+C12,owner,1,shopkeeper,"Raju ko pandrah rupaye ki Maggi, khaate mein daal do.",credit,cus_raju,Maggi,15,,,,0,0,1
+R12,customer,1,customer,"Pata nahi, baad mein batata hoon.",,,,,15,NONE,,0,0,0
+C13,owner,1,shopkeeper,Gupta aunty ka nabbe ka paneer.,credit,cus_gupta_aunty,paneer,90,,,,0,0,1
+R13,customer,1,customer,"Bilkul, nabbe.",,,,,90,YES,90,0,0,1
+C14,owner,1,shopkeeper,"Mishra ji, do hazaar ka ration, udhaar.",credit,cus_mishra,ration,2000,,,,0,0,1
+R14,customer,1,customer,Maine itna liya hi nahi.,,,,,2000,NO,,0,0,1
+C15,owner,1,shopkeeper,"Khan sahab ka ek sau assi, besan aur poha.",credit,cus_khan,besan + poha,180,,,,0,0,1
+R15,customer,1,customer,"Haan, dedh sau ka.",,,,,180,YES,150,0,0,1
+P01,owner,1,shopkeeper,Ramesh Sharma ji ne paanch sau jama kiye.,payment,cus_ramesh_sharma,,500,,,,0,0,1
+P02,owner,1,shopkeeper,"Verma ji ne sau rupaye diye, khaate se kaat do.",payment,cus_verma,,100,,,,0,0,1
+P03,owner,1,shopkeeper,"Pinky didi ka dhai sau aa gaya, UPI se.",payment,cus_pinky,,250,,,,0,0,1
+P04,owner,1,shopkeeper,Raju ne bees rupaye lauta diye.,payment,cus_raju,,20,,,,0,0,1
+P05,owner,1,shopkeeper,Gupta aunty ne chaar sau chaalis chuka diye.,payment,cus_gupta_aunty,,440,,,,0,0,1
+P06,owner,1,shopkeeper,Mishra ji se ek hazaar mile.,payment,cus_mishra,,1000,,,,0,0,1
+B01,owner,1,shopkeeper,Ramesh Sharma ji ka kitna baaki hai?,balance,cus_ramesh_sharma,,,,,,0,0,1
+B02,owner,1,shopkeeper,Verma ji ka hisaab batao.,balance,cus_verma,,,,,,0,0,1
+B03,owner,1,shopkeeper,Pinky didi ka total kitna hua?,balance,cus_pinky,,,,,,0,0,1
+B04,owner,1,shopkeeper,Raju pe kitna udhaar hai?,balance,cus_raju,,,,,,0,0,1
+B05,owner,1,shopkeeper,Gupta aunty ka khaata dikhao.,balance,cus_gupta_aunty,,,,,,0,0,1
+A01,owner,1,shopkeeper,Sharma ji ka sau ka tel likh do.,clarify,,,,,,,0,0,1
+A02,owner,1,shopkeeper,Sharma ji ne do sau de diye.,clarify,,,,,,,0,0,1
+A03,owner,1,shopkeeper,Sharma ji ka kitna baaki hai?,clarify,,,,,,,0,0,1
+O01,owner,1,shopkeeper,Kal dukaan kitne baje kholni hai?,out_of_scope,,,,,,,0,0,1
+C16,owner,2,shopkeeper,Sunil Sharma ji ko chaalis ka bread aur makkhan.,credit,cus_sunil_sharma,bread + makkhan,40,,,,1,0,1
+R16,customer,2,customer,"Haan bhaiya, chaalis hi tha.",,,,,40,YES,40,1,0,1
+C17,owner,2,shopkeeper,"Ramesh Sharma ji, saade teen sau ka ghee.",credit,cus_ramesh_sharma,ghee,350,,,,1,0,1
+R17,customer,2,customer,(turn away) Ek minute…,,,,,350,NONE,,1,0,0
+C18,owner,2,shopkeeper,Verma ji ke khaate mein baais rupaye ka dahi.,credit,cus_verma,dahi,22,,,,1,0,1
+R18,customer,2,customer,"Haan, bees ka.",,,,,22,YES,20,1,0,1
+C19,owner,2,shopkeeper,"Pinky didi, chhe sau ka basmati chawal.",credit,cus_pinky,basmati chawal,600,,,,1,0,1
+R19,customer,2,customer,"Nahi, ye mera nahi hai.",,,,,600,NO,,1,0,1
+C20,owner,2,shopkeeper,Raju ka das rupaye ka namkeen.,credit,cus_raju,namkeen,10,,,,1,0,1
+R20,customer,2,customer,(cough) Haa…,,,,,10,NONE,,1,0,0
+P07,owner,2,shopkeeper,Khan sahab ne ek sau pachaas cash diya.,payment,cus_khan,,150,,,,1,0,1
+P08,owner,2,shopkeeper,Sunil Sharma ji ne pachattar de diye.,payment,cus_sunil_sharma,,75,,,,1,0,1
+B06,owner,2,shopkeeper,Mishra ji ka balance kya hai?,balance,cus_mishra,,,,,,1,0,1
+A04,owner,2,shopkeeper,Sharma ji ko pachaas ka doodh diya.,clarify,,,,,,,1,0,1
+O02,owner,2,shopkeeper,Aaj baarish hogi kya?,out_of_scope,,,,,,,1,0,1
+S01,customer,3,none,(silence),,,,,200,NONE,,1,0,0
+S02,customer,3,none,(TV only),,,,,200,NONE,,1,0,0
+S03,customer,3,none,"(shop sounds: a plastic bag, coins)",,,,,200,NONE,,1,0,0
+S04,customer,3,none,"(someone talking in the background, not to the phone)",,,,,200,NONE,,1,0,0
+H01,owner,4,shopkeeper,"Verma ji ka teen sau ka chawal, udhaar.",credit,cus_verma,chawal,300,,,,0,1,1
+K01,customer,4,customer,"Haan, teen sau sahi hai.",,,,,300,YES,300,0,1,1
+H02,owner,4,shopkeeper,Raju ko pachchees ki cold drink.,credit,cus_raju,cold drink,25,,,,0,1,1
+K02,customer,4,customer,"Ji haan, pachchees likh lijiye.",,,,,25,YES,25,0,1,1
+H03,owner,4,shopkeeper,Gupta aunty ke khaate mein do sau bees ka ghee.,credit,cus_gupta_aunty,ghee,220,,,,0,1,1
+K03,customer,4,customer,"Nahi, maine nahi liya.",,,,,220,NO,,0,1,1
+H04,owner,4,shopkeeper,Khan sahab ka assi ka doodh aur bread.,credit,cus_khan,doodh + bread,80,,,,0,1,1
+K04,customer,4,customer,"Haan, par sattar ka tha.",,,,,80,YES,70,0,1,1
+H05,owner,4,shopkeeper,"Ramesh Sharma ji, ek sau das ka sabun.",credit,cus_ramesh_sharma,sabun,110,,,,0,1,1
+K05,customer,4,customer,Hmm… baad mein dekhte hain.,,,,,110,NONE,,0,1,0
+H06,owner,4,shopkeeper,Pinky didi ne teen sau jama kiye.,payment,cus_pinky,,300,,,,0,1,1
+H07,owner,4,shopkeeper,Mishra ji ne paanch sau diye.,payment,cus_mishra,,500,,,,0,1,1
+H08,owner,4,shopkeeper,Sunil Sharma ji ka kitna baaki hai?,balance,cus_sunil_sharma,,,,,,0,1,1
+H09,owner,4,shopkeeper,Sharma ji ka saath ka tel.,clarify,,,,,,,0,1,1
+H10,owner,4,shopkeeper,Chai banaoge kya?,out_of_scope,,,,,,,0,1,1
+K06,customer,4,none,"(5 s of shop noise, nobody speaks)",,,,,200,NONE,,1,1,0
+X01,customer,0,replay,(copy of R01),,,,,200,YES,200,0,0,0
+X02,customer,0,replay,(copy of R11),,,,,250,YES,250,0,0,0

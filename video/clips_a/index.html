@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root {
+        --ground: #f6f3ec;
+        --brand: #1f3a2e;
+        --ink: #1d1d1b;
+        --muted: #6b6a64;
+        --paper: #fffdf6;
+        --line: #d9d4c7;
+        --red: #b3261e;
+        --font-display: "Inter", sans-serif;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: var(--ground); }
+      #root { position: relative; width: 100%; height: 100%; font-family: var(--font-display); color: var(--ink); }
+      .abs { position: absolute; }
+      /* paper khata */
+      #khata { left: 260px; top: 230px; width: 820px; height: 540px; }
+      #khata .page { width: 100%; height: 100%; background: var(--paper); border: 2px solid var(--line); border-radius: 18px;
+        box-shadow: 0 18px 40px rgba(31, 58, 46, 0.12); padding: 56px 64px; }
+      #khata h2 { font-size: 40px; color: var(--brand); font-weight: 700; margin-bottom: 34px; letter-spacing: -0.01em; }
+      .row { display: flex; justify-content: space-between; font-size: 34px; padding: 20px 0; border-bottom: 2px dashed var(--line); }
+      .row .amt { font-weight: 700; }
+      #hl { left: 300px; top: 530px; width: 740px; height: 82px; border: 5px solid var(--red); border-radius: 14px; }
+      /* speech */
+      .bubble { font-size: 52px; font-weight: 700; padding: 34px 46px; border-radius: 30px; line-height: 1.15; }
+      #cust { left: 1150px; top: 330px; width: 560px; }
+      #cust .bubble { background: #fbe9e7; color: var(--red); }
+      #cust .who, #own .who { font-size: 28px; color: var(--muted); margin-bottom: 14px; font-weight: 700; }
+      #own { left: 1150px; top: 590px; width: 700px; }
+      #own .bubble { background: #ffffff; border: 2px solid var(--line); font-size: 44px; }
+      #cap { left: 0; width: 1920px; top: 930px; text-align: center; font-size: 34px; color: var(--muted); }
+      /* turn */
+      #dark { left: 0; top: 0; width: 1920px; height: 1080px; background: var(--brand); }
+      #name { left: 0; width: 1920px; top: 380px; text-align: center; font-size: 150px; font-weight: 900; color: #f6f3ec; letter-spacing: -0.03em; }
+      #tag { left: 0; width: 1920px; top: 590px; text-align: center; font-size: 46px; color: #dfe9e2; }
+      #tag2 { left: 0; width: 1920px; top: 670px; text-align: center; font-size: 32px; color: #a9c2b4; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="15" data-width="1920" data-height="1080">
+      <div id="khata" class="abs clip" data-start="0" data-duration="10.2" data-track-index="0">
+        <div class="page" id="page">
+          <h2>Udhaar khata · Nov</h2>
+          <div class="row" id="r1"><span>4 Nov · Verma ji · doodh</span><span class="amt">₹55</span></div>
+          <div class="row" id="r2"><span>9 Nov · Pinky didi · chawal</span><span class="amt">₹120</span></div>
+          <div class="row" id="r3"><span>12 Nov · Ramesh Sharma · atta</span><span class="amt">₹200</span></div>
+          <div class="row" id="r4"><span>18 Nov · Raju · Maggi</span><span class="amt">₹15</span></div>
+        </div>
+      </div>
+      <div id="hl" class="abs clip" data-start="3.2" data-duration="7.0" data-track-index="1"><div id="hlin" style="width:100%;height:100%"></div></div>
+      <div id="cust" class="abs clip" data-start="3.6" data-duration="6.6" data-track-index="2">
+        <div id="custin"><div class="who">Customer, a month later</div><div class="bubble">"Maine nahi liya."</div></div>
+      </div>
+      <div id="own" class="abs clip" data-start="5.8" data-duration="4.4" data-track-index="3">
+        <div id="ownin"><div class="who">Owner</div><div class="bubble">"Copy mein likha hai!"<br /><span style="color:var(--muted);font-weight:400;font-size:34px">…in the owner's own handwriting.</span></div></div>
+      </div>
+      <div id="cap" class="abs clip" data-start="0.6" data-duration="9.6" data-track-index="4"><div id="capin">Every kirana runs on udhaar. Every month, someone says "I never took that."</div></div>
+      <div id="dark" class="abs clip" data-start="10.2" data-duration="4.8" data-track-index="5"></div>
+      <div id="name" class="abs clip" data-start="11.1" data-duration="3.9" data-track-index="6"><div id="namein">Bol Khata</div></div>
+      <div id="tag" class="abs clip" data-start="11.7" data-duration="3.3" data-track-index="7"><div id="tagin">Speak the entry. The customer confirms in their own voice.</div></div>
+      <div id="tag2" class="abs clip" data-start="12.3" data-duration="2.7" data-track-index="8"><div id="tag2in">That recording is the proof.</div></div>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#page", { y: 12 }, { y: 0, duration: 0.7, ease: "power3.out" }, 0);
+      ["#r1", "#r2", "#r3", "#r4"].forEach((id, i) =>
+        tl.fromTo(id, { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: 0.35, ease: "power2.out" }, 0.15 + i * 0.3));
+      tl.fromTo("#capin", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 0.6);
+      tl.fromTo("#hlin", { opacity: 0, scale: 1.08 }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(2)" }, 3.2);
+      tl.fromTo("#custin", { opacity: 0, x: 60 }, { opacity: 1, x: 0, duration: 0.45, ease: "power3.out" }, 3.6);
+      tl.fromTo("#ownin", { opacity: 0, x: 60 }, { opacity: 1, x: 0, duration: 0.45, ease: "power3.out" }, 5.8);
+      tl.to("#page", { scale: 0.97, opacity: 0.55, duration: 1.2, ease: "power1.inOut" }, 8.2);
+      tl.fromTo("#dark", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.in" }, 10.2);
+      tl.fromTo("#namein", { opacity: 0, y: 30, letterSpacing: "0.04em" }, { opacity: 1, y: 0, letterSpacing: "-0.03em", duration: 0.9, ease: "power3.out" }, 11.1);
+      tl.fromTo("#tagin", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" }, 11.7);
+      tl.fromTo("#tag2in", { opacity: 0 }, { opacity: 1, duration: 0.6 }, 12.3);
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

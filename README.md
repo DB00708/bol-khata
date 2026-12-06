@@ -1,0 +1,117 @@
+# Bol Khata
+
+**A voice ledger for kirana shops. The model proposes, code commits, and the customer's own voice is the proof.**
+
+A shop owner holds one button and says *"Ramesh Sharma ji, do sau ka atta udhaar."* Gemini understands the Hinglish line and **proposes** the entry. The phone reads it back. The customer says *"Haan, do sau sahi hai."* Code commits the entry **only** if the customer's clip says yes **and** the amount heard equals the amount proposed. The clip is hashed (SHA-256) on upload, the entry goes into an append-only hash chain, and the customer gets a WhatsApp receipt. If a dispute comes later ("maine nahi liya"), the owner sends the customer their own confirmation as a voice note.
+
+Built for the Hack2skill *Build with Google Gemini* hackathon, December 2026.
+
+**Live:** https://bolkhata-api-ptqss34j4q-el.a.run.app (API + PWA; the PWA needs a shop token) · **Video:** VIDEO_URL
+
+![Architecture](docs/architecture.png)
+
+## What it does
+
+| Step | Who | What happens |
+| --- | --- | --- |
+| 1. Speak | Owner | Push-to-talk clip goes to `POST /v1/turns`. An ADK agent (Gemini 3.5 Flash-Lite, audio in) calls one typed tool: `propose_credit`, `propose_payment`, `get_balance`, `ask_clarification`, `send_proof` or `daily_summary`. |
+| 2. Guard | Code | The policy guard checks the customer exists, re-matches the owner's own words for the name, re-parses Hindi number words ("dhai sau" = 250), applies the ₹10,000 cap. Any doubt becomes a question, never a guess ("Sharma ji" has two matches, so it asks). |
+| 3. Read back | Code | The sentence is built by code from the validated proposal, not by the model. It goes back as text; the phone speaks it. |
+| 4. Confirm | Customer | The customer's clip goes to the Verifier (Gemini audio): YES / NO / NONE plus the amount heard. |
+| 5. Commit | Code | One Firestore transaction: the clip may back one entry only, entry `n` stores `prev_hash = hash(n-1)`, balance and outbox row are written together. A "nahi" or a different amount never commits. |
+| 6. Notify | Code | Outbox worker sends the WhatsApp receipt (with the entry hash), schedules a reminder (Cloud Tasks) with a `/pay` link that opens UPI with the amount filled, sends proof on request. A customer reply "NAHI" marks the entry DISPUTED. |
+| 7. Gemini Enterprise | Owner | The same ledger as an ADK agent on **Agent Runtime**, registered in a **Gemini Enterprise** app: "Ramesh Sharma ji ka kitna baaki hai?", "reminder bhejo", "proof bhejo". |
+
+## Numbers we measured
+
+| Metric | Value | How measured |
+| --- | --- | --- |
+| Tests | **182 passed, 2 skipped** | `uv run pytest -q` against the Firestore emulator (the 2 skips are live model calls, run with `RUN_LIVE=1`) |
+| Wrong commits | **0** of 673 synthetic clips | NO, unclear and wrong-amount replies, end to end through the ledger |
+| Entry accuracy (owner turns) | 87% (307/351), holdout 85% | synthetic set, prompt v2 |
+| Verifier recall on clear YES | 80% (74/92) | synthetic set, prompt v3; a missed YES asks the customer again, it never commits wrongly |
+| Clarify on ambiguous names | 49/50 | synthetic set |
+| Server time per turn | p50 1.30 s, p95 1.77 s (owner); p50 1.31 s, p95 1.70 s (confirm) | eval run, server-side total |
+| Model cost per confirmed entry | **₹0.05** (≈ $0.0006) | `usage` rows of the eval run, list prices |
+| Real voices: server time, cost | owner p50 1.27 s, p95 1.75 s; confirm p50 1.30 s; **₹0.08 per entry** (₹99 a month at 1,200 entries, ₹92.97/$) | real-set eval, 6 Dec |
+| Live end to end on Cloud Run | 10/10 checks; client round-trip p50 1.7 s; WhatsApp receipt delivered (webhook status) | `scripts/live_smoke.py`, run log in `eval/results/` |
+
+**Eval sets.** The ship bar is set on the **real** set: our own voices at a real counter, quiet and with TV noise, plus a role-swapped holdout (clips stay in a private bucket, never in this repo). The synthetic set (690 clips, 20 Gemini TTS voices, 249 with noise) was used for development only, and the prompts were frozen before the real run so they are not tuned to it.
+
+| Slice | Entry accuracy | Wrong commits | Verifier recall |
+| --- | --- | --- | --- |
+| **Real set, 82 clips, before fixes (official)** (ship bar: ≥ 90% / 0 / ≥ 87.5%) | **86%** (31/36), holdout **100%** (9/9) | **0** (incl. 2 replays, 5 noise clips) | **70%** (7/10; the 3 misses ask again, never commit) |
+| Real set, regression after fixes (same set, optimistic) | 83% (30/36), holdout 100% (9/9); wrong customer 0 | 0 | 80% (8/10) |
+| Real set, holdout 2 (12 new lines, after fixes) | not recorded: the official number is the before-fix real set above | | |
+| Synthetic, development only | 87% | 0 | 80% |
+
+How to read this: the official real-set number is the run **before** the 4 fixes (filler words, amount from the customer's words, "saat ya saath?" question, "ask if the name is not in the list"). The fixes were written after we saw that set's misses, so the regression row re-uses the same clips and is optimistic by construction. Its owner accuracy went down by 1 line. Fixed: a filler word in the item and a wrong customer (now 0 wrong customers). New misses: one "which Sharma?" question under the new name rule, and 2 Gemini timeouts (5 owner and 5 verifier calls timed out in that run). One wrong amount (₹7 heard for 60) became the "saat ya saath?" question: still counted as a miss, but nothing wrong is read back. No prompt was tuned after that run. `scripts/holdout2_pipeline.py` scores a fresh 12-line recording (`eval/holdout2_script.md`) and fills the holdout 2 row when one exists.
+
+## Why it is built this way
+
+- **The model never writes money.** It can only propose; a deterministic guard and a transaction commit. Model confidence is not used as a guard (it reported 0.9 to 1.0 on every clip, noisy ones too).
+- **Proof exists before the dispute.** The confirmation clip is hashed on upload and stored by hash in a private bucket. `scripts/verify_chain.py` recomputes the whole chain; `--tamper SEQ` shows an edited copy fails.
+- **Exactly once, everywhere.** Every write carries an `op_id`; retries return the saved result. A hedged model call can never create two proposals. WhatsApp sends are keyed so a retry never sends twice.
+- **Safe to demo.** WhatsApp sends sit behind a master switch and a hard recipient allowlist checked in code before every send.
+
+## Run it
+
+Needs Python 3.12, [uv](https://docs.astral.sh/uv/), the gcloud CLI, Java 21 (Firestore emulator), ffmpeg.
+
+```bash
+cp .env.example .env            # fill in your project; secrets stay in Secret Manager
+uv sync
+uv run pytest -q                # starts the Firestore emulator itself
+uv run uvicorn app.main:app --port 8080     # API + PWA on http://localhost:8080
+```
+
+Demo shop and checks:
+
+```bash
+uv run python scripts/demo_reset.py --yes   # 8 customers, Ramesh Sharma at ₹1,250
+uv run python scripts/make_shop_token.py    # shop token into Secret Manager (paste it once in the PWA)
+uv run python scripts/verify_chain.py       # chain check; add --tamper 1 for the tamper demo
+uv run python scripts/eval.py --help        # accuracy eval through the real flows
+```
+
+Deploy: Cloud Run (`Dockerfile`, region asia-south1) and the Gemini Enterprise agent:
+
+```bash
+cp ge_agent/agent_engine_config.example.json ge_agent/.agent_engine_config.json   # add your agent service account
+uv run --with "google-cloud-aiplatform[adk,agent_engines]>=2.2,<3" \
+  adk deploy agent_engine --project=<project> --region=asia-south1 ge_agent
+```
+
+## Repository map
+
+| Path | What |
+| --- | --- |
+| `app/agent` | ADK owner agent, typed tools, hedged Gemini calls |
+| `app/ledger` | guard, name and number parsing, hash chain, Firestore transactions |
+| `app/verifier` | customer confirmation (Gemini audio) and the commit rule |
+| `app/notifier` | WhatsApp Cloud API, outbox, reminders, `/pay`, `/proof`, webhook |
+| `app/gateway` | flows, shop auth, Gemini Enterprise agent auth |
+| `ge_agent` | ADK agent for Agent Runtime + Gemini Enterprise |
+| `pwa` | the phone app (plain JS) |
+| `prompts` | versioned prompts (v4 live; v3 gave the official real-set numbers) |
+| `scripts` | eval, demo reset, chain check, live smoke, holdout 2 pipeline |
+| `video` | demo video: HyperFrames projects for the AI parts, script, subtitles, `assemble.ps1` |
+| `evidence` | Gemini Enterprise registration (API read), Agent Runtime answers, tamper demo, test run |
+| `tests` | unit + emulator tests, including the unhappy paths |
+
+## Known limits
+
+- **Gemini Enterprise web app needs an organization account.** The agent is deployed on Agent Runtime and registered in a Gemini Enterprise app (state ENABLED), and it answers through the Agent Runtime API; using it inside the GE web app needs a Workspace or Cloud Identity user.
+- **WhatsApp:** receipts and reminders use the approved templates outside the 24-hour customer service window, free text inside it. The proof voice note needs the window (a customer message opens it). Test number, one allowlisted recipient.
+- **Real-voice eval:** 82 clips from 2 speakers, below the 90% owner and 87.5% verifier ship bars. Every miss asks again or returns unavailable; none wrote a wrong entry. Gemini latency spikes cause timeouts (shown as "unavailable", the owner retries).
+- **Browser voice for read-back.** Gemini TTS missed the 0.8 s budget on new sentences, so the phone's own Hindi voice speaks the read-back (fixed sentences use cached Gemini TTS).
+## Next steps
+
+- **Model Armor** screening of model inputs and outputs.
+- **A template for proof outside the 24-hour window** (a utility template with the `/proof` link), so proof does not need the customer to message first.
+- More real voices (more speakers, real shop noise) before raising the ship bar claims.
+- Multi-shop onboarding and the owner's own WhatsApp Business number.
+
+## License
+
+Apache-2.0. See [LICENSE](LICENSE).

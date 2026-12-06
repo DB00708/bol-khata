@@ -1,0 +1,15 @@
+.env
+.env.*
+!.env.example
+.venv/
+.git/
+.idea/
+design/
+eval/
+tests/
+**/__pycache__/
+*.ogg
+*.opus
+*.wav
+*.mp3
+*.m4a

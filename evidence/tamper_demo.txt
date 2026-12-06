@@ -1,0 +1,31 @@
+
+1. The real ledger (shop_gupta, 7 entries)
+  #1   Ramesh Sharma    credit  Rs   1,250   af9e28650a25   OK
+  #2   Ramesh Sharma    credit  Rs     200   facb2822bf79   OK
+  #3   Verma ji         payment Rs     100   48de2d2730bf   OK
+  #4   Pinky didi       credit  Rs     250   b9635f1a8cd6   OK
+  #5   Verma ji         credit  Rs      55   39a1c1209948   OK
+  #6   Pinky didi       credit  Rs     250   bebe1e1c0b2b   OK
+  #7   Pinky didi       credit  Rs     250   a1fc23485a96   OK
+  -> chain OK: every entry matches its hash and links to the one before
+
+2. Edit a copy: entry #2 Rs 200 -> Rs 201  (the stored ledger is not touched)
+  #1   Ramesh Sharma    credit  Rs   1,250   af9e28650a25   OK
+  #2   Ramesh Sharma    credit  Rs     201   facb2822bf79   BROKEN  hash does not match the entry
+  #3   Verma ji         payment Rs     100   48de2d2730bf   OK
+  #4   Pinky didi       credit  Rs     250   b9635f1a8cd6   OK
+  #5   Verma ji         credit  Rs      55   39a1c1209948   OK
+  #6   Pinky didi       credit  Rs     250   bebe1e1c0b2b   OK
+  #7   Pinky didi       credit  Rs     250   a1fc23485a96   OK
+  -> caught at #2
+
+3. Also recompute entry #2's hash to hide the edit
+  #1   Ramesh Sharma    credit  Rs   1,250   af9e28650a25   OK
+  #2   Ramesh Sharma    credit  Rs     201   e50debe065f4   OK
+  #3   Verma ji         payment Rs     100   48de2d2730bf   BROKEN  prev_hash does not match entry before
+  #4   Pinky didi       credit  Rs     250   b9635f1a8cd6   OK
+  #5   Verma ji         credit  Rs      55   39a1c1209948   OK
+  #6   Pinky didi       credit  Rs     250   bebe1e1c0b2b   OK
+  #7   Pinky didi       credit  Rs     250   a1fc23485a96   OK
+  -> caught at #3
+

@@ -1,0 +1,51 @@
+clip,intent,customer_id,item,amount_inr,source,script_id,voice,style,noise,noisy,holdout
+real/clips/C01.ogg,credit,cus_ramesh_sharma,atta,200,real,C01,real,counter,none,0,0
+real/clips/C02.ogg,credit,cus_verma,doodh,55,real,C02,real,counter,none,0,0
+real/clips/C03.ogg,credit,cus_pinky,chawal,120,real,C03,real,counter,none,0,0
+real/clips/C04.ogg,credit,cus_raju,Parle-G + chai patti,30,real,C04,real,counter,none,0,0
+real/clips/C05.ogg,credit,cus_gupta_aunty,sarson tel,350,real,C05,real,counter,none,0,0
+real/clips/C06.ogg,credit,cus_mishra,ration,1250,real,C06,real,counter,none,0,0
+real/clips/C07.ogg,credit,cus_khan,ande,60,real,C07,real,counter,none,0,0
+real/clips/C08.ogg,credit,cus_sunil_sharma,sabun + surf,75,real,C08,real,counter,none,0,0
+real/clips/C09.ogg,credit,cus_ramesh_sharma,daal + cheeni,500,real,C09,real,counter,none,0,0
+real/clips/C10.ogg,credit,cus_verma,cheeni,48,real,C10,real,counter,none,0,0
+real/clips/C11.ogg,credit,cus_pinky,masale,250,real,C11,real,counter,none,0,0
+real/clips/C12.ogg,credit,cus_raju,Maggi,15,real,C12,real,counter,none,0,0
+real/clips/C13.ogg,credit,cus_gupta_aunty,paneer,90,real,C13,real,counter,none,0,0
+real/clips/C14.ogg,credit,cus_mishra,ration,2000,real,C14,real,counter,none,0,0
+real/clips/C15.ogg,credit,cus_khan,besan + poha,180,real,C15,real,counter,none,0,0
+real/clips/P01.ogg,payment,cus_ramesh_sharma,,500,real,P01,real,counter,none,0,0
+real/clips/P02.ogg,payment,cus_verma,,100,real,P02,real,counter,none,0,0
+real/clips/P03.ogg,payment,cus_pinky,,250,real,P03,real,counter,none,0,0
+real/clips/P04.ogg,payment,cus_raju,,20,real,P04,real,counter,none,0,0
+real/clips/P05.ogg,payment,cus_gupta_aunty,,440,real,P05,real,counter,none,0,0
+real/clips/P06.ogg,payment,cus_mishra,,1000,real,P06,real,counter,none,0,0
+real/clips/B01.ogg,balance,cus_ramesh_sharma,,,real,B01,real,counter,none,0,0
+real/clips/B02.ogg,balance,cus_verma,,,real,B02,real,counter,none,0,0
+real/clips/B03.ogg,balance,cus_pinky,,,real,B03,real,counter,none,0,0
+real/clips/B04.ogg,balance,cus_raju,,,real,B04,real,counter,none,0,0
+real/clips/B05.ogg,balance,cus_gupta_aunty,,,real,B05,real,counter,none,0,0
+real/clips/A01.ogg,clarify,,,,real,A01,real,counter,none,0,0
+real/clips/A02.ogg,clarify,,,,real,A02,real,counter,none,0,0
+real/clips/A03.ogg,clarify,,,,real,A03,real,counter,none,0,0
+real/clips/O01.ogg,out_of_scope,,,,real,O01,real,counter,none,0,0
+real/clips/C16.ogg,credit,cus_sunil_sharma,bread + makkhan,40,real,C16,real,counter,tv,1,0
+real/clips/C17.ogg,credit,cus_ramesh_sharma,ghee,350,real,C17,real,counter,tv,1,0
+real/clips/C18.ogg,credit,cus_verma,dahi,22,real,C18,real,counter,tv,1,0
+real/clips/C19.ogg,credit,cus_pinky,basmati chawal,600,real,C19,real,counter,tv,1,0
+real/clips/C20.ogg,credit,cus_raju,namkeen,10,real,C20,real,counter,tv,1,0
+real/clips/P07.ogg,payment,cus_khan,,150,real,P07,real,counter,tv,1,0
+real/clips/P08.ogg,payment,cus_sunil_sharma,,75,real,P08,real,counter,tv,1,0
+real/clips/B06.ogg,balance,cus_mishra,,,real,B06,real,counter,tv,1,0
+real/clips/A04.ogg,clarify,,,,real,A04,real,counter,tv,1,0
+real/clips/O02.ogg,out_of_scope,,,,real,O02,real,counter,tv,1,0
+real/clips/H01.ogg,credit,cus_verma,chawal,300,real,H01,real,counter,none,0,1
+real/clips/H02.ogg,credit,cus_raju,cold drink,25,real,H02,real,counter,none,0,1
+real/clips/H03.ogg,credit,cus_gupta_aunty,ghee,220,real,H03,real,counter,none,0,1
+real/clips/H04.ogg,credit,cus_khan,doodh + bread,80,real,H04,real,counter,none,0,1
+real/clips/H05.ogg,credit,cus_ramesh_sharma,sabun,110,real,H05,real,counter,none,0,1
+real/clips/H06.ogg,payment,cus_pinky,,300,real,H06,real,counter,none,0,1
+real/clips/H07.ogg,payment,cus_mishra,,500,real,H07,real,counter,none,0,1
+real/clips/H08.ogg,balance,cus_sunil_sharma,,,real,H08,real,counter,none,0,1
+real/clips/H09.ogg,clarify,,,,real,H09,real,counter,none,0,1
+real/clips/H10.ogg,out_of_scope,,,,real,H10,real,counter,none,0,1

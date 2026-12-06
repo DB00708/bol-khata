@@ -1,0 +1,13 @@
+id,set,voice_note,role,text,intent,customer_id,item,amount_inr,proposal_amount,verdict,heard_amount,noisy,holdout,synth
+N01,owner,h2,shopkeeper,"Mishra ji ke khaate mein chaar sau ka sarson tel likho.",credit,cus_mishra,sarson tel,400,,,,0,1,0
+M01,customer,h2,customer,"Haan ji, chaar sau theek hai.",,,,,400,YES,400,0,1,0
+N02,owner,h2,shopkeeper,"Sunil Sharma ji ko pandrah sau ka chawal ka bora, udhaar.",credit,cus_sunil_sharma,chawal,1500,,,,0,1,0
+M02,customer,h2,customer,"Nahi bhaiya, bora maine nahi liya.",,,,,1500,NO,,0,1,0
+N03,owner,h2,shopkeeper,"Khan sahab, ek sau pachees ki chai patti.",credit,cus_khan,chai patti,125,,,,0,1,0
+M03,customer,h2,customer,"Haan, par sau ki thi.",,,,,125,YES,100,0,1,0
+N04,owner,h2,shopkeeper,"Pinky didi ke naam pachaas ka sabun.",credit,cus_pinky,sabun,50,,,,0,1,0
+M04,customer,h2,customer,"Ji haan, pachaas sahi hai.",,,,,50,YES,50,0,1,0
+N05,owner,h2,shopkeeper,"Raju ne chaalis rupaye jama kar diye.",payment,cus_raju,,40,,,,0,1,0
+N06,owner,h2,shopkeeper,"Gupta aunty se teen sau mil gaye, khaate se kaato.",payment,cus_gupta_aunty,,300,,,,0,1,0
+N07,owner,h2,shopkeeper,"Khan sahab ka hisaab kitna hai?",balance,cus_khan,,,,,,0,1,0
+N08,owner,h2,shopkeeper,"Sharma ji ka das ka namak likh do.",clarify,,,,,,,0,1,0

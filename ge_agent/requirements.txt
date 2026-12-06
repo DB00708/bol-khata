@@ -1,0 +1,4 @@
+google-adk==2.16.0
+httpx
+google-auth
+requests

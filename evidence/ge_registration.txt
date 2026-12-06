@@ -1,0 +1,12 @@
+Gemini Enterprise agent registration (Discovery Engine REST API v1alpha, read 2026-12-05T20:09Z)
+GET .../engines/bol-khata_1796383486277/assistants/default_assistant/agents
+
+  display name : Bol Khata
+  agent id     : 5994153514229305608
+  app (engine) : bol-khata_1796383486277  (project bolkhata-demo, global)
+  state        : ENABLED
+  published    : True   shared: True
+  type         : ADK agent on Agent Runtime
+  runtime      : projects/bolkhata-demo/locations/asia-south1/reasoningEngines/8149237137447845888
+  created      : 2026-12-05T08:03:47.298587Z
+  description  : Udhaar khata (shop credit ledger) assistant for a kirana shop. Use it for questions about how much a customer owes (balance, 'kitna baaki hai'), sending a customer WhatsApp proof of an entry or a payment reminder, and today's credit and collection totals. Hindi, Hinglish or English.

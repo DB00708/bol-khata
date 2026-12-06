@@ -1,0 +1,5 @@
+Agent Runtime query (ADK agent on Agent Runtime, engine 8149237137447845888, asia-south1), 2026-12-05T19:25Z
+Caller: the allow-listed Gemini Enterprise user of shop_gupta (email not shown). Ledger state: after demo_reset.
+
+Ramesh Sharma ji ka kitna baaki hai? -> ['get_balance', 'resp:Ramesh Sharma ji ka ₹1,250 baaki hai.'] | Ramesh Sharma ji ka ₹1,250 baaki hai.
+Sharma ji ka kitna baaki hai? -> ['get_balance', 'resp:Kaunse? Ramesh Sharma ji ya Sunil Sharma ji?'] | Kaunse? Ramesh Sharma ji ya Sunil Sharma ji?

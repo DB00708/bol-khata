@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root { --ground: #f6f3ec; --brand: #1f3a2e; --ink: #1d1d1b; --muted: #6b6a64; --font-display: "Inter", sans-serif; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: var(--ground); }
+      #root { position: relative; width: 100%; height: 100%; font-family: var(--font-display); color: var(--ink); }
+      .abs { position: absolute; }
+      #arch { left: 160px; top: 30px; width: 1600px; height: 905px; }
+      #arch img { width: 1600px; height: 905px; display: block; }
+      .cap { left: 0; width: 1920px; top: 965px; text-align: center; font-size: 36px; font-weight: 600; color: var(--brand); }
+      .cap .n { display: inline-block; width: 52px; height: 52px; line-height: 52px; border-radius: 26px; background: var(--brand);
+        color: var(--ground); font-size: 28px; margin-right: 18px; vertical-align: middle; }
+      #ge { left: 0; top: 0; width: 1920px; height: 1080px; }
+      #ge img { width: 1920px; height: 1080px; display: block; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="15" data-width="1920" data-height="1080">
+      <div id="arch" class="abs clip" data-start="0" data-duration="8" data-track-index="0">
+        <div id="archin"><img src="assets/architecture.png" alt="Bol Khata architecture" /></div>
+      </div>
+      <div id="c1" class="abs clip cap" data-start="0.3" data-duration="2.6" data-track-index="1">
+        <div id="c1in"><span class="n">1</span>The owner speaks. A Gemini agent on Cloud Run reads it back.</div>
+      </div>
+      <div id="c2" class="abs clip cap" data-start="2.9" data-duration="2.6" data-track-index="1">
+        <div id="c2in"><span class="n">2</span>The customer says haan. A second Gemini call checks their voice note.</div>
+      </div>
+      <div id="c3" class="abs clip cap" data-start="5.5" data-duration="2.6" data-track-index="1">
+        <div id="c3in"><span class="n">3</span>Only then does code write the entry, hash-chained in Firestore.</div>
+      </div>
+      <div id="ge" class="abs clip" data-start="8" data-duration="7" data-track-index="2">
+        <div id="gein"><img src="assets/ge_card.png" alt="Gemini Enterprise registration and Agent Runtime answers" /></div>
+      </div>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#archin", { scale: 1 }, { scale: 1.035, duration: 8, ease: "none", transformOrigin: "50% 45%" }, 0);
+      [["#c1in", 0.3], ["#c2in", 2.9], ["#c3in", 5.5]].forEach(([id, t]) =>
+        tl.fromTo(id, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" }, t));
+      tl.fromTo("#gein", { opacity: 0, scale: 1.02 }, { opacity: 1, scale: 1, duration: 0.6, ease: "power2.out" }, 8);
+      tl.to("#gein", { scale: 1.025, duration: 6.4, ease: "none" }, 8.6);
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

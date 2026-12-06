@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root { --ground: #f6f3ec; --brand: #1f3a2e; --ink: #1d1d1b; --muted: #6b6a64; --line: #d9d4c7; --font-display: "Inter", sans-serif; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: var(--ground); }
+      #root { position: relative; width: 100%; height: 100%; font-family: var(--font-display); color: var(--ink); }
+      .abs { position: absolute; }
+      #title { left: 0; width: 1920px; top: 170px; text-align: center; font-size: 60px; font-weight: 800; color: var(--brand); letter-spacing: -0.02em; }
+      #sub { left: 0; width: 1920px; top: 260px; text-align: center; font-size: 30px; color: var(--muted); }
+      .tile { top: 380px; width: 380px; height: 380px; }
+      .tile .box { width: 100%; height: 100%; background: #fff; border: 2px solid var(--line); border-radius: 22px; padding: 40px 30px; text-align: center; }
+      .tile .big { font-size: 92px; font-weight: 800; color: var(--brand); letter-spacing: -0.03em; }
+      .tile .lbl { font-size: 28px; font-weight: 700; margin-top: 14px; }
+      .tile .sm { font-size: 28px; color: var(--muted); margin-top: 12px; line-height: 1.35; }
+      #t1 { left: 140px; } #t2 { left: 560px; } #t3 { left: 980px; } #t4 { left: 1400px; }
+      #foot { left: 0; width: 1920px; top: 840px; text-align: center; font-size: 28px; color: var(--ink); }
+      #dark { left: 0; top: 0; width: 1920px; height: 1080px; background: var(--brand); }
+      #ename { left: 0; width: 1920px; top: 250px; text-align: center; font-size: 140px; font-weight: 900; color: #f6f3ec; letter-spacing: -0.03em; }
+      #elines { left: 0; width: 1920px; top: 470px; text-align: center; color: #dfe9e2; }
+      #elines .k { font-size: 28px; color: #a9c2b4; margin-top: 30px; text-transform: uppercase; letter-spacing: 0.12em; }
+      #elines .v { font-size: 40px; font-weight: 600; margin-top: 8px; }
+      #tag { left: 0; width: 1920px; top: 860px; text-align: center; font-size: 46px; font-weight: 800; color: #f6f3ec; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="15" data-width="1920" data-height="1080">
+      <div id="title" class="abs clip" data-start="0" data-duration="8.4" data-track-index="0"><div id="titlein">Measured, not promised</div></div>
+      <div id="sub" class="abs clip" data-start="0" data-duration="8.4" data-track-index="1"><div id="subin">82 real voice clips · quiet, TV noise, roles swapped · 6 Dec 2026</div></div>
+      <div id="t1" class="abs clip tile" data-start="0" data-duration="8.4" data-track-index="2">
+        <div class="box" id="t1in"><div class="big" id="n1">0</div><div class="lbl">wrong commits</div><div class="sm">every nahi, unclear reply and replayed clip blocked</div></div>
+      </div>
+      <div id="t2" class="abs clip tile" data-start="0" data-duration="8.4" data-track-index="3">
+        <div class="box" id="t2in"><div class="big" id="n2">0.00 s</div><div class="lbl">server time per turn</div><div class="sm">median, real voices<br />p95 1.75 s</div></div>
+      </div>
+      <div id="t3" class="abs clip tile" data-start="0" data-duration="8.4" data-track-index="4">
+        <div class="box" id="t3in"><div class="big" id="n3">₹0.00</div><div class="lbl">model cost per entry</div><div class="sm">about ₹99 a month for<br />1,200 entries</div></div>
+      </div>
+      <div id="t4" class="abs clip tile" data-start="0" data-duration="8.4" data-track-index="5">
+        <div class="box" id="t4in"><div class="big" id="n4">0%</div><div class="lbl">entry accuracy</div><div class="sm">31 of 36 owner lines;<br />every entry is read back first</div></div>
+      </div>
+      <div id="foot" class="abs clip" data-start="0" data-duration="8.4" data-track-index="6"><div id="footin">Gemini on Cloud Run · Agent Runtime · Gemini Enterprise · Firestore · WhatsApp Cloud API</div></div>
+      <div id="dark" class="abs clip" data-start="8.4" data-duration="6.6" data-track-index="7"></div>
+      <div id="ename" class="abs clip" data-start="8.8" data-duration="6.2" data-track-index="8"><div id="enamein">Bol Khata</div></div>
+      <div id="elines" class="abs clip" data-start="9.4" data-duration="5.6" data-track-index="9">
+        <div id="elinesin">
+          <div class="k">Live</div><div class="v">bolkhata-api-ptqss34j4q-el.a.run.app</div>
+          <div class="k">Code</div><div class="v">github.com/DB00708/bol-khata</div>
+        </div>
+      </div>
+      <div id="tag" class="abs clip" data-start="10.2" data-duration="4.8" data-track-index="10"><div id="tagin">#BuildwithGemini</div></div>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#titlein", { y: 10 }, { y: 0, duration: 0.6, ease: "power2.out" }, 0);
+      tl.fromTo("#subin", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 0.3);
+      ["#t1in", "#t2in", "#t3in", "#t4in"].forEach((id, i) =>
+        tl.fromTo(id, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 0.6 + i * 0.35));
+      const counters = [
+        ["#n1", 0, (v) => "0"],
+        ["#n2", 1.27, (v) => v.toFixed(2) + " s"],
+        ["#n3", 0.08, (v) => "₹" + v.toFixed(2)],
+        ["#n4", 86, (v) => Math.round(v) + "%"],
+      ];
+      counters.forEach(([sel, end, fmt], i) => {
+        const o = { v: 0 };
+        tl.fromTo(o, { v: 0 }, { v: end, duration: 1.4, ease: "power2.out",
+          onUpdate: () => { document.querySelector(sel).textContent = fmt(o.v); } }, 0.8 + i * 0.35);
+      });
+      tl.fromTo("#footin", { opacity: 0 }, { opacity: 1, duration: 0.6 }, 2.6);
+      tl.fromTo("#dark", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power2.in" }, 8.4);
+      tl.fromTo("#enamein", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, 8.8);
+      tl.fromTo("#elinesin", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" }, 9.4);
+      tl.fromTo("#tagin", { opacity: 0, scale: 0.94 }, { opacity: 1, scale: 1, duration: 0.5, ease: "back.out(2)" }, 10.2);
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>
