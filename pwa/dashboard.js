@@ -6,6 +6,7 @@ let token = localStorage.getItem("bk_token") || "";
 let selected = null;
 let pollMs = 5000;
 let timer = null;
+let demo = false;                 // read-only view without a token (server: DEMO_PUBLIC_SHOP)
 const imgCache = {};
 
 const RS = (p) => "₹" + (Math.round((p || 0)) / 100).toLocaleString("en-IN", { maximumFractionDigits: 2 });
@@ -33,9 +34,9 @@ function el(tag, attrs = {}, ...kids) {
 const pill = ([t, c]) => el("span", { class: "pill " + (c || "") }, t);
 
 async function api(path, opts = {}) {
-  const headers = Object.assign({ Authorization: `Bearer ${token}` }, opts.headers || {});
+  const headers = Object.assign(token ? { Authorization: `Bearer ${token}` } : {}, opts.headers || {});
   const res = await fetch(path, Object.assign({}, opts, { headers }));
-  if (res.status === 401) { showSetup("Token galat hai."); throw new Error("unauthorized"); }
+  if (res.status === 401) { showSetup(token ? "Token galat hai." : ""); throw new Error("unauthorized"); }
   return res;
 }
 
@@ -87,7 +88,7 @@ function verifyCard(p) {
       el("div", { class: "title" }, `${p.customer_name || p.customer_id} ji`, " ", pill(CLAIM[p.state] || [p.state])),
       el("div", { class: "muted small" }, WHEN(p.created_at)),
       facts(p.fields, p.expected_paise), hints(p.checks_failed),
-      el("div", { class: "actions" }, a, b)));
+      demo ? el("div", { class: "muted small" }, "Demo view: only the shopkeeper can Accept or Reject.") : el("div", { class: "actions" }, a, b)));
 }
 
 function claimCard(c) {
@@ -142,7 +143,7 @@ async function refresh() {
       tr.onclick = () => { selected = c.id; refresh(); };
       return tr;
     }));
-    if (!selected && d.customers.length) selected = d.customers.find((c) => c.balance_paise)?.id || d.customers[0].id;
+    if (!selected && d.customers.length) selected = d.customers.find((c) => c.balance_paise || c.paid_paise || c.pending_paise || c.disputed_paise)?.id || d.customers[0].id;
     if (selected) await loadTimeline(selected);
     $("updated").textContent = "updated " + new Date().toLocaleTimeString("en-IN");
   } catch (e) { if (e.message !== "unauthorized") $("updated").textContent = "network issue, retrying"; }
@@ -150,10 +151,11 @@ async function refresh() {
 
 function showSetup(msg) { $("setup").hidden = false; $("main").hidden = true; $("setup-msg").textContent = msg || ""; if (timer) clearInterval(timer); }
 $("save-token").onclick = async () => {
-  token = $("token").value.trim(); $("token").value = "";
-  const r = await fetch("/v1/config", { headers: { Authorization: `Bearer ${token}` } });
+  const t = $("token").value.trim(); $("token").value = "";
+  if (!t) return;
+  const r = await fetch("/v1/config", { headers: { Authorization: `Bearer ${t}` } });
   if (!r.ok) return showSetup("Token galat hai.");
-  localStorage.setItem("bk_token", token);
+  token = t; localStorage.setItem("bk_token", token);
   start();
 };
 
@@ -162,10 +164,13 @@ async function start() {
   try {
     const c = await (await api("/v1/config")).json();
     pollMs = Math.max(500, c.pwa_poll_ms || 5000);
-    $("shop").textContent = `Bol Khata · ${c.owner_name || ""}`;
+    demo = !!c.demo;
+    $("shop").textContent = `Bol Khata · ${c.shop_name || c.owner_name || ""}`;
+    $("demo-note").hidden = !demo;
   } catch (e) { if (e.message === "unauthorized") return; }
   await refresh();
   if (timer) clearInterval(timer);
   timer = setInterval(refresh, pollMs);
 }
-if (!token) showSetup(); else start();
+$("owner-login").onclick = (e) => { e.preventDefault(); showSetup(""); };
+start();   // no token: the server answers with the read-only demo shop, or 401 (then the token form shows)

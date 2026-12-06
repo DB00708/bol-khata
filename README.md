@@ -72,7 +72,7 @@ Messages use names, never "dukaandaar" or "customer": the shopkeeper's name come
 
 ## Owner dashboard
 
-`/dashboard.html` (same shop token as the counter app). Totals (kul baaki, payable, payments to verify); the verify queue with screenshots and Accept / Reject; every customer with total, payable, disputed, pending, paid and last payment; per customer the whole ledger (each entry with its receipt state and how it was recorded, reversals, payments with their screenshot) and every screenshot claim with who decided it and when. Refreshes every `PWA_POLL_MS`.
+`/dashboard.html` (same shop token as the counter app). Totals (kul baaki, payable, payments to verify); the verify queue with screenshots and Accept / Reject; every customer with total, payable, disputed, pending, paid and last payment; per customer the whole ledger (each entry with its receipt state and how it was recorded, reversals, payments with their screenshot) and every screenshot claim with who decided it and when. Refreshes every `PWA_POLL_MS`. On the live demo the dashboard opens read-only with no token (`DEMO_PUBLIC_SHOP`): payment screenshots, UPI id, payee name and UTR are hidden, and Accept / Reject need the shop token.
 
 ## Settings (all env, change on deploy)
 
@@ -83,6 +83,7 @@ Messages use names, never "dukaandaar" or "customer": the shopkeeper's name come
 | `SCREENSHOT_ASK_DELAY_S` | 90 | 1 |
 | `NUDGE1_DELAY_S` / `NUDGE2_DELAY_S` | 7200 / 0 (0 = next day 11:00 IST) | 120 / 300 |
 | `PWA_POLL_MS` | 5000 | 1500 |
+| `DEMO_PUBLIC_SHOP` | (off) | `shop_gupta`: that shop's dashboard opens read-only with no token |
 | `RECENT_LINK_DAYS`, `DOUBLE_TAP_QUIET_S`, `INBOUND_MAX_ATTEMPTS`, `INBOUND_STALE_S` | 7, 120, 3, 300 | same |
 | `DEMO_PAY_AMOUNT_INR` | 0 (Pay asks the full payable amount) | 0 |
 

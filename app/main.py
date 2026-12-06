@@ -139,6 +139,30 @@ async def shop_of(request: Request) -> str:
     return shop
 
 
+async def shop_of_or_demo(request: Request) -> str:
+    """Dashboard read routes only. A shop token works as usual. With no Authorization header at all, and
+    DEMO_PUBLIC_SHOP set, the caller gets that shop read-only (request.state.demo = True; private payment
+    details are stripped by the route). A wrong token is still 401."""
+    request.state.demo = False
+    demo = deps_of(request).cfg.demo_public_shop
+    if demo and not request.headers.get("authorization"):
+        request.state.demo = True
+        return demo
+    return await shop_of(request)
+
+
+_PRIVATE_FIELDS = ("payee_vpa", "payee_name", "utr_or_txn_id")
+
+
+def _public_claim(c: dict) -> dict:
+    """Demo view of a payment claim: no screenshot, no UPI id, payee name or UTR, no free text."""
+    c = dict(c)
+    c["has_image"] = False
+    c.pop("text", None)
+    c["fields"] = {k: ("hidden" if k in _PRIVATE_FIELDS and v else v) for k, v in (c.get("fields") or {}).items()}
+    return c
+
+
 async def shop_of_owner_or_ge(request: Request) -> str:
     """PWA shop token, or (only on the read + proof/reminder routes) the Gemini Enterprise agent."""
     if request.headers.get("x-ge-user") is not None:
@@ -289,28 +313,31 @@ async def post_alert_dismiss(request: Request, alert_id: str, b: OpBody, shop: s
 
 
 @app.get("/v1/payments")
-async def get_payments(request: Request, shop: str = Depends(shop_of)):
+async def get_payments(request: Request, shop: str = Depends(shop_of_or_demo)):
     """Owner payment cards (flow.md section 8): verified (Undo) and check (Accept / Reject)."""
     d = deps_of(request)
-    return [] if d.notifier is None else await d.notifier.payment_cards(shop)
+    cards = [] if d.notifier is None else await d.notifier.payment_cards(shop)
+    return [_public_claim(c) for c in cards] if request.state.demo else cards
 
 
 @app.get("/v1/config")
-async def get_config(request: Request, shop: str = Depends(shop_of)):
+async def get_config(request: Request, shop: str = Depends(shop_of_or_demo)):
     """Client knobs (owner app and dashboard): poll interval and who verifies payments."""
     cfg = deps_of(request).cfg
-    owner = cfg.owner_name
+    owner, shop_name = cfg.owner_name, ""
     try:
         s = await deps_of(request).ledger.shop_ref(shop).get()
-        owner = ((s.to_dict() or {}).get("owner_name") if s.exists else None) or owner
+        doc = (s.to_dict() or {}) if s.exists else {}
+        owner = doc.get("owner_name") or owner
+        shop_name = doc.get("name") or ""
     except Exception:                                    # noqa: BLE001
         pass
-    return reply(request, {"pwa_poll_ms": cfg.pwa_poll_ms, "owner_name": owner,
-                           "auto_accept_payments": cfg.auto_accept_payments})
+    return reply(request, {"pwa_poll_ms": cfg.pwa_poll_ms, "owner_name": owner, "shop_name": shop_name,
+                           "auto_accept_payments": cfg.auto_accept_payments, "demo": bool(request.state.demo)})
 
 
 @app.get("/v1/dashboard")
-async def get_dashboard(request: Request, shop: str = Depends(shop_of)):
+async def get_dashboard(request: Request, shop: str = Depends(shop_of_or_demo)):
     """Owner dashboard summary: every customer with total, payable, disputed, pending, last payment."""
     from app.ledger import speech
     d = deps_of(request)
@@ -350,13 +377,17 @@ async def get_dashboard(request: Request, shop: str = Depends(shop_of)):
 
 
 @app.get("/v1/customers/{customer_id}/timeline")
-async def get_timeline(request: Request, customer_id: str, shop: str = Depends(shop_of)):
+async def get_timeline(request: Request, customer_id: str, shop: str = Depends(shop_of_or_demo)):
     d = deps_of(request)
     if d.notifier is None:
         return reply(request, {"error": "unavailable", "dependency": "notifier"}, 503)
     if not (await d.ledger.customer_ref(shop, customer_id).get()).exists:
         return reply(request, {"error": "not_found"}, 404)
-    return reply(request, await d.notifier.timeline(shop, customer_id))
+    t = await d.notifier.timeline(shop, customer_id)
+    if request.state.demo:
+        t["claims"] = [_public_claim(c) for c in t["claims"]]
+        t["entries"] = [dict(e, claim_id=None) for e in t["entries"]]
+    return reply(request, t)
 
 
 @app.get("/v1/payments/{check_id}/image")

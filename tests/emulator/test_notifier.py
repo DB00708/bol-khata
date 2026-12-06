@@ -1448,3 +1448,40 @@ async def test_dashboard_timeline_and_config(http, env, db, shop, clock, phone):
     assert (await http.get("/v1/customers/nobody/timeline")).status_code == 404
     cfg = (await http.get("/v1/config")).json()
     assert cfg["pwa_poll_ms"] == 5000 and cfg["owner_name"] == "Gupta ji"
+
+
+async def test_public_demo_dashboard_is_read_only_and_hides_payment_details(http, env, db, shop, clock, phone):
+    """DEMO_PUBLIC_SHOP: no token opens that shop's dashboard read-only. No screenshot, UPI id, payee name
+    or UTR leaves the server, and every write and every other route still needs the token."""
+    n, meta, *_ = env
+    owner_verifies(n)
+    await opened_link(http, n, db, shop, clock, phone)
+    await send_shot(n, meta, phone, b"shot-public", good_fields(clock))
+    app = http._transport.app
+    anon = httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test")
+    cfg0 = app.state.deps.cfg
+    try:
+        for path in ("/v1/config", "/v1/dashboard", "/v1/payments", "/v1/customers/cus_ramesh_sharma/timeline"):
+            assert (await anon.get(path)).status_code == 401            # off by default
+        app.state.deps.cfg = dataclasses.replace(cfg0, demo_public_shop=shop)
+        c = (await anon.get("/v1/config")).json()
+        assert c["demo"] is True and c["owner_name"] == "Gupta ji"
+        assert (await anon.get("/v1/dashboard")).json()["to_verify"] == 1
+        [card] = (await anon.get("/v1/payments")).json()
+        t = (await anon.get("/v1/customers/cus_ramesh_sharma/timeline")).json()
+        for claim in (card, t["claims"][0]):
+            assert claim["has_image"] is False and "text" not in claim
+            assert claim["fields"]["utr_or_txn_id"] == "hidden" and claim["fields"]["payee_vpa"] in ("hidden", None)
+            assert claim["fields"]["amount_inr"] == 1450
+        assert "412345678901" not in (await anon.get("/v1/payments")).text + (await anon.get("/v1/customers/cus_ramesh_sharma/timeline")).text
+        assert all(e["claim_id"] is None for e in t["entries"])
+        assert (await anon.get(f"/v1/payments/{card['id']}/image")).status_code == 401
+        assert (await anon.post(f"/v1/payments/{card['id']}/decision", json={"op_id": str(uuid.uuid4()), "yes": True})).status_code == 401
+        assert (await anon.get("/v1/customers")).status_code == 401
+        assert (await anon.get("/v1/dashboard", headers={"Authorization": "Bearer wrong"})).status_code == 401
+        full = (await http.get("/v1/payments")).json()[0]            # the owner still sees everything
+        assert full["has_image"] is True and full["fields"]["utr_or_txn_id"] == "412345678901"
+        assert (await http.get("/v1/config")).json()["demo"] is False
+    finally:
+        app.state.deps.cfg = cfg0
+        await anon.aclose()

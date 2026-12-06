@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#1f3a2e">
   <title>Bol Khata · Dashboard</title>
   <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="dashboard.css">
+  <link rel="stylesheet" href="dashboard.css?v=2">
 </head>
 <body>
   <header>
@@ -26,6 +26,7 @@
   </section>
 
   <main id="main" hidden>
+    <p id="demo-note" class="demo-note" hidden>Demo view, read-only. Payment screenshots, UPI id and UTR are hidden. <a href="#" id="owner-login">Shopkeeper sign-in</a></p>
     <section class="tiles">
       <div class="tile"><div class="k">Kul baaki</div><div class="v" id="t-total">…</div><div class="h">all entries</div></div>
       <div class="tile"><div class="k">Payable</div><div class="v" id="t-payable">…</div><div class="h">confirmed by customers</div></div>
@@ -61,6 +62,6 @@
   </main>
 
   <dialog id="shot"><img id="shot-img" alt="payment screenshot"><form method="dialog"><button class="btn">Close</button></form></dialog>
-  <script src="dashboard.js"></script>
+  <script src="dashboard.js?v=3"></script>
 </body>
 </html>

@@ -101,6 +101,9 @@ class Settings:
     # The owner verifies every payment screenshot (user decision 6 Dec). True = old auto-accept path.
     auto_accept_payments: bool = field(default_factory=lambda: _flag("AUTO_ACCEPT_PAYMENTS", False))
     owner_name: str = field(default_factory=lambda: _env("OWNER_NAME", "Gupta ji"))   # shop doc owner_name wins
+    # DEMO ONLY: this shop's dashboard opens read-only without a token (judges). Payment screenshots and
+    # payee / UTR details stay token-only; so does every write. Empty = off.
+    demo_public_shop: str = field(default_factory=lambda: _env("DEMO_PUBLIC_SHOP", ""))
     # DEMO ONLY: treat the 24 h window as open for allowlisted numbers even without our own record
     # of an inbound message (used while the Meta webhook is not set). Meta still rejects a send
     # (131047) if its own window is closed. Off by default; never on for real customers.
