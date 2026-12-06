@@ -74,15 +74,30 @@ def utr_ok(s: Any) -> bool:
     return bool(re.fullmatch(r"\d{12}", s) or re.fullmatch(r"[A-Za-z0-9]{10,35}", s))
 
 
+def norm_name(v: Any) -> str:
+    return " ".join(re.sub(r"[^a-z ]", " ", str(v or "").lower()).split())
+
+
+def payee_ok(fields: dict, vpa: str, payee_names: list[str] | tuple = ()) -> bool:
+    """The UPI id on the screenshot equals the shop's. Many apps (e.g. CRED) show only the payee's
+    bank-registered name: then that name must equal one the shop registered. A different UPI id fails."""
+    shown = norm_vpa(fields.get("payee_vpa"))
+    if shown:
+        return bool(vpa) and shown == norm_vpa(vpa)
+    name = norm_name(fields.get("payee_name"))
+    return bool(name) and name in {norm_name(n) for n in payee_names if n}
+
+
 def check(fields: dict | None, *, vpa: str, amount_paise: int, opened_at: datetime | None, now: datetime,
-          utr_used: bool, image_used: bool, max_age: timedelta = timedelta(hours=48)) -> list[str]:
+          utr_used: bool, image_used: bool, max_age: timedelta = timedelta(hours=48),
+          payee_names: list[str] | tuple = ()) -> list[str]:
     """Names of the checks that failed ([] = all pass). Code decides; the model only read the fields."""
     if not fields or not fields.get("readable"):
         return ["unreadable"]
     bad = []
     if str(fields.get("status") or "").strip().lower() not in OK_STATUS:
         bad.append("status")
-    if not vpa or norm_vpa(fields.get("payee_vpa")) != norm_vpa(vpa):
+    if not payee_ok(fields, vpa, payee_names):
         bad.append("payee")
     amt = fields.get("amount_inr")
     if not isinstance(amt, (int, float)) or round(amt * 100) != amount_paise:

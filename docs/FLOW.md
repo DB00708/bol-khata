@@ -114,7 +114,7 @@ Outside the window: the approved `udhaar_receipt_hi` template (no buttons until 
 | Check | Pass when |
 |---|---|
 | Status | success / completed / paid |
-| Payee | `payee_vpa` equals the shop's UPI VPA (normalized) |
+| Payee | `payee_vpa` equals the shop's UPI VPA (normalized). If the app shows no UPI id (e.g. CRED shows only the payee's bank-registered name), the name must equal one registered on the shop (`payee_bank_names`). A different UPI id always fails. |
 | Amount | equals the amount of one of the customer's Pay links from the last 7 days |
 | Time | within 7 days, not in the future, and after the oldest of those Pay links was created |
 | Transaction id | plausible format (UPI UTR: 12 digits) and **never used before** for this shop |

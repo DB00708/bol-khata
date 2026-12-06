@@ -958,6 +958,7 @@ class Notifier:
         else:
             failures = payproof.check(
                 fields, vpa=shop.get("vpa") or self.cfg.upi_vpa, amount_paise=expected,
+                payee_names=shop.get("payee_bank_names") or [],
                 opened_at=links[-1]["created_at"], now=now, max_age=timedelta(days=7),
                 utr_used=bool(utr_ref and (await utr_ref.get()).exists),
                 image_used=bool(img_ref and (await img_ref.get()).exists))
@@ -1011,7 +1012,7 @@ class Notifier:
                     if x == "amount":
                         why.append(f"amount ({seen_txt} vs {exp_txt})")
                     elif x == "payee":
-                        why.append(f"UPI id ({f.get('payee_vpa') or '?'})")
+                        why.append(f"UPI id ({f.get('payee_vpa') or f.get('payee_name') or '?'})")
                     else:
                         why.append(REASON_TEXT.get(x, x))
                 text = f"Payment check karein: {d.get('customer_name', '')} ji ne {seen_txt} ka screenshot bheja. Mismatch: {', '.join(why)}."

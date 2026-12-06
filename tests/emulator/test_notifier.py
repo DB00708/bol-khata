@@ -1342,3 +1342,29 @@ async def test_unknown_sender_gets_nothing(env, db, shop, clock):
     n, meta, *_ = env
     await n.handle_webhook(inbound("+919100000077", "hello"))
     assert meta.sent() == []
+
+
+async def test_payee_by_bank_name_when_app_hides_upi_id(http, env, db, shop, clock, phone):
+    """Live 6 Dec 16:32: CRED shows the payee's bank name, no UPI id. Pass only on a registered name."""
+    n, meta, *_ = env
+    await opened_link(http, n, db, shop, clock, phone, balance=435000)
+    await n.make_token("pay", {"shop_id": shop, "customer_id": "cus_ramesh_sharma", "amount_paise": 145000}, 7)
+    await db.collection("shops").document(shop).set({"payee_bank_names": ["Sunita Gupta"]}, merge=True)
+    no_vpa = {**good_fields(clock), "payee_vpa": None, "payee_name": "SUNITA  GUPTA"}
+    await send_shot(n, meta, phone, b"cred-shot", no_vpa)
+    assert meta.sent()[-1]["text"]["body"].startswith("Payment mil gaya")
+    other = {**good_fields(clock, utr="512345678901"), "payee_vpa": None, "payee_name": "Someone Else"}
+    await send_shot(n, meta, phone, b"cred-other", other)
+    wrong_vpa = {**good_fields(clock, utr="612345678901"), "payee_vpa": "x@ybl", "payee_name": "Sunita Gupta"}
+    await send_shot(n, meta, phone, b"cred-wrongvpa", wrong_vpa)
+    fails = sorted(tuple(c["checks_failed"]) for c in await claims_of(db, shop) if c["state"] == "REVIEW")
+    assert fails == [("payee",), ("payee",)]
+
+
+def test_payee_ok_rules():
+    from app.notifier.payproof import payee_ok
+    assert payee_ok({"payee_vpa": "Gupta@UPI "}, "gupta@upi")
+    assert not payee_ok({"payee_vpa": "x@ybl", "payee_name": "Sunita Gupta"}, "gupta@upi", ["Sunita Gupta"])
+    assert payee_ok({"payee_vpa": None, "payee_name": "sunita gupta."}, "gupta@upi", ["Sunita Gupta"])
+    assert not payee_ok({"payee_vpa": None, "payee_name": "Sunita"}, "gupta@upi", ["Sunita Gupta"])
+    assert not payee_ok({"payee_vpa": None, "payee_name": "Sunita Gupta"}, "gupta@upi", [])
