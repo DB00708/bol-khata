@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bol Khata · Prototype Deck</title>
+<style>
+  @page { size: 1280px 720px; margin: 0; }
+  :root {
+    --bg: #f6f3ec; --green: #1f3a2e; --ink: #1d1d1b; --muted: #6b6a64;
+    --blue: #e8effc; --lgreen: #e6f3e8; --line: #dcd6c8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--bg); }
+  body { font-family: "Inter", "Segoe UI", Arial, sans-serif; color: var(--ink);
+         -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .slide { width: 1280px; height: 720px; padding: 64px 80px; position: relative;
+           overflow: hidden; page-break-after: always; break-after: page; background: var(--bg); }
+  .slide:last-child { page-break-after: auto; break-after: auto; }
+  .dark { background: var(--green); color: #f6f3ec; }
+  .kicker { font-size: 20px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase;
+            color: var(--muted); margin-bottom: 14px; }
+  .dark .kicker { color: #b9c7bd; }
+  h1 { font-size: 46px; font-weight: 700; color: var(--green); line-height: 1.15; margin-bottom: 34px; }
+  .num { position: absolute; right: 48px; bottom: 32px; font-size: 16px; color: var(--muted); }
+  .dark .num { color: #b9c7bd; }
+  .foot { position: absolute; left: 80px; bottom: 32px; font-size: 16px; color: var(--muted); }
+
+  /* title */
+  .title-wrap { position: absolute; left: 100px; right: 100px; top: 170px; }
+  .title-wrap .big { font-size: 112px; font-weight: 700; letter-spacing: -2px; line-height: 1; }
+  .title-wrap .tag { font-size: 36px; line-height: 1.35; margin-top: 40px; max-width: 980px; color: #f6f3ec; }
+  .title-wrap .event { font-size: 24px; margin-top: 56px; color: #b9c7bd; }
+
+  /* bullets */
+  ul.big { list-style: none; }
+  ul.big li { font-size: 30px; line-height: 1.35; margin-bottom: 26px; padding-left: 40px; position: relative; }
+  ul.big li::before { content: ""; position: absolute; left: 0; top: 14px; width: 14px; height: 14px;
+                      border-radius: 50%; background: var(--green); }
+  .q { font-style: italic; color: var(--green); font-weight: 600; }
+
+  /* problem */
+  .two { display: grid; grid-template-columns: 1.2fr 1fr; gap: 56px; align-items: center; }
+  .card { background: #fff; border: 2px solid var(--line); border-radius: 22px; padding: 30px 34px; }
+  .quote { font-size: 54px; font-weight: 700; color: var(--green); line-height: 1.15; }
+  .quote-sub { font-size: 24px; color: var(--muted); margin-top: 14px; }
+
+  /* flow chips */
+  .flow { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 12px; }
+  .chip { border-radius: 16px; padding: 16px 20px; font-size: 24px; line-height: 1.25; font-weight: 600;
+          border: 2px solid transparent; }
+  .chip small { display: block; font-size: 17px; font-weight: 500; color: var(--muted); margin-bottom: 4px;
+                text-transform: uppercase; letter-spacing: 1px; }
+  .c-blue { background: var(--blue); }
+  .c-green { background: var(--lgreen); }
+  .c-white { background: #fff; border-color: var(--line); }
+  .arrow { font-size: 30px; color: var(--muted); font-weight: 700; }
+  .rowlabel { font-size: 20px; font-weight: 700; color: var(--green); text-transform: uppercase;
+              letter-spacing: 1.5px; margin: 0 0 12px; }
+  .legend { font-size: 18px; color: var(--muted); margin-top: 26px; }
+  .legend span { display: inline-block; width: 16px; height: 16px; border-radius: 4px; vertical-align: -2px; margin: 0 6px 0 18px; }
+
+  .demo .chip { font-size: 22px; padding: 12px 18px; }
+  .demo .rowlabel { margin-top: 0; }
+  /* images */
+  .imgcard { background: #fff; border: 2px solid var(--line); border-radius: 18px; padding: 10px; }
+  .imgcard img { display: block; width: 100%; height: auto; border-radius: 10px; }
+
+  /* captions */
+  .caps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 16px; }
+  .cap { border-radius: 14px; padding: 12px 16px; font-size: 19px; line-height: 1.3; font-weight: 600; }
+
+  /* stats */
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+  .stat { background: #fff; border: 2px solid var(--line); border-radius: 20px; padding: 22px 26px; }
+  .stat .v { font-size: 52px; font-weight: 700; color: var(--green); line-height: 1.05; }
+  .stat .l { font-size: 21px; margin-top: 8px; line-height: 1.3; }
+  .stat .s { font-size: 17px; color: var(--muted); margin-top: 6px; line-height: 1.3; }
+  .stat.hl { background: var(--lgreen); border-color: var(--lgreen); }
+  .note { margin-top: 24px; font-size: 22px; color: var(--ink); background: var(--blue); border-radius: 14px;
+          padding: 14px 22px; display: inline-block; }
+
+  /* links */
+  .links { margin-top: 30px; }
+  .links .row { display: grid; grid-template-columns: 150px 1fr; align-items: baseline; margin-bottom: 30px; }
+  .links .k { font-size: 24px; color: #b9c7bd; font-weight: 600; text-transform: uppercase; letter-spacing: 1.5px; }
+  .links .v { font-size: 34px; font-weight: 600; color: #f6f3ec; word-break: break-all; }
+  .links a { color: inherit; text-decoration: none; }
+  .hashtag { font-size: 40px; font-weight: 700; margin-top: 30px; }
+</style>
+</head>
+<body>
+
+<!-- 1 Title -->
+<section class="slide dark">
+  <div class="title-wrap">
+    <div class="big">Bol Khata</div>
+    <div class="tag">Speak the entry. The customer confirms in their own voice. That recording is the proof.</div>
+    <div class="event">Hack2skill · Build with Google Gemini · Dec 2026</div>
+  </div>
+  <div class="num">1</div>
+</section>
+
+<!-- 2 Problem -->
+<section class="slide">
+  <div class="kicker">Problem</div>
+  <h1>Kirana credit lives in a paper copy</h1>
+  <div class="two">
+    <ul class="big">
+      <li>Every kirana shop runs on udhaar (credit).</li>
+      <li>The owner writes it in a paper copy.</li>
+      <li>The copy is only the owner's handwriting.</li>
+      <li>So when a customer disputes it, there is no proof.</li>
+    </ul>
+    <div class="card">
+      <div class="quote">"Maine nahi liya."</div>
+      <div class="quote-sub">"I never took that." Heard in shops every month.</div>
+    </div>
+  </div>
+  <div class="num">2</div>
+</section>
+
+<!-- 3 Solution -->
+<section class="slide">
+  <div class="kicker">Solution</div>
+  <h1>Every entry needs two voices</h1>
+  <div class="flow">
+    <div class="chip c-white"><small>Owner</small>Speaks in Hinglish</div>
+    <div class="arrow">→</div>
+    <div class="chip c-blue"><small>Gemini agent</small>Proposes the entry</div>
+    <div class="arrow">→</div>
+    <div class="chip c-green"><small>Phone</small>Reads it back</div>
+  </div>
+  <div class="flow" style="margin-top:18px">
+    <div class="arrow" style="margin-left:-4px">→</div>
+    <div class="chip c-white"><small>Customer</small>Says "haan" in own voice</div>
+    <div class="arrow">→</div>
+    <div class="chip c-green"><small>Code</small>Commits the entry</div>
+    <div class="arrow">→</div>
+    <div class="chip c-green"><small>WhatsApp</small>Receipt: Sahi hai / Galat hai</div>
+  </div>
+  <div class="card" style="margin-top:36px; font-size:28px; line-height:1.4;">
+    <span class="q">"Ramesh Sharma ji, do sau ka atta udhaar."</span> &nbsp;→&nbsp;
+    <span class="q">"Haan, do sau sahi hai."</span>
+  </div>
+  <div class="legend"><span style="background:var(--blue)"></span>Gemini<span style="background:var(--lgreen)"></span>Deterministic code<span style="background:#fff;border:2px solid var(--line)"></span>People</div>
+  <div class="num">3</div>
+</section>
+
+<!-- 4 Demo flow -->
+<section class="slide demo" style="padding-top:52px">
+  <div class="kicker">Demo flow</div>
+  <h1 style="margin-bottom:24px">What the video shows</h1>
+  <div class="rowlabel">Credit</div>
+  <div class="flow">
+    <div class="chip c-white">Credit by voice</div><div class="arrow">→</div>
+    <div class="chip c-green">Read-back</div><div class="arrow">→</div>
+    <div class="chip c-white">Customer: "haan"</div><div class="arrow">→</div>
+    <div class="chip c-green">WhatsApp receipt</div>
+  </div>
+  <div class="rowlabel" style="margin-top:24px">Dispute</div>
+  <div class="flow">
+    <div class="chip c-white">"Galat hai"</div><div class="arrow">→</div>
+    <div class="chip c-green">Whole exchange back<br>as one voice note</div><div class="arrow">→</div>
+    <div class="chip c-white">"Haan, sahi hai"<br>or "Dukaan se baat"</div><div class="arrow">→</div>
+    <div class="chip c-green">Owner resolves or reverses</div>
+  </div>
+  <div class="rowlabel" style="margin-top:24px">Payment</div>
+  <div class="flow">
+    <div class="chip c-white">Pay button</div><div class="arrow">→</div>
+    <div class="chip c-white">UPI</div><div class="arrow">→</div>
+    <div class="chip c-green">Screenshot checked<br>by code</div><div class="arrow">→</div>
+    <div class="chip c-green">Payment recorded,<br>or sent to the owner</div>
+  </div>
+  <div class="num">4</div>
+</section>
+
+<!-- 5 Architecture -->
+<section class="slide" style="padding:30px 64px 0">
+  <div class="kicker" style="margin-bottom:10px">Architecture</div>
+  <div class="imgcard" style="width:930px; margin:0 auto;">
+    <img src="../architecture.png" alt="Bol Khata architecture">
+  </div>
+  <div class="caps" style="margin-right:36px">
+    <div class="cap c-blue">Cloud Run + ADK agent on Gemini 3.5 Flash-Lite, audio in</div>
+    <div class="cap c-blue">Verifier: a second Gemini call checks the customer's reply</div>
+    <div class="cap c-green">Firestore hash chain + Cloud Tasks + WhatsApp Cloud API</div>
+  </div>
+  <div class="num">5</div>
+</section>
+
+<!-- 6 Gemini Enterprise -->
+<section class="slide" style="padding-top:44px">
+  <div class="kicker">Gemini Enterprise</div>
+  <h1 style="margin-bottom:22px">The same ledger, as an enterprise agent</h1>
+  <div style="display:grid; grid-template-columns: 700px 1fr; gap:36px; align-items:start;">
+    <div class="imgcard"><img src="../../evidence/ge_card.png" alt="Gemini Enterprise registration and Agent Runtime answers"></div>
+    <div>
+      <ul class="big">
+        <li style="font-size:24px; margin-bottom:18px">ADK agent deployed on Vertex AI Agent Runtime (asia-south1).</li>
+        <li style="font-size:24px; margin-bottom:18px">Registered and ENABLED in a Gemini Enterprise app.</li>
+      </ul>
+      <div class="card" style="background:var(--lgreen); border-color:var(--lgreen); font-size:21px; line-height:1.4; padding:20px 24px;">
+        "Hack2skill support confirmed this setup meets the Gemini Enterprise integration requirement."
+      </div>
+    </div>
+  </div>
+  <div class="num">6</div>
+</section>
+
+<!-- 7 Safety -->
+<section class="slide">
+  <div class="kicker">Safety by design</div>
+  <h1>The model proposes. Code commits.</h1>
+  <ul class="big">
+    <li style="font-size:30px; margin-bottom:30px">Append-only hash chain. A wrong entry gets a REVERSAL entry, never an edit.</li>
+    <li style="font-size:30px; margin-bottom:30px">WhatsApp sends pass a recipient allowlist and a master switch.</li>
+    <li style="font-size:30px; margin-bottom:30px">Payment screenshots: a consistency check with owner Undo.<br>Not bank verification.</li>
+  </ul>
+  <div class="note" style="background:var(--lgreen); font-size:28px; font-weight:700; color:var(--green); margin-top:10px;">0 wrong commits on real voices</div>
+  <div class="num">7</div>
+</section>
+
+<!-- 8 Results -->
+<section class="slide" style="padding-top:52px">
+  <div class="kicker">Results</div>
+  <h1 style="margin-bottom:8px">Official real-voice set</h1>
+  <div style="font-size:21px; color:var(--muted); margin-bottom:24px;">82 clips, measured before fixes</div>
+  <div class="stats">
+    <div class="stat hl"><div class="v">0</div><div class="l">wrong commits</div></div>
+    <div class="stat"><div class="v">86%</div><div class="l">entry accuracy (31/36)</div><div class="s">holdout 9/9</div></div>
+    <div class="stat"><div class="v">70%</div><div class="l">Verifier recall</div><div class="s">misses ask again, never commit</div></div>
+    <div class="stat"><div class="v">1.27 s</div><div class="l">server time per turn</div><div class="s">median</div></div>
+    <div class="stat"><div class="v">₹0.08</div><div class="l">model cost per entry</div></div>
+    <div class="stat"><div class="v">~₹99</div><div class="l">per shop per month</div><div class="s">at 1,200 entries</div></div>
+  </div>
+  <div class="note">Every entry is read back before it is saved.</div>
+  <div class="num">8</div>
+</section>
+
+<!-- 9 Next steps -->
+<section class="slide">
+  <div class="kicker">Next steps</div>
+  <h1>What comes next</h1>
+  <ul class="big">
+    <li>Real payment verification: UPI collect or a payment-gateway webhook.</li>
+    <li>Model Armor screening of model inputs and outputs.</li>
+    <li>WhatsApp templates with buttons (submitted, pending).</li>
+    <li>More real voices.</li>
+    <li>Pilot shops.</li>
+  </ul>
+  <div class="num">9</div>
+</section>
+
+<!-- 10 Links -->
+<section class="slide dark">
+  <div class="kicker" style="margin-top:40px">Try it</div>
+  <div style="font-size:72px; font-weight:700; line-height:1;">Bol Khata</div>
+  <div class="links">
+    <div class="row"><div class="k">Live</div><div class="v"><a href="https://bolkhata-api-ptqss34j4q-el.a.run.app">https://bolkhata-api-ptqss34j4q-el.a.run.app</a></div></div>
+    <div class="row"><div class="k">Code</div><div class="v"><a href="https://github.com/DB00708/bol-khata">https://github.com/DB00708/bol-khata</a></div></div>
+    <div class="row"><div class="k">Video</div><div class="v">See submission</div></div>
+  </div>
+  <div class="hashtag">#BuildwithGemini</div>
+  <div class="num">10</div>
+</section>
+
+</body>
+</html>

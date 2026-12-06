@@ -72,3 +72,10 @@ input { width: 100%; padding: 12px; font-size: 16px; border-radius: 10px; border
   margin-bottom: 10px; }
 .net { background: var(--bad); color: #fff; text-align: center; padding: 8px; font-size: 15px; position: sticky; top: 52px; z-index: 2; }
 .card.claim { border-color: var(--brand-2); margin-bottom: 12px; }
+.card.claim .tag { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: #6b6a64; margin-bottom: 6px; }
+.card.claim.verified { border-color: var(--ok); background: #f1faf4; }
+.card.claim.check { border-color: var(--warn); background: #fff8ee; }
+.card.claim .meta { font-size: 13px; color: #6b6a64; margin-top: 6px; word-break: break-all; }
+.card.claim img.shot { display: block; max-width: 100%; max-height: 360px; margin-top: 10px; border-radius: 10px; border: 1px solid var(--line); }
+.card.claim img.shot[hidden] { display: none; }
+.entry.reversed .top span:first-child { text-decoration: line-through; color: #6b6a64; }

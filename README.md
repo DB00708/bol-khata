@@ -6,6 +6,8 @@ A shop owner holds one button and says *"Ramesh Sharma ji, do sau ka atta udhaar
 
 Built for the Hack2skill *Build with Google Gemini* hackathon, December 2026.
 
+Hack2skill support confirmed this setup meets the Gemini Enterprise integration requirement (ADK agent on Agent Runtime, registered and ENABLED in Gemini Enterprise; email of 6 Dec 2026).
+
 **Live:** https://bolkhata-api-ptqss34j4q-el.a.run.app (API + PWA; the PWA needs a shop token) · **Video:** VIDEO_URL
 
 ![Architecture](docs/architecture.png)
@@ -19,15 +21,16 @@ Built for the Hack2skill *Build with Google Gemini* hackathon, December 2026.
 | 3. Read back | Code | The sentence is built by code from the validated proposal, not by the model. It goes back as text; the phone speaks it. |
 | 4. Confirm | Customer | The customer's clip goes to the Verifier (Gemini audio): YES / NO / NONE plus the amount heard. |
 | 5. Commit | Code | One Firestore transaction: the clip may back one entry only, entry `n` stores `prev_hash = hash(n-1)`, balance and outbox row are written together. A "nahi" or a different amount never commits. |
-| 6. Notify | Code | Outbox worker sends the WhatsApp receipt (with the entry hash) and schedules a reminder (Cloud Tasks) with a `/pay` link that opens UPI with the amount filled. Inside WhatsApp's 24-hour window both are interactive: the receipt has **Sahi hai** / **Galat hai** buttons, the reminder a **₹… Pay karein** button; outside it the approved templates go out. |
-| 7. Customer reply | Customer | **Galat hai** (or typed NAHI) marks the entry DISPUTED (balance unchanged) and sends the customer their **own** confirmation clip back as a voice note with date and hash. **Sahi hai** sends one thank-you with a Pay button and **Maine pay kar diya**; that creates a payment *claim* the owner must confirm (Haan → normal payment entry, Nahi → nothing changes). The customer can never change the balance alone. |
-| 8. Gemini Enterprise | Owner | The same ledger as an ADK agent on **Agent Runtime**, registered in a **Gemini Enterprise** app: "Ramesh Sharma ji ka kitna baaki hai?", "reminder bhejo", "proof bhejo". |
+| 6. Notify | Code | Outbox worker sends the WhatsApp receipt and schedules a reminder (Cloud Tasks) with a `/pay` link that opens UPI with the amount filled. Inside WhatsApp's 24-hour window both are interactive: the receipt has **Sahi hai** / **Galat hai** buttons, the reminder a **₹… Pay karein** button; outside it the approved templates go out. |
+| 7. Customer reply | Customer | Receipts speak like a person: time + item + amount ("aaj 11:37 baje ₹200 atta udhaar likha gaya"), no hash, no entry number. A tap is matched to the entry through the WhatsApp message it sat on, never by amount. **Sahi hai** → the receipt is ACKNOWLEDGED and a **₹… Pay karein** button asks for the *payable* amount only (other receipts still waiting are listed, not billed). **Galat hai** → dispute (see below). |
+| 8. Pay | Customer + code | See "Payments: screenshot check" below. |
+| 9. Gemini Enterprise | Owner | The same ledger as an ADK agent on **Agent Runtime**, registered in a **Gemini Enterprise** app: "Ramesh Sharma ji ka kitna baaki hai?", "reminder bhejo", "proof bhejo". |
 
 ## Numbers we measured
 
 | Metric | Value | How measured |
 | --- | --- | --- |
-| Tests | **192 passed, 2 skipped** | `uv run pytest -q` against the Firestore emulator (the 2 skips are live model calls, run with `RUN_LIVE=1`) |
+| Tests | **217 passed, 2 skipped** (incl. one test per row of the scenario table in `docs/FLOW.md`, and regression tests for the two live bugs of 6 Dec) | `uv run pytest -q` against the Firestore emulator (the 2 skips are live model calls, run with `RUN_LIVE=1`) |
 | Wrong commits | **0** of 673 synthetic clips | NO, unclear and wrong-amount replies, end to end through the ledger |
 | Entry accuracy (owner turns) | 87% (307/351), holdout 85% | synthetic set, prompt v2 |
 | Verifier recall on clear YES | 80% (74/92) | synthetic set, prompt v3; a missed YES asks the customer again, it never commits wrongly |
@@ -36,6 +39,7 @@ Built for the Hack2skill *Build with Google Gemini* hackathon, December 2026.
 | Model cost per confirmed entry | **₹0.05** (≈ $0.0006) | `usage` rows of the eval run, list prices |
 | Real voices: server time, cost | owner p50 1.27 s, p95 1.75 s; confirm p50 1.30 s; **₹0.08 per entry** (₹99 a month at 1,200 entries, ₹92.97/$) | real-set eval, 6 Dec |
 | Live end to end on Cloud Run | 10/10 checks; client round-trip p50 1.6 s; WhatsApp receipt with buttons delivered (webhook status) | `scripts/live_smoke.py`, run log in `eval/results/` |
+| Live on a real phone, 6 Dec (rev 00021) | 2 × ₹200 receipts; **Sahi hai** on one → Pay asked ₹1,450 (₹200 pending not billed); **Galat hai** on the other → joined voice note + question → **Haan, sahi hai** → RESOLVED, Pay ₹1,650; Pay link opened → screenshot request 90 s later, once; chain OK | Firestore receipts/events, webhook logs |
 
 **Eval sets.** The ship bar is set on the **real** set: our own voices at a real counter, quiet and with TV noise, plus a role-swapped holdout (clips stay in a private bucket, never in this repo). The synthetic set (690 clips, 20 Gemini TTS voices, 249 with noise) was used for development only, and the prompts were frozen before the real run so they are not tuned to it.
 
@@ -47,6 +51,39 @@ Built for the Hack2skill *Build with Google Gemini* hackathon, December 2026.
 | Synthetic, development only | 87% | 0 | 80% |
 
 How to read this: the official real-set number is the run **before** the 4 fixes (filler words, amount from the customer's words, "saat ya saath?" question, "ask if the name is not in the list"). The fixes were written after we saw that set's misses, so the regression row re-uses the same clips and is optimistic by construction. Its owner accuracy went down by 1 line. Fixed: a filler word in the item and a wrong customer (now 0 wrong customers). New misses: one "which Sharma?" question under the new name rule, and 2 Gemini timeouts (5 owner and 5 verifier calls timed out in that run). One wrong amount (₹7 heard for 60) became the "saat ya saath?" question: still counted as a miss, but nothing wrong is read back. No prompt was tuned after that run. `scripts/holdout2_pipeline.py` scores a fresh 12-line recording (`eval/holdout2_script.md`) and fills the holdout 2 row when one exists.
+
+Full spec: [`docs/FLOW.md`](docs/FLOW.md) (receipts, payments, disputes, the 20 scenarios).
+
+## Receipts: the payable amount
+
+Each credit receipt has a state: PENDING → ACKNOWLEDGED, or DISPUTED → RESOLVED / ESCALATED → RESOLVED_BY_OWNER / REVERSED, with a `state_history` and an event row per change (time + actor), written in one transaction. **Payable = ledger balance − PENDING − DISPUTED/ESCALATED.** The Pay button and reminders ask only for the payable amount; the owner screen shows payable and total. Ledger entries are never edited.
+
+## Payments: screenshot check
+
+| Step | What happens |
+| --- | --- |
+| 1 | The customer opens the Pay link (UPI app opens with payee and amount). The open is logged once. |
+| 2 | 90 s later (Cloud Task) one message: "Payment ho gaya ho to UPI app ka screenshot yahan bhejein." No screenshot yet: nudges at +2 h and the next day (max 2 per link, cancelled by a screenshot or payment). |
+| 3 | The customer sends the screenshot, **any time** while something is payable and a Pay link or reminder is less than 7 days old (a photo, or an image sent as a document). Gemini (image in, JSON schema out) only **reads** payee UPI id, amount, status, UTR, time. **Code** checks: payee = the shop's UPI id, amount = the asked amount, status success, time within 7 days and after the oldest recent link, UTR well formed and never used before, image never used before. |
+| 4 | All pass → a PAYMENT entry (`source: screenshot_verified`) and "Payment mil gaya… khata ab ₹X". The owner gets a **Payment verified** card with **Undo** (a REVERSAL entry). |
+| 5 | Any check fails or the read is unclear → no ledger change, "Dukaandaar ek baar check karke aapko confirm karenge", and a **Payment check** card with the image and the reason (e.g. "amount (₹1 vs ₹1,450)"): **Accept** or **Reject**. |
+
+Every customer message gets a reply. Anything not answered by a flow (or a handler error) gets "Shukriya, humein mil gaya. Dukaandaar jald confirm karenge." and an owner card. Inbound messages are stored with their media id; a 5-minute sweep retries failures (max 3).
+
+These are consistency checks on what the screenshot shows, not bank verification: a skilled fake screenshot with a fresh UTR can pass. The owner's Undo is the safety net; a UPI collect / PSP webhook is the next step.
+
+## Disputes: resolved, never deleted
+
+| Step | Who | What happens | Receipt state |
+| --- | --- | --- | --- |
+| 1 | Customer | Taps **Galat hai** on the receipt (or types NAHI; with several recent entries they pick one from a list) | DISPUTED: the amount leaves the *payable* balance; reminders and Pay links ask only for the payable amount |
+| 2 | Code | Sends ONE voice note: the owner's clip, a 0.4 s tone, the customer's own "haan" (ffmpeg join, mono Ogg/Opus; the stored originals and their hashes in the chain are untouched), then "Ise sunkar kya ye entry sahi lagti hai?" An entry saved without the customer's voice says so ("is entry ka aapki taraf se voice confirmation nahi hai"). | |
+| 3a | Customer | **Haan, sahi hai** → "aapne sahi maani" + Pay for the new payable amount | RESOLVED_BY_CUSTOMER |
+| 3b | Customer | **Dukaan se baat karni** (Meta caps a button title at 20 characters) → "Humne dukaan ko bata diya hai…"; nothing more goes to the customer until the owner acts | ESCALATED |
+| 4a | Owner | **Aapatti** card on the Counter tab with ▶ the exchange: **Entry sahi hai** → message with the Pay button | RESOLVED_BY_OWNER |
+| 4b | Owner | **Entry galat thi** → a new REVERSAL entry (next seq on the hash chain, its hashed item names the original: "#12 hataya"), balance down, "Aaj 11:37 wali ₹200 atta entry hata di gayi… Takleef ke liye maafi." | REVERSED |
+
+Every status change is an event row (time + actor: customer, owner or system) and happens once: a double tap has one effect.
 
 ## Why it is built this way
 
@@ -90,8 +127,8 @@ uv run --with "google-cloud-aiplatform[adk,agent_engines]>=2.2,<3" \
 | `app/agent` | ADK owner agent, typed tools, hedged Gemini calls |
 | `app/ledger` | guard, name and number parsing, hash chain, Firestore transactions |
 | `app/verifier` | customer confirmation (Gemini audio) and the commit rule |
-| `app/notifier` | WhatsApp Cloud API, outbox, reminders, `/pay`, `/proof`, webhook |
-| `app/gateway` | flows, shop auth, Gemini Enterprise agent auth, customer payment claims |
+| `app/notifier` | WhatsApp Cloud API, outbox, receipts state machine, disputes, payment screenshot check (`payproof.py`), `/pay`, `/proof`, webhook |
+| `app/gateway` | flows, shop auth, Gemini Enterprise agent auth |
 | `ge_agent` | ADK agent for Agent Runtime + Gemini Enterprise |
 | `pwa` | the phone app (plain JS) |
 | `prompts` | versioned prompts (v4 live; v3 gave the official real-set numbers) |
@@ -103,11 +140,14 @@ uv run --with "google-cloud-aiplatform[adk,agent_engines]>=2.2,<3" \
 ## Known limits
 
 - **Gemini Enterprise web app needs an organization account.** The agent is deployed on Agent Runtime and registered in a Gemini Enterprise app (state ENABLED), and it answers through the Agent Runtime API; using it inside the GE web app needs a Workspace or Cloud Identity user.
-- **WhatsApp:** buttons (interactive messages) and the proof voice note need the 24-hour customer service window (a customer message opens it). Outside it, receipts and reminders use the approved templates without buttons; templates with the same buttons are submitted and pending approval. Test number, one allowlisted recipient.
+- **WhatsApp:** buttons (interactive messages) and the proof voice note need the 24-hour customer service window (a customer message opens it). Outside it, receipts and reminders use the approved templates without buttons; templates with the same buttons are submitted and pending approval. The approved out-of-window receipt template still contains a 12-character hash (to be removed with the new templates). Test number, one allowlisted recipient.
+- **Payment screenshots are consistency checks, not bank verification.** See "Payments: screenshot check". The screenshot path is covered by automated tests (scenarios 7 to 14, 21 to 25).
+- **Demo Pay amount.** `DEMO_PAY_AMOUNT_INR=1` makes the Pay button ask ₹1 on the allowlisted demo phone only; unset it for real use.
 - **Real-voice eval:** 82 clips from 2 speakers, below the 90% owner and 87.5% verifier ship bars. Every miss asks again or returns unavailable; none wrote a wrong entry. Gemini latency spikes cause timeouts (shown as "unavailable", the owner retries).
 - **Browser voice for read-back.** Gemini TTS missed the 0.8 s budget on new sentences, so the phone's own Hindi voice speaks the read-back (fixed sentences use cached Gemini TTS).
 ## Next steps
 
+- **UPI collect / PSP webhook** so a payment is confirmed by the bank, not by a screenshot.
 - **Model Armor** screening of model inputs and outputs.
 - **Button templates outside the 24-hour window** (`udhaar_receipt_btn_hi`, `udhaar_reminder_btn_hi`, submitted 6 Dec, pending) and a proof template with the `/proof` link.
 - More real voices (more speakers, real shop noise) before raising the ship bar claims.

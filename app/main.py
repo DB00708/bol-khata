@@ -37,6 +37,7 @@ from app.ledger.store import Ledger, entry_view
 from app.results import NotFound, Ok
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s %(message)s")
+from google.cloud.firestore_v1.base_query import FieldFilter  # noqa: E402
 log = logging.getLogger("bolkhata.api")
 MAX_AUDIO_BYTES = 300 * 1024
 
@@ -75,7 +76,9 @@ def build_deps(cfg: Settings = default_settings) -> Deps:
     client = get_client(FirestoreSink(db))
     clips = ClipStore(GcsBackend(cfg.clips_bucket))
     secrets_ = secret_reader(cfg.project)
-    notifier = Notifier(db, WhatsApp(db, cfg, secrets=secrets_), cfg, clips=clips)
+    from app.notifier.payproof import ScreenshotReader
+    notifier = Notifier(db, WhatsApp(db, cfg, secrets=secrets_), cfg, clips=clips,
+                        reader=ScreenshotReader(client, cfg))
     return Deps(cfg=cfg, ledger=Ledger(db, cfg), clips=clips,
                 verifier=Verifier(client, cfg), voice=Voice(client, cfg), owner=OwnerAgent(client, cfg),
                 auth=ShopAuth(db), client=client, notifier=notifier, secrets=secrets_,
@@ -255,23 +258,59 @@ async def post_owner_decision(request: Request, proposal_id: str, b: DecisionBod
     return reply(request, body)
 
 
-@app.get("/v1/claims")
-async def get_claims(request: Request, shop: str = Depends(shop_of)):
-    from app.gateway import claims
+@app.get("/v1/disputes")
+async def get_disputes(request: Request, shop: str = Depends(shop_of)):
     d = deps_of(request)
-    return [] if d.notifier is None else await claims.pending(d.notifier, shop)
+    return [] if d.notifier is None else await d.notifier.escalated(shop)
 
 
-@app.post("/v1/claims/{customer_id}/decision")
-async def post_claim_decision(request: Request, customer_id: str, b: DecisionBody, shop: str = Depends(shop_of)):
-    from app.gateway import claims
+@app.post("/v1/disputes/{seq}/decision")
+async def post_dispute_decision(request: Request, seq: int, b: DecisionBody, shop: str = Depends(shop_of)):
+    """Owner card on an ESCALATED entry: yes = [Entry sahi hai], no = [Entry galat thi] (reversal)."""
     d = deps_of(request)
     if d.notifier is None:
         raise HTTPException(503, "notifier")
-    body = await claims.decide(d.ledger, d.voice, d.notifier, shop, customer_id, b.yes,
-                               request_id=request.state.request_id)
-    after_commit(request, shop, body)
-    return reply(request, body)
+    return reply(request, await d.notifier.owner_decides(d.ledger, shop, seq, b.yes))
+
+
+@app.get("/v1/alerts")
+async def get_alerts(request: Request, shop: str = Depends(shop_of)):
+    """Owner cards for customer messages nothing else answered, or that failed to process."""
+    d = deps_of(request)
+    return [] if d.notifier is None else await d.notifier.alerts(shop)
+
+
+@app.post("/v1/alerts/{alert_id}/dismiss")
+async def post_alert_dismiss(request: Request, alert_id: str, b: OpBody, shop: str = Depends(shop_of)):
+    d = deps_of(request)
+    if d.notifier is None:
+        raise HTTPException(503, "notifier")
+    return reply(request, await d.notifier.dismiss_alert(shop, alert_id))
+
+
+@app.get("/v1/payments")
+async def get_payments(request: Request, shop: str = Depends(shop_of)):
+    """Owner payment cards (flow.md section 8): verified (Undo) and check (Accept / Reject)."""
+    d = deps_of(request)
+    return [] if d.notifier is None else await d.notifier.payment_cards(shop)
+
+
+@app.get("/v1/payments/{check_id}/image")
+async def get_payment_image(request: Request, check_id: str, shop: str = Depends(shop_of)):
+    d = deps_of(request)
+    r = None if d.notifier is None else await d.notifier.payment_image(shop, check_id)
+    if r is None:
+        raise HTTPException(404, "image")
+    return Response(r[0], media_type=r[1], headers={"Cache-Control": "private, max-age=300"})
+
+
+@app.post("/v1/payments/{check_id}/decision")
+async def post_payment_decision(request: Request, check_id: str, b: DecisionBody, shop: str = Depends(shop_of)):
+    """REVIEW card: yes = Accept, no = Reject. AUTO_ACCEPTED card: no = Undo, yes = keep."""
+    d = deps_of(request)
+    if d.notifier is None:
+        raise HTTPException(503, "notifier")
+    return reply(request, await d.notifier.decide_payment(shop, check_id, b.yes))
 
 
 @app.get("/v1/customers")
@@ -283,6 +322,15 @@ async def get_customers(request: Request, shop: str = Depends(shop_of)):
         return reply(request, {"error": "unavailable", "dependency": "store"}, 503)
     rows = [{"id": cid, "name": speech.full_name(c), "nicknames": c.get("nicknames") or [],
              "balance_paise": c.get("balance_paise", 0)} for cid, c in customers.items()]
+    n = deps_of(request).notifier
+    if n is not None:
+        for r in rows:
+            try:
+                due = await n.due(shop, r["id"])
+                r.update({"payable_paise": due.payable, "disputed_paise": due.disputed,
+                          "pending_paise": sum(x["amount_paise"] for x in due.pending), "total_paise": due.total})
+            except Exception:                            # noqa: BLE001  the list still shows the balance
+                log.exception("due failed")
     return JSONResponse(sorted(rows, key=lambda r: r["name"].lower()),
                         headers={"X-Request-Id": request.state.request_id})
 
@@ -353,6 +401,12 @@ async def get_entries(request: Request, customer_id: str, limit: int = 20, shop:
             return reply(request, {"error": "not_found"}, 404)
         # Demo scale: filter in code, so no composite index is needed.
         rows = [entry_view(e) for e in await lg.entries(shop) if e.get("customer_id") == customer_id]
+        states = {}
+        async for r in lg.shop_ref(shop).collection("receipts").where(
+                filter=FieldFilter("customer_id", "==", customer_id)).stream():
+            states[int(r.to_dict()["seq"])] = r.to_dict().get("state")
+        for e in rows:
+            e["receipt_state"] = states.get(e["seq"])
     except Exception:                                    # noqa: BLE001
         return reply(request, {"error": "unavailable", "dependency": "store"}, 503)
     rows.sort(key=lambda e: e["seq"], reverse=True)

@@ -1,6 +1,6 @@
 // Minimal service worker: caches the app shell so the PWA installs and opens fast.
 // API calls (/v1/...) always go to the network: money is never served from a cache.
-const SHELL = "bk-shell-v4";
+const SHELL = "bk-shell-v7";
 const FILES = ["/", "/index.html", "/style.css", "/app.js", "/manifest.json", "/icon.svg"];
 self.addEventListener("install", (e) => e.waitUntil(caches.open(SHELL).then((c) => c.addAll(FILES))));
 self.addEventListener("activate", (e) => e.waitUntil(

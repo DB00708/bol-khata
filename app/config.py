@@ -88,6 +88,8 @@ class Settings:
     receipts_enabled: bool = field(default_factory=lambda: _flag("RECEIPTS_ENABLED", True))
     # Master switch for real WhatsApp sends. Off until the owner approves the first send.
     wa_send_enabled: bool = field(default_factory=lambda: _flag("WA_SEND_ENABLED", False))
+    demo_pay_amount_inr: int = field(default_factory=lambda: int(_env("DEMO_PAY_AMOUNT_INR", "0") or 0))   # demo phone only
+    screenshot_ask_delay_s: int = field(default_factory=lambda: int(_env("SCREENSHOT_ASK_DELAY_S", "90") or 90))
     # DEMO ONLY: treat the 24 h window as open for allowlisted numbers even without our own record
     # of an inbound message (used while the Meta webhook is not set). Meta still rejects a send
     # (131047) if its own window is closed. Off by default; never on for real customers.

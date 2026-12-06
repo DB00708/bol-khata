@@ -1,6 +1,6 @@
-# Recording guide: the two real takes
+# Recording guide: the four real takes
 
-You record 2 takes. Everything else is built. Total hands-on time: about 30 minutes.
+You record 4 short takes (takes 3 and 4 are one action with the 90 s wait cut out). Everything else is built. Total hands-on time: about 30 minutes.
 Cloud Run already runs with **min-instances 1**, so there is no cold start. Nothing to change on the server.
 
 ## 1. Setup (once, 10 minutes)
@@ -22,7 +22,7 @@ Cloud Run already runs with **min-instances 1**, so there is no cold start. Noth
 
 **Setup B: phone screen-record**
 1. On Cutie's phone, start the built-in screen recorder with microphone audio on.
-2. For the WhatsApp beats, film Cutu's phone with the second phone, or record Cutu's phone screen too and use it as take 2.
+2. For the WhatsApp beats, film Cutu's phone with the second phone, or record Cutu's phone screen too and use those clips for takes 2 to 4.
 
 **Both setups, on the phones**
 - Do Not Disturb on. Brightness full. Volume 70%. Battery saver off. Phones on charge.
@@ -34,38 +34,42 @@ Cloud Run already runs with **min-instances 1**, so there is no cold start. Noth
    ```powershell
    uv run python scripts/demo_reset.py --yes
    ```
-   Expect: 8 customers, Ramesh Sharma ₹1,250, chain OK.
-2. **Send any WhatsApp message from Cutu's phone to the business number** (for example "Hi"). Do it after the reset and 10 minutes before filming. The receipt buttons and the voice note need WhatsApp's 24-hour window; this message opens it. (The reset keeps a window that is already open, but a fresh "Hi" makes sure.)
-3. Rehearse once without recording: Cutie says "Ramesh Sharma ji ka kitna baaki hai?" Expect "₹1,250 baaki". This does not write anything.
-4. Start the recording. Clap once (it marks the start). Record **take 1** (see `SCRIPT.md`). Stop.
-5. Start the recording again. Record **take 2** straight away. No reset between take 1 and take 2: take 2 disputes take 1's entry with the **Galat hai** button.
-6. Watch both takes once. Check the list in section 4.
-7. If a take fails, go back to step 1 (reset, send "Hi" again, then take 1 and take 2).
+   Expect: 8 customers, Ramesh Sharma ₹1,250, chain OK. The reset keeps the WhatsApp window.
+2. **Send "Hi" from Cutu's phone to the business number**, 10 minutes before filming. Buttons and the voice note need WhatsApp's 24-hour window; this message refreshes it.
+3. **Rehearse the whole flow once without recording** (the screenshot step has not run live yet). Do takes 1 to 4 below. You need "Payment mil gaya" and a **Payment verified** card on the PWA. Then reset again (step 1). Cost: 6 WhatsApp sends and ₹1.
+4. Start recording. Clap once. **Take 1:** Cutie: "Ramesh Sharma ji, do sau ka atta udhaar." Cutu: "Haan, do sau sahi hai." Show the receipt. Stop.
+5. Start recording. **Take 2:** Cutu taps **Galat hai** on that receipt, plays about 6 s of the voice note, taps **Haan, sahi hai**, shows the message with **₹1 Pay karein**. Stop.
+6. Start recording. **Take 3:** Cutu taps **₹1 Pay karein**; the UPI app shows the shop's UPI id and ₹1. Stop before the UPI PIN screen. Enter the PIN off camera and finish the payment. **Take the success screenshot.**
+7. About 60 s after the Pay tap, start recording. **Take 4:** the request "Payment ho gaya ho to UPI app ka screenshot yahan bhejein." arrives (90 s after the tap). Cutu sends the screenshot **as a photo** (gallery/camera icon, not "Document"). Show "Payment mil gaya… khata ab ₹1,449 hai", then Cutie's PWA with the **Payment verified** card. Stop.
+8. Watch all takes once. Check section 4.
+9. If a take fails, go back to step 1. Takes 1 to 4 must come from one run (the receipts belong to one entry).
 
 **Retake rules**
 - A turn takes longer than 4 s (Gemini sometimes spikes): retake.
 - The app asks a clarifying question instead of the read-back (unclear audio): speak closer and retake.
-- A notification, a personal message, an email or a phone number other than the demo ones is on screen: retake.
-- The receipt arrives without buttons (the window was closed): the app sent the approved template. Either type **NAHI** under it (same result: disputed + voice note), or reset, send "Hi" and retake.
+- A notification, a personal message, the UPI PIN, a bank balance or a phone number other than the demo ones is on screen: retake.
+- The receipt arrives without buttons (the window was closed): reset, send "Hi" and retake.
+- Tap the buttons on the **newest** messages only. Buttons from before a reset are ignored on purpose.
+- The screenshot goes to "Dukaandaar ek baar check karke aapko confirm karenge" instead of "Payment mil gaya": a check failed (for example a reused screenshot, or a screenshot from before the Pay tap). The PWA card shows the reason. Reset and redo with a fresh ₹1 payment.
 
-**WhatsApp sends per full attempt:** 3 (1 receipt + 1 voice note + 1 text), all to the allowlisted number.
+**WhatsApp sends per full run:** 6 (receipt, voice note, question, Pay message, screenshot request, "Payment mil gaya"), all to the allowlisted number. Rehearsal + one filmed run = 12.
 
-**Optional extra (not in the 2-minute cut):** tap **Sahi hai** instead of Galat hai. Cutu gets "Dhanyavaad … Kul baaki ₹1,450" with a **₹1,450 Pay karein** button, then a **Maine pay kar diya** button. Tapping it shows the owner a card on the Counter tab: "Ramesh Sharma kehte hain ₹1,450 UPI se de diya. Confirm karein?" **Haan** writes the payment (balance ₹0, receipt "₹1,450 mil gaye…"); **Nahi** changes nothing. 3 more sends. Reset before filming the main takes.
+**Optional extra (not in the 2-minute cut):** send a second, mismatched screenshot. Cutu gets "Dukaandaar ek baar check karke aapko confirm karenge"; the PWA shows a **Payment check** card with the reason and **Accept** / **Reject**. Or tap **Dukaan se baat karni** instead of Haan: the PWA shows an **Aapatti** card; **Entry galat thi** adds a REVERSAL entry and sends an apology.
 
 ## 3. Assemble (one command)
 
-1. Copy the takes to `video/raw/` as `take1.mp4` and `take2.mp4` (any extension works: mp4, mov, mkv).
+1. Copy the takes to `video/raw/` as `take1.mp4` … `take4.mp4` (any extension works: mp4, mov, mkv).
 2. Run:
    ```powershell
    powershell -ExecutionPolicy Bypass -File video/assemble.ps1
    ```
 3. If a take has dead time at the start (the clap, setup), trim it, for example:
    ```powershell
-   powershell -ExecutionPolicy Bypass -File video/assemble.ps1 -Take1Start 3.2 -Take2Start 1.5
+   powershell -ExecutionPolicy Bypass -File video/assemble.ps1 -Take1Start 3.2 -Take2Start 1.5 -Take3Start 0.5 -Take4Start 2.0
    ```
 4. Output: `video/out/bolkhata_demo.mp4` (1920x1080, 30 fps, audio normalised to -14 LUFS, English subtitles, at most 2:00).
 
-Options: `-Take1Len` / `-Take2Len` change the used length (then move the cues in `subs.srt`), `-NoSubs` skips the
+Options: `-Take1Len` … `-Take4Len` change the used length (then move the cues in `subs.srt`), `-NoSubs` skips the
 subtitles, `-Placeholder` builds a test cut with green slates in place of missing takes.
 
 ## 4. Before upload

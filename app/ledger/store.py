@@ -360,6 +360,144 @@ class Ledger:
 
         return await self._run(run, on_exists=Conflict("clip_reused"))
 
+    async def reverse_entry(self, shop_id: str, seq: int, at: datetime, actor: str = "owner", *, receipt_ref=None):
+        """Owner's "Entry galat thi" on an ESCALATED receipt (flow.md C6): append a REVERSAL entry (new seq
+        on the hash chain; its hashed item/proposal_id name the original), lower the balance, move the
+        receipt ESCALATED -> REVERSED. Entries are never edited or deleted. Once only: a second call
+        finds the receipt REVERSED -> Conflict."""
+        shop_ref, orig_ref = self.shop_ref(shop_id), self.entry_ref(shop_id, seq)
+        receipt_ref = receipt_ref or shop_ref.collection("receipts").document(f"{seq:08d}")
+
+        @firestore.async_transactional
+        async def run(tx):
+            o = await orig_ref.get(transaction=tx)
+            if not o.exists:
+                return NotFound("entry")
+            d = o.to_dict()
+            rs = await receipt_ref.get(transaction=tx)
+            state = rs.to_dict().get("state") if rs.exists else None
+            if state != "ESCALATED":
+                return Conflict(str(state))
+            shop = (await shop_ref.get(transaction=tx)).to_dict()
+            cus_ref = self.customer_ref(shop_id, d["customer_id"])
+            cs = await cus_ref.get(transaction=tx)
+            cus = cs.to_dict() if cs.exists else {}
+            new = int(shop.get("head_seq", 0)) + 1
+            amount = d["amount_paise"]
+            entry = {"shop_id": shop_id, "seq": new, "type": "REVERSAL", "customer_id": d["customer_id"],
+                     "item": f"#{seq} hataya", "amount_paise": amount, "owner_clip_sha256": None,
+                     "customer_clip_sha256": None, "proof_status": "NA", "proposal_id": f"rev-{seq}",
+                     "prev_hash": shop.get("head_hash") or GENESIS_HASH}
+            entry["entry_hash"] = entry_hash(entry)
+            entry.update({"reverses_seq": seq, "committed_at": at, "dispute_status": "NONE", "allocations": [],
+                          "actor": actor})
+            open_credits = []
+            for oc in cus.get("open_credits", []):
+                if oc["seq"] == seq:
+                    continue
+                open_credits.append(oc)
+            tx.create(self.entry_ref(shop_id, new), entry)
+            tx.update(shop_ref, {"head_seq": new, "head_hash": entry["entry_hash"]})
+            tx.set(cus_ref, {"balance_paise": cus.get("balance_paise", 0) - amount, "open_credits": open_credits,
+                             "last_seq": new}, merge=True)
+            tx.update(receipt_ref, {"state": "REVERSED", "reversal_seq": new, "updated_at": at,
+                                    "state_history": firestore.ArrayUnion(
+                                        [{"from": "ESCALATED", "to": "REVERSED", "actor": actor, "at": at}])})
+            tx.create(shop_ref.collection("events").document(f"r{seq:08d}-REVERSED"),
+                      {"kind": "receipt", "seq": seq, "from": "ESCALATED", "to": "REVERSED", "actor": actor,
+                       "at": at, "reversal_seq": new})
+            return Ok(entry)
+
+        return await self._run(run)
+
+    async def commit_payment(self, shop_id: str, cus: str, amount_paise: int, source: str, proof_id: str,
+                             evidence: dict, at: datetime, guards: list | None = None, extra=None):
+        """PAYMENT entry without a proposal: a verified screenshot or the owner's Accept (flow.md B4/B5).
+        proof_id (the screenshot hash) is hashed into the entry via proposal_id. guards = doc refs that
+        must not exist yet (used UTR, used image); they are created in the same transaction, so a reuse
+        race commits at most once. extra(seq) -> [(doc ref, data)] are created in the same transaction
+        (the payment claim and its event row, flow.md section 9)."""
+        shop_ref, cus_ref = self.shop_ref(shop_id), self.customer_ref(shop_id, cus)
+        guards = guards or []
+
+        @firestore.async_transactional
+        async def run(tx):
+            for g in guards:
+                if (await g.get(transaction=tx)).exists:
+                    return Conflict("reused")
+            shop = (await shop_ref.get(transaction=tx)).to_dict()
+            cs = await cus_ref.get(transaction=tx)
+            c = cs.to_dict() if cs.exists else {}
+            seq = int(shop.get("head_seq", 0)) + 1
+            open_credits, allocations, left = list(c.get("open_credits", [])), [], amount_paise
+            for oc in open_credits:
+                if left <= 0:
+                    break
+                take = min(left, oc["open_paise"])
+                if take > 0:
+                    allocations.append({"seq": oc["seq"], "paise": take})
+                    oc["open_paise"] -= take
+                    left -= take
+            entry = {"shop_id": shop_id, "seq": seq, "type": "PAYMENT", "customer_id": cus, "item": "",
+                     "amount_paise": amount_paise, "owner_clip_sha256": None, "customer_clip_sha256": None,
+                     "proof_status": "NA", "proposal_id": f"{source}-{proof_id[:24]}",
+                     "prev_hash": shop.get("head_hash") or GENESIS_HASH}
+            entry["entry_hash"] = entry_hash(entry)
+            entry.update({"source": source, "evidence": evidence, "allocations": allocations, "committed_at": at,
+                          "dispute_status": "NONE"})
+            balance = c.get("balance_paise", 0) - amount_paise
+            tx.create(self.entry_ref(shop_id, seq), entry)
+            tx.update(shop_ref, {"head_seq": seq, "head_hash": entry["entry_hash"]})
+            tx.set(cus_ref, {"balance_paise": balance, "open_credits": [o for o in open_credits if o["open_paise"] > 0],
+                             "last_seq": seq}, merge=True)
+            for g in guards:
+                tx.create(g, {"seq": seq, "at": at})
+            for ref, data in (extra(seq) if extra else []):
+                tx.set(ref, data)
+            return Ok({"entry": entry, "balance_paise": balance})
+
+        return await self._run(run, on_exists=Conflict("reused"))
+
+    async def undo_payment(self, shop_id: str, seq: int, at: datetime, actor: str = "owner"):
+        """Owner's Undo on an automatic payment: a REVERSAL entry (its hashed item names the payment),
+        balance back up, the settled credits open again. The payment entry itself is never edited."""
+        shop_ref, pay_ref = self.shop_ref(shop_id), self.entry_ref(shop_id, seq)
+
+        @firestore.async_transactional
+        async def run(tx):
+            ps = await pay_ref.get(transaction=tx)
+            if not ps.exists:
+                return NotFound("entry")
+            d = ps.to_dict()
+            ev_ref = shop_ref.collection("events").document(f"p{seq}-UNDONE")
+            if d.get("type") != "PAYMENT" or (await ev_ref.get(transaction=tx)).exists:
+                return Conflict("undone")
+            shop = (await shop_ref.get(transaction=tx)).to_dict()
+            cus_ref = self.customer_ref(shop_id, d["customer_id"])
+            cs = await cus_ref.get(transaction=tx)
+            c = cs.to_dict() if cs.exists else {}
+            new = int(shop.get("head_seq", 0)) + 1
+            entry = {"shop_id": shop_id, "seq": new, "type": "REVERSAL", "customer_id": d["customer_id"],
+                     "item": f"#{seq} payment hataya", "amount_paise": d["amount_paise"], "owner_clip_sha256": None,
+                     "customer_clip_sha256": None, "proof_status": "NA", "proposal_id": f"rev-{seq}",
+                     "prev_hash": shop.get("head_hash") or GENESIS_HASH}
+            entry["entry_hash"] = entry_hash(entry)
+            entry.update({"reverses_seq": seq, "committed_at": at, "dispute_status": "NONE", "allocations": [],
+                          "actor": actor})
+            opened = {o["seq"]: dict(o) for o in c.get("open_credits", [])}
+            for a in d.get("allocations", []):
+                opened.setdefault(a["seq"], {"seq": a["seq"], "open_paise": 0})["open_paise"] += a["paise"]
+            balance = c.get("balance_paise", 0) + d["amount_paise"]
+            tx.create(self.entry_ref(shop_id, new), entry)
+            tx.update(shop_ref, {"head_seq": new, "head_hash": entry["entry_hash"]})
+            tx.set(cus_ref, {"balance_paise": balance, "open_credits": sorted(opened.values(), key=lambda o: o["seq"]),
+                             "last_seq": new}, merge=True)
+            tx.create(ev_ref, {"kind": "payment", "seq": seq, "to": "UNDONE", "actor": actor, "at": at,
+                               "reversal_seq": new})
+            return Ok({"entry": entry, "balance_paise": balance})
+
+        return await self._run(run)
+
     def _outbox_tx(self, tx, shop_id: str, p: dict, seq: int, ehash: str, now: datetime) -> None:
         """Work after the reply that may not be lost (Service Contracts section 5).
 

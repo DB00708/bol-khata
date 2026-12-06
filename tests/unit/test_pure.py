@@ -84,8 +84,12 @@ def test_owner_prompt_asks_when_name_not_in_list():
     assert "If the name is not clearly in the customer list" in text and "only sounds similar" in text
 
 
-def test_pwa_khata_shows_dispute_label():
-    """Display fix for the NAHI beat: a DISPUTED entry is labelled on the khata screen."""
+def test_pwa_khata_shows_receipt_states_and_cards():
+    """flow.md section 8: each khata line shows its receipt state; owner cards for disputes and payments."""
     from pathlib import Path
     js = (Path(__file__).resolve().parents[2] / "pwa" / "app.js").read_text(encoding="utf-8")
-    assert 'e.dispute_status === "DISPUTED"' in js and "Aapatti" in js
+    for label in ('"pending"', '"confirmed"', '"vivaad mein"', '"resolved"', '"hata di gayi"'):
+        assert label in js
+    for card in ("Aapatti", "Payment verified", "Payment check", '"Undo"', '"Accept"', '"Reject"', "Entry galat thi"):
+        assert card in js
+    assert "payable_paise" in js and "/v1/claims" not in js

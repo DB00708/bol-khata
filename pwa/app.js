@@ -347,28 +347,41 @@ async function loadKhata() {
     const li = document.createElement("li");
     li.innerHTML = `<span></span><span class="bal ${c.balance_paise < 0 ? "adv" : ""}"></span>`;
     li.children[0].textContent = c.name;
-    li.children[1].textContent = balanceLabel(c.balance_paise);
+    li.children[1].textContent = dueLabel(c);
     li.onclick = () => loadEntries(c);
     ul.appendChild(li);
   }
 }
+
+// flow.md section 8: totals show both payable (what the Pay button asks for) and total (the ledger balance).
+function dueLabel(c) {
+  if (c.payable_paise === undefined || c.payable_paise === c.balance_paise) return balanceLabel(c.balance_paise);
+  return `${balanceLabel(Math.max(c.payable_paise, 0))} · kul ${inr(c.balance_paise)}`;
+}
+
+// Each entry shows its receipt state (flow.md section 8).
+const RECEIPT_LABEL = {
+  PENDING: "pending", ACKNOWLEDGED: "confirmed", DISPUTED: "vivaad mein", ESCALATED: "vivaad mein",
+  RESOLVED_BY_CUSTOMER: "resolved", RESOLVED_BY_OWNER: "resolved", REVERSED: "hata di gayi" };
 
 async function loadEntries(c) {
   const res = await api(`/v1/customers/${encodeURIComponent(c.id)}/entries?limit=20`);
   const rows = await res.json();
   const box = $("entries");
   box.innerHTML = `<h3></h3>`;
-  box.firstChild.textContent = `${c.name}: ${balanceLabel(c.balance_paise)}`;
+  box.firstChild.textContent = `${c.name}: ${dueLabel(c)}`;
   if (!rows.length) box.insertAdjacentHTML("beforeend", `<p class="muted">Koi entry nahi.</p>`);
   for (const e of rows) {
     const d = document.createElement("div");
     d.className = "entry";
-    const label = e.type === "CREDIT" ? `${inr(e.amount_paise)} · ${e.item}` : `${inr(e.amount_paise)} mile`;
+    const label = e.type === "CREDIT" ? `${inr(e.amount_paise)} · ${e.item}`
+      : e.type === "REVERSAL" ? `−${inr(e.amount_paise)} · ${e.item}` : `${inr(e.amount_paise)} mile`;
     d.innerHTML = `<div class="top"><span></span><span></span></div><div class="meta"></div>`;
     d.querySelector(".top").children[0].textContent = `#${e.seq} ${label}`;
     d.querySelector(".top").children[1].textContent =
-      (e.proof_status || "") + (e.dispute_status === "DISPUTED" ? " · Aapatti (disputed)" : "");
-    if (e.dispute_status === "DISPUTED") d.classList.add("disputed");
+      (e.proof_status || "") + (RECEIPT_LABEL[e.receipt_state] ? ` · ${RECEIPT_LABEL[e.receipt_state]}` : "");
+    if (e.receipt_state === "DISPUTED" || e.receipt_state === "ESCALATED") d.classList.add("disputed");
+    if (e.receipt_state === "REVERSED") d.classList.add("reversed");
     d.querySelector(".meta").textContent = `${(e.committed_at || "").replace("T", " ").slice(0, 16)} UTC · hash ${String(e.entry_hash).slice(0, 12)}…`;
     for (const [lbl, sha] of [["Owner ki awaaz", e.owner_clip_sha256], ["Customer ki awaaz", e.customer_clip_sha256]]) {
       if (!sha) continue;
@@ -395,30 +408,97 @@ async function verifyChain() {
   $("verify-out").textContent = r.ok ? `✓ ${r.entries} entries, chain theek hai` : `✗ seq ${r.first_bad_seq} pe gadbad`;
 }
 
-// ---------------------------------------------------------------- customer payment claims
-// "Maine pay kar diya" on WhatsApp makes a claim; it never changes the balance until the owner says Haan.
+// ---------------------------------------------------------------- owner cards (flow.md section 8)
+// Aapatti: an ESCALATED receipt. Payment verified: a screenshot passed every check (Undo).
+// Payment check: a screenshot failed a check (Accept / Reject). Polled every 5 s.
+function cardButtons(d, labels) {
+  const acts = d.querySelector(".actions");
+  return labels.map(([lbl, cls]) => {
+    const b = document.createElement("button");
+    b.className = cls; b.textContent = lbl; acts.appendChild(b); return b;
+  });
+}
+
+async function decide(path, yes, buttons) {
+  buttons.forEach((b) => { b.disabled = true; });
+  const body = await write(path,
+    (op) => ({ method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ op_id: op, yes }) }));
+  if (body.text) speak(body.text);
+  loadClaims();
+  if (!$("khata").hidden) loadKhata();
+}
+
+async function showShot(id, img) {
+  const r = await api(`/v1/payments/${encodeURIComponent(id)}/image`);
+  if (!r.ok) return speak("Screenshot nahi mila.");
+  img.src = URL.createObjectURL(await r.blob());
+  img.hidden = false;
+}
+
+function fieldsLine(f) {
+  if (!f) return "";
+  const parts = [f.payee_vpa, f.amount_inr != null ? `₹${f.amount_inr}` : null, f.status,
+    f.utr_or_txn_id ? `UTR ${f.utr_or_txn_id}` : null, f.datetime ? String(f.datetime).replace("T", " ").slice(0, 16) : null];
+  return parts.filter(Boolean).join(" · ");
+}
+
 async function loadClaims() {
   if (!token || $("counter").hidden) return;
-  let list = [];
-  try { const r = await api("/v1/claims", {}, 5000); if (r.ok) list = await r.json(); } catch (_) { return; }
+  let disputes = [], payments = [], alerts = [];
+  try {
+    const [r1, r2, r3] = await Promise.all([api("/v1/disputes", {}, 5000), api("/v1/payments", {}, 5000),
+      api("/v1/alerts", {}, 5000)]);
+    if (r1.ok) disputes = await r1.json();
+    if (r2.ok) payments = await r2.json();
+    if (r3.ok) alerts = await r3.json();
+  } catch (_) { return; }
   const box = $("claims");
+  const sig = JSON.stringify([disputes, payments.map((p) => [p.id, p.state]), alerts.map((a) => a.id)]);
+  if (box.dataset.sig === sig) return;          // unchanged: keep an opened screenshot on screen
+  box.dataset.sig = sig;
   box.innerHTML = "";
-  for (const c of list) {
+  for (const e of disputes) {
     const d = document.createElement("div");
-    d.className = "card claim";
-    d.innerHTML = `<div class="say"></div><div class="actions"><button class="primary">Haan</button><button class="secondary">Nahi</button></div>`;
-    d.querySelector(".say").textContent = c.text;
-    const [yes, no] = d.querySelectorAll("button");
-    const go = async (ans) => {
-      yes.disabled = no.disabled = true;
-      const body = await write(`/v1/claims/${encodeURIComponent(c.customer_id)}/decision`,
-        (op) => ({ method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ op_id: op, yes: ans }) }));
-      if (body._status === 200 && body.outcome === "committed") showCard("committed", c.name, "Ho gaya ✓", body.text);
-      play(body);
+    d.className = "card claim disputed";
+    d.innerHTML = `<div class="tag">Aapatti</div><div class="say"></div><div class="actions"></div>`;
+    d.querySelector(".say").textContent = e.text;
+    const [listen, ok, wrong] = cardButtons(d, [["▶ Baatcheet sunein", "secondary"], ["Entry sahi hai", "primary"],
+      ["Entry galat thi", "secondary"]]);
+    if (e.exchange_clip_sha256) listen.onclick = () => playClip(e.exchange_clip_sha256); else listen.hidden = true;
+    ok.onclick = () => decide(`/v1/disputes/${e.seq}/decision`, true, [ok, wrong]);
+    wrong.onclick = () => decide(`/v1/disputes/${e.seq}/decision`, false, [ok, wrong]);
+    box.appendChild(d);
+  }
+  for (const a of alerts) {
+    const d = document.createElement("div");
+    d.className = `card claim ${a.error ? "check" : ""}`;
+    d.innerHTML = `<div class="tag">Customer message</div><div class="say"></div><div class="actions"></div>`;
+    d.querySelector(".say").textContent = a.text;
+    const [ok] = cardButtons(d, [["Theek hai", "secondary"]]);
+    ok.onclick = async () => {
+      ok.disabled = true;
+      await write(`/v1/alerts/${encodeURIComponent(a.id)}/dismiss`,
+        (op) => ({ method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ op_id: op }) }));
       loadClaims();
     };
-    yes.onclick = () => go(true);
-    no.onclick = () => go(false);
+    box.appendChild(d);
+  }
+  for (const p of payments) {
+    const auto = p.state === "AUTO_ACCEPTED";
+    const d = document.createElement("div");
+    d.className = `card claim ${auto ? "verified" : "check"}`;
+    d.innerHTML = `<div class="tag"></div><div class="say"></div><div class="meta"></div><img class="shot" hidden alt="Payment screenshot"><div class="actions"></div>`;
+    d.querySelector(".tag").textContent = auto ? "Payment verified" : "Payment check";
+    d.querySelector(".say").textContent = p.text;
+    d.querySelector(".meta").textContent = fieldsLine(p.fields);
+    const img = d.querySelector("img");
+    const labels = [["Screenshot dekhein", "secondary"]].concat(auto ? [["Undo", "secondary"], ["Theek hai", "primary"]]
+      : [["Accept", "primary"], ["Reject", "secondary"]]);
+    const [view, a, b] = cardButtons(d, labels);
+    if (p.has_image) view.onclick = () => showShot(p.id, img); else view.hidden = true;
+    const path = `/v1/payments/${encodeURIComponent(p.id)}/decision`;
+    if (auto) { a.onclick = () => decide(path, false, [a, b]); b.onclick = () => decide(path, true, [a, b]); }
+    else { a.onclick = () => decide(path, true, [a, b]); b.onclick = () => decide(path, false, [a, b]); }
     box.appendChild(d);
   }
 }

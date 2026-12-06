@@ -140,11 +140,50 @@ async def task_reminder(request: Request):
     return JSONResponse({"result": type(r).__name__}, status_code=503)
 
 
-@router.post("/internal/cron/outbox-sweep")
-async def cron_sweep(request: Request):
+@router.post("/internal/tasks/screenshot-ask")
+async def task_screenshot_ask(request: Request):
+    """flow.md B2: 90 s after the Pay link opened, ask for the UPI screenshot (once per link)."""
     if not _internal_ok(request):
         return PlainTextResponse("unauthorized", status_code=401)
-    return JSONResponse(await _deps(request).notifier.sweep())
+    try:
+        b = await request.json()
+        shop_id, cus, tok = str(b["shop_id"]), str(b["customer_id"]), str(b["token"])
+    except (ValueError, KeyError, TypeError, AttributeError):
+        return JSONResponse({"error": "bad_body"}, status_code=400)
+    r = await _deps(request).notifier.screenshot_ask(shop_id, cus, tok)
+    if isinstance(r, (Ok, Duplicate, Refused, NotFound)):
+        return JSONResponse({"result": type(r).__name__, "reason": getattr(r, "reason", None)})
+    return JSONResponse({"result": type(r).__name__}, status_code=503)
+
+
+@router.post("/internal/tasks/pay-nudge")
+async def task_pay_nudge(request: Request):
+    """Screenshot nudge after a Pay link open: +2 h and the next day (cancelled by a screenshot or payment)."""
+    if not _internal_ok(request):
+        return PlainTextResponse("unauthorized", status_code=401)
+    try:
+        b = await request.json()
+        shop_id, cus, tok, n = str(b["shop_id"]), str(b["customer_id"]), str(b["token"]), int(b["n"])
+    except (ValueError, KeyError, TypeError, AttributeError):
+        return JSONResponse({"error": "bad_body"}, status_code=400)
+    r = await _deps(request).notifier.pay_nudge(shop_id, cus, tok, n)
+    if isinstance(r, (Ok, Duplicate, Refused, NotFound)):
+        return JSONResponse({"result": type(r).__name__, "reason": getattr(r, "reason", None)})
+    return JSONResponse({"result": type(r).__name__}, status_code=503)
+
+
+@router.post("/internal/cron/outbox-sweep")
+async def cron_sweep(request: Request):
+    """Cloud Scheduler, every 5 min: the outbox, then any inbound message stuck FAILED / PROCESSING."""
+    if not _internal_ok(request):
+        return PlainTextResponse("unauthorized", status_code=401)
+    n = _deps(request).notifier
+    out = await n.sweep()
+    try:
+        out.update({f"inbound_{k}": v for k, v in (await n.sweep_inbound()).items()})
+    except Exception:                                  # noqa: BLE001  the outbox result still counts
+        log.exception("inbound sweep failed")
+    return JSONResponse(out)
 
 
 # ---------------------------------------------------------------- public pages
@@ -163,6 +202,10 @@ async def pay(request: Request, token: str):
     if not vpa:
         return HTMLResponse("<h1>UPI not set up</h1>", status_code=404)
     name = shop.get("name") or d.cfg.upi_payee_name
+    try:
+        await d.notifier.pay_opened(token, t)          # flow.md B1: screenshot request 90 s later
+    except Exception:                                  # noqa: BLE001  the customer must still reach the UPI app
+        log.exception("pay_opened failed")
     url = (f"upi://pay?pa={quote(vpa, safe='@.')}&pn={quote(name)}&am={_amount(int(t['amount_paise']))}"
            f"&cu=INR&tn=BolKhata")
     return RedirectResponse(url, status_code=302)

@@ -52,3 +52,50 @@ async def webm_to_ogg(data: bytes, timeout_s: float = 5.0, ffmpeg: str | None = 
         log.warning("remux skipped: %s channels", ch)
         return None
     return out
+
+
+async def join_exchange(owner: bytes | None, customer: bytes | None, timeout_s: float = 10.0,
+                        ffmpeg: str | None = None) -> bytes | None:
+    """One voice note for a dispute: owner clip + 0.4 s tone + customer clip (either may be missing;
+    the tone only separates two parts). Decoded, joined in order, re-encoded as mono Ogg/Opus 48 kHz.
+    The stored originals are never changed; the hash chain keeps covering their own hashes."""
+    import os
+    import tempfile
+    exe = ffmpeg or shutil.which("ffmpeg")
+    parts = [p for p in (owner, customer) if p]
+    if not exe or not parts:
+        return None
+    norm = "aresample=48000,aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=mono"
+    with tempfile.TemporaryDirectory() as d:
+        args, labels, n = [exe, "-v", "error", "-y"], [], 0
+        filters = []
+        for k, data in enumerate(parts):
+            if k == 1:                                          # tone between owner and customer
+                args += ["-f", "lavfi", "-t", "0.4", "-i", "sine=frequency=880:sample_rate=48000"]
+                filters.append(f"[{n}:a]{norm},volume=0.25[t]")
+                labels.append("[t]")
+                n += 1
+            path = os.path.join(d, f"in{k}")
+            with open(path, "wb") as f:
+                f.write(data)
+            args += ["-i", path]
+            filters.append(f"[{n}:a]{norm}[p{k}]")
+            labels.append(f"[p{k}]")
+            n += 1
+        filters.append(f"{''.join(labels)}concat=n={len(labels)}:v=0:a=1[out]")
+        out = os.path.join(d, "out.ogg")
+        args += ["-filter_complex", ";".join(filters), "-map", "[out]", "-c:a", "libopus", "-b:a", "32k",
+                 "-ac", "1", "-f", "ogg", out]
+        try:
+            proc = await asyncio.create_subprocess_exec(*args, stdout=asyncio.subprocess.DEVNULL,
+                                                        stderr=asyncio.subprocess.PIPE)
+            _, err = await asyncio.wait_for(proc.communicate(), timeout_s)
+        except (asyncio.TimeoutError, OSError) as e:
+            log.warning("join skipped: %s", type(e).__name__)
+            return None
+        if proc.returncode != 0 or not os.path.exists(out):
+            log.warning("join failed: %s", (err or b"")[:200])
+            return None
+        with open(out, "rb") as f:
+            data = f.read()
+    return data if data[:4] == b"OggS" and opus_channels(data) == 1 else None

@@ -11,7 +11,8 @@ What it does (demo shop only; it refuses any shop id that does not start with "s
    entry #1, "pichhla hisaab", saved without proof), so the story matches the HLD example.
 4. Removes the outbox rows of that seed entry: no receipt or reminder goes out for it.
 5. Prints the balance and the chain check.
-It keeps each customer's WhatsApp 24 h window (Meta's state) and deletes open payment claims.
+It keeps each customer's WhatsApp 24 h window (Meta's state) and deletes receipts, payment checks,
+reuse guards (UTRs, images), pay links and events.
 Cloud Tasks reminders queued before the reset are not deleted; each one re-checks the balance.
 """
 from __future__ import annotations
@@ -48,6 +49,10 @@ async def delete_where(db, collection: str, field: str, shop: str) -> int:
 
 async def reset(db, shop: str) -> None:
     outbox = await delete_where(db, "outbox", "payload.shop_id", shop)
+    async for m in db.collection("messages").where(filter=FieldFilter("shop_id", "==", shop)).stream():
+        w = (m.to_dict() or {}).get("wamid")
+        if w:                                   # old buttons must not point at new entries after the reset
+            await db.collection("wamids").document(w).delete()
     msgs = await delete_where(db, "messages", "shop_id", shop)
     shop_ref = db.collection("shops").document(shop)
     # Keep the WhatsApp 24 h window: it is Meta's state (the customer's last message), not demo data.
@@ -56,9 +61,17 @@ async def reset(db, shop: str) -> None:
         w = (c.to_dict() or {}).get("window_open_until")
         if w:
             windows[c.id] = w
-    async for cl in shop_ref.collection("claims").stream():      # customer payment claims
-        await cl.reference.delete()
+    # Receipt states, payment checks, reuse guards and events are keyed by seq / UTR / image hash:
+    # a restarted ledger must not inherit them.
+    for sub in ("claims", "events", "receipts", "payment_claims", "used_utrs", "used_images", "alerts"):
+        async for d in shop_ref.collection(sub).stream():
+            await d.reference.delete()
+    await delete_where(db, "pay_tokens", "shop_id", shop)
     await seed(db, shop, reset=True, with_phone=True)
+    from google.cloud import firestore as _fs
+    async for c in shop_ref.collection("customers").stream():
+        await c.reference.update({k: _fs.DELETE_FIELD for k in ("pay_opened_at", "pay_opened_amount_paise", "pay_token")
+                                  if k in (c.to_dict() or {})} or {"reset_at": _fs.SERVER_TIMESTAMP})
     for cid, w in windows.items():
         await shop_ref.collection("customers").document(cid).set({"window_open_until": w}, merge=True)
     ledger = Ledger(db, settings)

@@ -130,6 +130,17 @@ class WhatsApp:
                                            for i, t in buttons[:3]]}}}
         return await self._send(key, body, {"kind": "buttons", **(meta or {})})
 
+    async def send_list(self, to: str, text: str, button: str, rows: list[tuple[str, str, str]], key: str,
+                        meta: dict | None = None):
+        """Interactive list (service window only). Meta: button <= 20, row id <= 200, title <= 24,
+        description <= 72, at most 10 rows (interactive-list-messages)."""
+        body = {"messaging_product": "whatsapp", "recipient_type": "individual", "to": e164(to),
+                "type": "interactive", "interactive": {
+                    "type": "list", "body": {"text": text[:4096]},
+                    "action": {"button": button[:20], "sections": [{"title": "Entries", "rows": [
+                        {"id": i[:200], "title": t[:24], "description": d[:72]} for i, t, d in rows[:10]]}]}}}
+        return await self._send(key, body, {"kind": "list", **(meta or {})})
+
     async def send_cta(self, to: str, text: str, label: str, url: str, key: str, meta: dict | None = None):
         """Interactive CTA URL button (service window only). Meta: display_text <= 20 chars
         (interactive-cta-url-messages); one URL button, no reply buttons in the same message."""
@@ -163,6 +174,26 @@ class WhatsApp:
         body = {"messaging_product": "whatsapp", "recipient_type": "individual", "to": e164(to), "type": "audio",
                 "audio": {"id": media_id, "voice": True}}
         return await self._post_message(key, body)
+
+    async def download_media(self, media_id: str) -> tuple[bytes, str] | None:
+        """Inbound media: GET /<version>/<MEDIA_ID> -> {url, mime_type}, then GET url with the same bearer
+        token (Meta media reference; the url expires after 5 minutes, so this runs right away). <= 5 MB."""
+        auth = await self._auth()
+        if auth is None or not media_id:
+            return None
+        try:
+            r = await self.transport("GET", f"{GRAPH}/{self.cfg.wa_graph_version}/{media_id}", {"headers": auth})
+            if r.status_code >= 300:
+                return None
+            j = r.json()
+            if not j.get("url"):
+                return None
+            r2 = await self.transport("GET", j["url"], {"headers": auth})
+        except httpx.HTTPError:
+            return None
+        if r2.status_code >= 300 or not r2.content or len(r2.content) > 5 * 1024 * 1024:
+            return None
+        return r2.content, (j.get("mime_type") or "image/jpeg").split(";")[0]
 
     # ---------------------------------------------------------------- internals
     def allowed(self, to: str) -> bool:
