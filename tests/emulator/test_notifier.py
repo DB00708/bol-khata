@@ -140,7 +140,10 @@ async def test_receipt_free_text_inside_window(env, db, shop, clock, phone):
     await add_entry(db, shop, clock)
     await n.sweep(shop_id=shop)
     [body] = meta.sent()
-    assert body["type"] == "text" and "₹200 aata udhaar" in body["text"]["body"] and "NAHI" in body["text"]["body"]
+    assert body["type"] == "interactive" and body["interactive"]["type"] == "button"
+    assert "₹200 aata udhaar" in body["interactive"]["body"]["text"]
+    assert [b["reply"] for b in body["interactive"]["action"]["buttons"]] == [
+        {"id": "ack:1", "title": "Sahi hai"}, {"id": "dis:1", "title": "Galat hai"}]
 
 
 async def test_no_phone_or_no_opt_in_sends_nothing(env, db, shop, clock, phone):
@@ -248,7 +251,10 @@ async def test_reminder_free_text_inside_window(env, db, shop, clock, phone):
         {"window_open_until": clock() + timedelta(hours=3)}, merge=True)
     assert isinstance(await n.send_reminder(shop, "cus_ramesh_sharma", manual=True), Ok)
     [body] = meta.sent()
-    assert body["type"] == "text" and "₹1,250 baaki" in body["text"]["body"] and "https://api.test/pay/" in body["text"]["body"]
+    i = body["interactive"]
+    assert body["type"] == "interactive" and i["type"] == "cta_url" and "₹1,250 baaki" in i["body"]["text"]
+    assert i["action"]["name"] == "cta_url" and i["action"]["parameters"]["display_text"] == "₹1,250 Pay karein"
+    assert i["action"]["parameters"]["url"].startswith("https://api.test/pay/")
 
 
 # ---------------------------------------------------------------- proof
@@ -492,9 +498,9 @@ async def test_assume_window_flag_is_allowlist_only(db, shop, clock, phone):
     await add_entry(db, shop, clock)
     await n.sweep(shop_id=shop)
     [body] = meta.sent()
-    assert body["type"] == "text" and body["to"] == phone                 # receipt as free text
+    assert body["type"] == "interactive" and body["to"] == phone          # receipt with buttons (window assumed)
     assert isinstance(await n.send_reminder(shop, "cus_ramesh_sharma", manual=True), Ok)
-    assert meta.sent()[-1]["type"] == "text"
+    assert meta.sent()[-1]["type"] == "interactive"
     # Flag off: no window record -> template, as before.
     off = cfg_for(phone)
     assert Notifier(db, WhatsApp(db, off, transport=meta, secrets=secrets_fake, now=clock), off,
@@ -560,3 +566,183 @@ async def test_resolve_store_down_is_503(http, monkeypatch):
     monkeypatch.setattr(the_app.state.deps.ledger, "customers", down)
     r = await http.get("/v1/customers/resolve", params={"name": "Sharma ji"})
     assert r.status_code == 503 and r.json()["dependency"] == "store"
+
+
+# ---------------------------------------------------------------- buttons (6 Dec): Sahi hai, Galat hai, pay claim
+class FakeVoice:
+    async def speak(self, text, deadline, request_id=""):
+        from app.voice.voice import SpeakResult
+        return SpeakResult(text, None, "browser", "ok", 0)
+
+
+def tap(phone: str, rid: str, title: str) -> dict:
+    """Webhook for a reply-button tap (Meta: messages[].interactive.button_reply {id, title})."""
+    return {"object": "whatsapp_business_account", "entry": [{"id": "WABA", "changes": [{"field": "messages", "value": {
+        "messaging_product": "whatsapp", "messages": [{"from": phone.lstrip("+"), "id": f"wamid.tap{uuid.uuid4().hex[:8]}",
+                                                       "timestamp": "1764900000", "type": "interactive",
+                                                       "context": {"from": "PN", "id": "wamid.receipt"},
+                                                       "interactive": {"type": "button_reply",
+                                                                       "button_reply": {"id": rid, "title": title}}}]}}]}]}
+
+
+async def open_window(db, shop, clock, cus="cus_ramesh_sharma"):
+    await db.collection("shops").document(shop).collection("customers").document(cus).set(
+        {"window_open_until": clock() + timedelta(hours=3)}, merge=True)
+
+
+async def entry_doc(db, shop, seq=1):
+    return (await db.collection("shops").document(shop).collection("entries").document(f"{seq:08d}").get()).to_dict()
+
+
+async def balance_of(db, shop, cus="cus_ramesh_sharma"):
+    return (await db.collection("shops").document(shop).collection("customers").document(cus).get()).to_dict()["balance_paise"]
+
+
+async def test_window_closed_receipt_stays_template(env, db, shop, clock, phone):
+    n, meta, *_ = env
+    await give_phone(db, shop, phone)
+    await add_entry(db, shop, clock)
+    await n.sweep(shop_id=shop)
+    assert [b["type"] for b in meta.sent()] == ["template"]
+
+
+async def test_sahi_hai_sends_followup_once(http, env, db, shop, clock, phone):
+    n, meta, *_ = env
+    await give_phone(db, shop, phone, balance=145000)
+    await open_window(db, shop, clock)
+    await add_entry(db, shop, clock)
+    await n.sweep(shop_id=shop)
+    for _ in range(2):                                                       # double tap: one follow-up
+        raw, headers = signed(tap(phone, "ack:1", "Sahi hai"))
+        assert (await http.post("/webhooks/whatsapp", content=raw, headers=headers)).status_code == 200
+    rcpt, cta, btn = meta.sent()
+    assert rcpt["interactive"]["type"] == "button"
+    assert cta["interactive"]["type"] == "cta_url"
+    assert cta["interactive"]["body"]["text"].startswith("Dhanyavaad Ramesh Sharma ji. Kul baaki ₹1,450.")
+    assert cta["interactive"]["action"]["parameters"]["display_text"] == "₹1,450 Pay karein"
+    assert [b["reply"] for b in btn["interactive"]["action"]["buttons"]] == [{"id": "paid:1", "title": "Maine pay kar diya"}]
+    assert (await entry_doc(db, shop))["ack_status"] == "ACKED"
+    assert await balance_of(db, shop) == 145000
+
+
+async def test_typed_ha_sahi_h_acknowledges(env, db, shop, clock, phone):
+    n, meta, *_ = env
+    await give_phone(db, shop, phone)
+    await open_window(db, shop, clock)
+    await add_entry(db, shop, clock)
+    await n.sweep(shop_id=shop)
+    await n.handle_webhook(inbound(phone, "Ha sahi h"))
+    assert (await entry_doc(db, shop))["ack_status"] == "ACKED"
+    assert len(meta.sent()) == 3
+
+
+async def test_galat_hai_disputes_and_sends_own_clip(http, env, db, shop, clock, phone):
+    n, meta, _, clips = env
+    await give_phone(db, shop, phone)
+    await open_window(db, shop, clock)
+    ogg = b"OggS" + bytes(24) + b"OpusHead" + bytes([1, 1]) + b"\x05" * 200
+    ref = await clips.put(shop, ogg, "audio/ogg")
+    e = await add_entry(db, shop, clock, clip_sha=ref.sha256)
+    await n.sweep(shop_id=shop)
+    for _ in range(2):
+        raw, headers = signed(tap(phone, "dis:1", "Galat hai"))
+        assert (await http.post("/webhooks/whatsapp", content=raw, headers=headers)).status_code == 200
+    assert (await entry_doc(db, shop))["dispute_status"] == "DISPUTED"
+    assert await balance_of(db, shop) == 20000                               # balance unchanged
+    sent = meta.sent()
+    assert [b["type"] for b in sent] == ["interactive", "audio", "text"]     # receipt, own clip, text: once
+    assert all(b["to"] == phone for b in sent)
+    assert sent[1]["audio"]["voice"] is True
+    assert sent[2]["text"]["body"].startswith("Ye aapki ") and f"Hash {e['entry_hash'][:12]}" in sent[2]["text"]["body"]
+    assert "₹200 aata confirm kiya tha" in sent[2]["text"]["body"]
+    assert sum(u.endswith("/media") for _, u, _ in meta.calls) == 1
+
+
+async def test_galat_hai_without_proof_sends_text_only(env, db, shop, clock, phone):
+    n, meta, *_ = env
+    await give_phone(db, shop, phone)
+    await open_window(db, shop, clock)
+    await add_entry(db, shop, clock, proof="UNCONFIRMED")
+    await n.sweep(shop_id=shop)
+    await n.handle_webhook(tap(phone, "dis:1", "Galat hai"))
+    assert meta.sent()[-1]["text"]["body"] == "Is entry ka voice proof nahi hai; dukaan pe baat karein."
+    assert not any(u.endswith("/media") for _, u, _ in meta.calls)
+
+
+async def test_button_for_another_customers_entry_is_ignored(env, db, shop, clock, phone):
+    n, meta, _, clips = env
+    await give_phone(db, shop, phone)
+    await open_window(db, shop, clock)
+    ref = await clips.put(shop, b"OggS" + bytes(24) + b"OpusHead" + bytes([1, 1]) + b"\x05" * 200, "audio/ogg")
+    await add_entry(db, shop, clock, seq=2, cus="cus_verma", clip_sha=ref.sha256)   # Verma's clip
+    await n.handle_webhook(tap(phone, "dis:2", "Galat hai"))
+    await n.handle_webhook(tap(phone, "ack:2", "Sahi hai"))
+    e = await entry_doc(db, shop, 2)
+    assert e["dispute_status"] == "NONE" and "ack_status" not in e
+    assert meta.sent() == [] and not any(u.endswith("/media") for _, u, _ in meta.calls)
+
+
+async def make_claim(n, db, shop, clock, phone):
+    await give_phone(db, shop, phone, balance=20000)
+    await open_window(db, shop, clock)
+    for _ in range(2):                                                       # double tap: one claim
+        await n.handle_webhook(tap(phone, "paid:1", "Maine pay kar diya"))
+    claims = [d.to_dict() async for d in db.collection("shops").document(shop).collection("claims").stream()]
+    assert len(claims) == 1 and claims[0]["state"] == "PENDING" and claims[0]["source"] == "customer_claim"
+    assert claims[0]["amount_paise"] == 20000
+
+
+async def test_claim_never_commits_alone(env, db, shop, clock, phone):
+    n, meta, *_ = env
+    await make_claim(n, db, shop, clock, phone)
+    assert await balance_of(db, shop) == 20000
+    assert [d async for d in db.collection("shops").document(shop).collection("entries").stream()] == []
+    assert meta.sent() == []
+
+
+async def test_claim_owner_haan_commits_payment_and_receipt(env, db, shop, clock, phone):
+    from app.gateway import claims
+    n, meta, *_ = env
+    await make_claim(n, db, shop, clock, phone)
+    ledger = Ledger(db, n.cfg, now=clock)
+    [c] = await claims.pending(n, shop)
+    assert c["text"] == "Ramesh Sharma kehte hain ₹200 UPI se de diya. Confirm karein?"
+    body = await claims.decide(ledger, FakeVoice(), n, shop, "cus_ramesh_sharma", True)
+    assert body["outcome"] == "committed" and body["balance_paise"] == 0
+    again = await claims.decide(ledger, FakeVoice(), n, shop, "cus_ramesh_sharma", True)
+    assert again.get("duplicate") is True                                   # double Haan: one payment
+    entries = [d.to_dict() async for d in db.collection("shops").document(shop).collection("entries").stream()]
+    assert [(e["type"], e["amount_paise"]) for e in entries] == [("PAYMENT", 20000)]
+    assert await balance_of(db, shop) == 0
+    await n.sweep(shop_id=shop)
+    [rcpt] = meta.sent()
+    assert rcpt["text"]["body"] == "₹200 mil gaye. Kul baaki ₹0. Dhanyavaad!"
+    assert await claims.pending(n, shop) == []
+
+
+async def test_claim_owner_nahi_leaves_balance(env, db, shop, clock, phone):
+    from app.gateway import claims
+    n, meta, *_ = env
+    await make_claim(n, db, shop, clock, phone)
+    ledger = Ledger(db, n.cfg, now=clock)
+    body = await claims.decide(ledger, FakeVoice(), n, shop, "cus_ramesh_sharma", False)
+    assert body["outcome"] == "rejected"
+    assert await balance_of(db, shop) == 20000
+    assert [b["text"]["body"] for b in meta.sent()] == ["Payment abhi nahi dikha, dukaan pe baat karein."]
+    assert (await claims.decide(ledger, FakeVoice(), n, shop, "cus_ramesh_sharma", True)).get("duplicate") is True
+    assert await balance_of(db, shop) == 20000
+
+
+async def test_demo_reset_keeps_window(db, shop, clock, monkeypatch, phone):
+    from scripts.demo_reset import reset
+    monkeypatch.setenv("WA_TEST_RECIPIENT", phone)
+    await reset(db, shop)
+    until = clock() + timedelta(hours=5)
+    await open_window(db, shop, clock)
+    await db.collection("shops").document(shop).collection("customers").document("cus_ramesh_sharma").set(
+        {"window_open_until": until}, merge=True)
+    await db.collection("shops").document(shop).collection("claims").document("cus_ramesh_sharma").set({"state": "PENDING"})
+    await reset(db, shop)
+    cus = (await db.collection("shops").document(shop).collection("customers").document("cus_ramesh_sharma").get()).to_dict()
+    assert cus["window_open_until"] == until and cus["balance_paise"] == 125000
+    assert [d async for d in db.collection("shops").document(shop).collection("claims").stream()] == []

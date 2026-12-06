@@ -395,6 +395,35 @@ async function verifyChain() {
   $("verify-out").textContent = r.ok ? `✓ ${r.entries} entries, chain theek hai` : `✗ seq ${r.first_bad_seq} pe gadbad`;
 }
 
+// ---------------------------------------------------------------- customer payment claims
+// "Maine pay kar diya" on WhatsApp makes a claim; it never changes the balance until the owner says Haan.
+async function loadClaims() {
+  if (!token || $("counter").hidden) return;
+  let list = [];
+  try { const r = await api("/v1/claims", {}, 5000); if (r.ok) list = await r.json(); } catch (_) { return; }
+  const box = $("claims");
+  box.innerHTML = "";
+  for (const c of list) {
+    const d = document.createElement("div");
+    d.className = "card claim";
+    d.innerHTML = `<div class="say"></div><div class="actions"><button class="primary">Haan</button><button class="secondary">Nahi</button></div>`;
+    d.querySelector(".say").textContent = c.text;
+    const [yes, no] = d.querySelectorAll("button");
+    const go = async (ans) => {
+      yes.disabled = no.disabled = true;
+      const body = await write(`/v1/claims/${encodeURIComponent(c.customer_id)}/decision`,
+        (op) => ({ method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ op_id: op, yes: ans }) }));
+      if (body._status === 200 && body.outcome === "committed") showCard("committed", c.name, "Ho gaya ✓", body.text);
+      play(body);
+      loadClaims();
+    };
+    yes.onclick = () => go(true);
+    no.onclick = () => go(false);
+    box.appendChild(d);
+  }
+}
+setInterval(loadClaims, 5000);
+
 // ---------------------------------------------------------------- setup
 function showSetup(msg) {
   $("setup").hidden = false;

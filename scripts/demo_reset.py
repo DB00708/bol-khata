@@ -11,6 +11,7 @@ What it does (demo shop only; it refuses any shop id that does not start with "s
    entry #1, "pichhla hisaab", saved without proof), so the story matches the HLD example.
 4. Removes the outbox rows of that seed entry: no receipt or reminder goes out for it.
 5. Prints the balance and the chain check.
+It keeps each customer's WhatsApp 24 h window (Meta's state) and deletes open payment claims.
 Cloud Tasks reminders queued before the reset are not deleted; each one re-checks the balance.
 """
 from __future__ import annotations
@@ -48,7 +49,18 @@ async def delete_where(db, collection: str, field: str, shop: str) -> int:
 async def reset(db, shop: str) -> None:
     outbox = await delete_where(db, "outbox", "payload.shop_id", shop)
     msgs = await delete_where(db, "messages", "shop_id", shop)
+    shop_ref = db.collection("shops").document(shop)
+    # Keep the WhatsApp 24 h window: it is Meta's state (the customer's last message), not demo data.
+    windows = {}
+    async for c in shop_ref.collection("customers").stream():
+        w = (c.to_dict() or {}).get("window_open_until")
+        if w:
+            windows[c.id] = w
+    async for cl in shop_ref.collection("claims").stream():      # customer payment claims
+        await cl.reference.delete()
     await seed(db, shop, reset=True, with_phone=True)
+    for cid, w in windows.items():
+        await shop_ref.collection("customers").document(cid).set({"window_open_until": w}, merge=True)
     ledger = Ledger(db, settings)
     cus, amount, item = OPENING
     p = await ledger.create_proposal(shop, ProposalArgs(type="CREDIT", customer_ref=cus, amount_inr=amount,

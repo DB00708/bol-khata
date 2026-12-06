@@ -10,7 +10,7 @@ Wait until judging ends before steps 1 and 4 if judges may open the live URL (mi
 | 1 | Cloud Run min-instances 0 | stops the always-on instance cost | Claude or you |
 | 2 | WhatsApp sends off | no message can leave by accident | Claude or you |
 | 3 | Pause the outbox sweep scheduler | stops the 5-minute pings | Claude or you |
-| 4 | Purge the `reminders` queue (approved) | 6 demo reminders are due 12–13 Dec | Claude or you |
+| 4 | Purge the `reminders` queue (approved) | the demo reminders (from smoke runs and takes) are due from 12 Dec | Claude or you |
 | 5 | Revoke the demo shop token | the token was pasted into the demo phone | Claude or you |
 | 6 | Cancel the Gemini Enterprise trial **before 3 Jan 2027** | the trial turns paid | **you** (console login) |
 | 7 | WhatsApp webhook subscription: keep or delete | there is no override; the app-level subscription is the only one | Claude or you |
@@ -31,7 +31,7 @@ Wait until judging ends before steps 1 and 4 if judges may open the live URL (mi
    ```powershell
    gcloud --configuration=bolkhata scheduler jobs pause outbox-sweep --location asia-south1
    ```
-4. Purge the reminders queue (cannot be undone; the 6 tasks are demo reminders only):
+4. Purge the reminders queue (cannot be undone; every task in it is a demo reminder):
    ```powershell
    gcloud --configuration=bolkhata tasks queues purge reminders --location asia-south1
    ```
@@ -55,6 +55,10 @@ Wait until judging ends before steps 1 and 4 if judges may open the live URL (mi
    ```
    Then delete the "Google Cloud ADC (temporary)" section in `~/.claude/CLAUDE.md`.
 9. Business Manager → System users → `bolkhata-api` → revoke and regenerate the token; add the new value as a new version of the `wa-token` secret. Change the two-step PIN of the business number. Both need a Meta login, so wait until your Facebook account is unlocked.
+
+## Also
+
+- Button templates `udhaar_receipt_btn_hi` and `udhaar_reminder_btn_hi` were submitted on 6 Dec and are not used by the code. Keep them for later, or delete them (Graph API `DELETE /<WABA_ID>/message_templates?name=<name>`).
 
 ## Not needed
 

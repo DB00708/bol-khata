@@ -119,6 +119,26 @@ class WhatsApp:
                 "text": {"body": text, "preview_url": True}}
         return await self._send(key, body, {"kind": "text", **(meta or {})})
 
+    async def send_buttons(self, to: str, text: str, buttons: list[tuple[str, str]], key: str,
+                           meta: dict | None = None):
+        """Interactive reply buttons (service window only). Meta: max 3 buttons, title <= 20 chars,
+        id <= 256 chars, body <= 1024 chars (interactive-reply-buttons-messages)."""
+        body = {"messaging_product": "whatsapp", "recipient_type": "individual", "to": e164(to),
+                "type": "interactive", "interactive": {
+                    "type": "button", "body": {"text": text[:1024]},
+                    "action": {"buttons": [{"type": "reply", "reply": {"id": i[:256], "title": t[:20]}}
+                                           for i, t in buttons[:3]]}}}
+        return await self._send(key, body, {"kind": "buttons", **(meta or {})})
+
+    async def send_cta(self, to: str, text: str, label: str, url: str, key: str, meta: dict | None = None):
+        """Interactive CTA URL button (service window only). Meta: display_text <= 20 chars
+        (interactive-cta-url-messages); one URL button, no reply buttons in the same message."""
+        body = {"messaging_product": "whatsapp", "recipient_type": "individual", "to": e164(to),
+                "type": "interactive", "interactive": {
+                    "type": "cta_url", "body": {"text": text[:1024]},
+                    "action": {"name": "cta_url", "parameters": {"display_text": label[:20], "url": url}}}}
+        return await self._send(key, body, {"kind": "cta", **(meta or {})})
+
     async def send_audio(self, to: str, data: bytes, mime: str, key: str, meta: dict | None = None):
         """Voice note: OGG/OPUS mono only (Meta's media page). Other containers -> Refused."""
         if mime.split(";")[0] != "audio/ogg":

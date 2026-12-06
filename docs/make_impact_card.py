@@ -26,7 +26,7 @@ for i, (big, label, sub) in enumerate(tiles):
     ax.text(x + 17, 43.5, label, ha="center", fontsize=13, weight="bold", color=INK)
     ax.text(x + 17, 39.5, sub, ha="center", va="top", fontsize=11, color=MUTED, linespacing=1.4)
 
-foot = "Measured 6 Dec 2026 on 82 real voice clips (quiet, TV noise, roles swapped). 182 tests pass."
+foot = "Measured 6 Dec 2026 on 82 real voice clips (quiet, TV noise, roles swapped). 192 tests pass."
 h2 = Path(__file__).resolve().parent / "holdout2_result.json"   # written by scripts/holdout2_pipeline.py, if a fresh holdout was recorded
 if h2.exists():
     r = json.loads(h2.read_text(encoding="utf-8"))

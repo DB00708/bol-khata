@@ -181,9 +181,13 @@ class Notifier:
                   bal_txt, e["entry_hash"][:12]]
         key = f"rcpt-{shop_id}-{seq}"
         meta = {"shop_id": shop_id, "customer_id": e["customer_id"], "seq": seq, "purpose": "receipt"}
-        if self._window_open(c):
-            text = (f"Namaste {params[0]} ji, {params[1]} mein ₹{params[2]} {params[3]} likha gaya. "
-                    f"Kul baaki ₹{params[4]}. Hash {params[5]}. Galat ho to NAHI likhein.")
+        if self._window_open(c):        # inside the 24 h window: interactive message, no template needed
+            if e["type"] == "CREDIT":
+                text = (f"Namaste {params[0]} ji, {params[1]} mein ₹{params[2]} {params[3]} likha gaya. "
+                        f"Kul baaki ₹{params[4]}. Hash {params[5]}.")
+                return await self.wa.send_buttons(c["phone_e164"], text,
+                                                  [(f"ack:{seq}", "Sahi hai"), (f"dis:{seq}", "Galat hai")], key, meta)
+            text = f"₹{params[2]} mil gaye. Kul baaki ₹{params[4]}. Dhanyavaad!"
             return await self.wa.send_text(c["phone_e164"], text, key, meta)
         return await self.wa.send_template(c["phone_e164"], self.cfg.wa_template_receipt, params, key, meta)
 
@@ -220,10 +224,9 @@ class Notifier:
         day = self.now().astimezone(IST).date().isoformat()
         key = f"rem-{shop_id}-{cus}-{day if manual else due}"
         meta = {"shop_id": shop_id, "customer_id": cus, "purpose": "reminder"}
-        if self._window_open(c):        # inside the 24 h window: free text, no template needed
-            text = (f"Namaste {params[0]} ji, {params[1]} mein aapka ₹{params[2]} baaki hai. "
-                    f"UPI se dene ke liye: {params[3]}")
-            return await self.wa.send_text(c["phone_e164"], text, key, meta)
+        if self._window_open(c):        # inside the 24 h window: CTA URL button, no template needed
+            text = f"Namaste {params[0]} ji, {params[1]} mein aapka ₹{params[2]} baaki hai."
+            return await self.wa.send_cta(c["phone_e164"], text, f"₹{params[2]} Pay karein", params[3], key, meta)
         return await self.wa.send_template(c["phone_e164"], self.cfg.wa_template_reminder, params, key, meta)
 
     # ---------------------------------------------------------------- proof
@@ -331,13 +334,17 @@ class Notifier:
         shop_id, cus = ph.to_dict()["shop_id"], ph.to_dict()["customer_id"]
         now = self.now()
         await self.customer(shop_id, cus).set({"window_open_until": now + timedelta(hours=self.cfg.window_hours)}, merge=True)
-        text = ((m.get("text") or {}).get("body") or "").strip().upper().strip(".!")
-        if text not in ("NAHI", "NAHIN", "NO"):
-            return None
-        return await self.handle_customer_reply(shop_id, cus, now)
+        action, seq = classify_reply(m)
+        if action == "dis":
+            return await (self.dispute(shop_id, cus, seq, now) if seq else self.handle_customer_reply(shop_id, cus, now))
+        if action == "ack":
+            await self.acknowledge(shop_id, cus, seq, now)
+        elif action == "paid":
+            await self.claim_payment(shop_id, cus, now)
+        return None
 
-    async def handle_customer_reply(self, shop_id: str, cus: str, received_at: datetime):
-        """NAHI within 24 h of the latest receipt -> that entry DISPUTED (conditional, once)."""
+    async def _latest_receipt_seq(self, shop_id: str, cus: str, received_at: datetime) -> int | None:
+        """A typed reply (no button id) refers to the latest receipt of the last 24 h."""
         latest = None
         async for s in self.db.collection("messages").where(filter=FieldFilter("customer_id", "==", cus)).stream():
             d = s.to_dict()
@@ -346,14 +353,155 @@ class Notifier:
                     latest = d
         if latest is None or received_at - latest["sent_at"] > timedelta(hours=24):
             return None
-        ref = self.shop(shop_id).collection("entries").document(f"{int(latest['seq']):08d}")
+        return int(latest["seq"])
+
+    async def handle_customer_reply(self, shop_id: str, cus: str, received_at: datetime):
+        """Typed NAHI within 24 h of the latest receipt -> that entry DISPUTED (conditional, once)."""
+        return await self.dispute(shop_id, cus, None, received_at)
+
+    async def _mark(self, shop_id: str, cus: str, seq: int, field: str, value: str, at: datetime) -> bool:
+        """Set a customer-reply status on the entry once. The entry must belong to this customer
+        (a button id is customer input). Balances never change here (LLD section 2)."""
+        ref = self.shop(shop_id).collection("entries").document(f"{int(seq):08d}")
         from google.cloud import firestore
 
         @firestore.async_transactional
         async def run(tx):
             s = await ref.get(transaction=tx)
-            if not s.exists or s.to_dict().get("dispute_status") not in (None, "NONE"):
-                return None
-            tx.update(ref, {"dispute_status": "DISPUTED", "disputed_at": received_at})
-            return int(latest["seq"])
+            d = s.to_dict() if s.exists else None
+            if not d or d.get("customer_id") != cus or d.get("type") != "CREDIT":
+                return False
+            if d.get(field) not in (None, "NONE"):
+                return False
+            if field == "ack_status" and d.get("dispute_status") not in (None, "NONE"):
+                return False                                        # disputed first: a later "Sahi hai" is ignored
+            tx.update(ref, {field: value, f"{value.lower()}_at": at})
+            return True
         return await run(self.db.transaction())
+
+    async def dispute(self, shop_id: str, cus: str, seq: int | None, at: datetime):
+        """"Galat hai" / NAHI: mark DISPUTED once, then send the customer their own confirmation."""
+        seq = seq or await self._latest_receipt_seq(shop_id, cus, at)
+        if not seq or not await self._mark(shop_id, cus, seq, "dispute_status", "DISPUTED", at):
+            return None
+        try:
+            await self.send_dispute_proof(shop_id, cus, seq)
+        except Exception:                                           # noqa: BLE001  the dispute is saved either way
+            log.exception("dispute proof send failed")
+        return seq
+
+    async def send_dispute_proof(self, shop_id: str, cus: str, seq: int):
+        """The clip goes only to the customer who spoke it: entry.customer_id == the sender, and the
+        phone comes from that customer's own record."""
+        e = await self._entry(shop_id, seq)
+        c = (await self.customer(shop_id, cus).get()).to_dict() or {}
+        if not e or e.get("customer_id") != cus or not c.get("phone_e164"):
+            return NotFound("entry")
+        meta = {"shop_id": shop_id, "customer_id": cus, "seq": seq, "purpose": "dispute_proof"}
+        base = f"disp-{shop_id}-{seq}"
+        if e.get("proof_status") != "CONFIRMED" or not e.get("customer_clip_sha256"):
+            return await self.wa.send_text(c["phone_e164"], "Is entry ka voice proof nahi hai; dukaan pe baat karein.",
+                                           f"{base}-text", meta)
+        audio = await self.clips.get(shop_id, e["customer_clip_sha256"]) if self.clips else None
+        voice = None
+        if audio and audio[:4] == b"OggS" and opus_channels(audio) == 1:
+            voice = audio
+        elif audio:
+            voice = await webm_to_ogg(audio)
+        when = e["committed_at"].astimezone(IST)
+        text = (f"Ye aapki {when.day} {when:%b} ki awaaz hai jisme aapne {speech.inr(e['amount_paise'])} "
+                f"{e.get('item', '')} confirm kiya tha. Hash {e['entry_hash'][:12]}. "
+                f"Fir bhi galat lage to dukaan pe baat karein.").replace("  ", " ")
+        if voice:
+            await self.wa.send_audio(c["phone_e164"], voice, "audio/ogg", f"{base}-audio", meta)
+        else:                                                       # remux failed: the link carries the proof
+            tok = await self.make_token("proof", {"shop_id": shop_id, "seq": seq}, self.cfg.proof_token_days)
+            text += f" Sunein: {self.link(f'/proof/{tok}')}"
+        return await self.wa.send_text(c["phone_e164"], text, f"{base}-text", meta)
+
+    async def acknowledge(self, shop_id: str, cus: str, seq: int | None, at: datetime):
+        """"Sahi hai": mark the receipt acknowledged once, then one follow-up with the pay button."""
+        seq = seq or await self._latest_receipt_seq(shop_id, cus, at)
+        if not seq or not await self._mark(shop_id, cus, seq, "ack_status", "ACKED", at):
+            return None
+        c = (await self.customer(shop_id, cus).get()).to_dict() or {}
+        bal = int(c.get("balance_paise", 0))
+        if not c.get("phone_e164") or bal <= 0:
+            return None
+        tok = await self.make_token("pay", {"shop_id": shop_id, "customer_id": cus, "amount_paise": bal},
+                                    self.cfg.pay_token_days)
+        meta = {"shop_id": shop_id, "customer_id": cus, "seq": seq, "purpose": "ack_followup"}
+        text = f"Dhanyavaad {c.get('name', '')} ji. Kul baaki ₹{rupees(bal)}. Jab chahein, yahan se de sakte hain:"
+        r = await self.wa.send_cta(c["phone_e164"], text, f"₹{rupees(bal)} Pay karein", self.link(f"/pay/{tok}"),
+                                   f"ack-{shop_id}-{seq}-pay", meta)
+        # A CTA URL message holds one URL button and no reply buttons (Meta schema), so the
+        # "Maine pay kar diya" button goes in a second message.
+        await self.wa.send_buttons(c["phone_e164"], "UPI se de diya ho to yahan batayein.",
+                                   [(f"paid:{seq}", "Maine pay kar diya")], f"ack-{shop_id}-{seq}-paid", meta)
+        return r
+
+    def claim_ref(self, shop_id: str, cus: str):
+        return self.shop(shop_id).collection("claims").document(cus)
+
+    async def claim_payment(self, shop_id: str, cus: str, at: datetime):
+        """"Maine pay kar diya": a pending claim for the full balance, one open claim per customer.
+        It never changes the balance; only the owner's Haan commits a payment."""
+        cref, cusref = self.claim_ref(shop_id, cus), self.customer(shop_id, cus)
+        from google.cloud import firestore
+
+        @firestore.async_transactional
+        async def run(tx):
+            cl = await cref.get(transaction=tx)
+            cs = await cusref.get(transaction=tx)
+            if cl.exists and cl.to_dict().get("state") in ("PENDING", "CONFIRMING"):
+                return False
+            c = cs.to_dict() if cs.exists else {}
+            bal = int(c.get("balance_paise", 0))
+            if bal <= 0:
+                return False
+            tx.set(cref, {"customer_id": cus, "customer_name": c.get("name", ""), "amount_paise": bal,
+                          "state": "PENDING", "source": "customer_claim", "claim_id": f"{int(at.timestamp())}",
+                          "created_at": at})
+            return True
+        return await run(self.db.transaction())
+
+    async def reject_claim_notice(self, shop_id: str, cus: str, claim_id: str):
+        c = (await self.customer(shop_id, cus).get()).to_dict() or {}
+        if not c.get("phone_e164") or not self._window_open(c):
+            return Refused("no_window")
+        return await self.wa.send_text(c["phone_e164"], "Payment abhi nahi dikha, dukaan pe baat karein.",
+                                       f"claimno-{shop_id}-{cus}-{claim_id}",
+                                       {"shop_id": shop_id, "customer_id": cus, "purpose": "claim_rejected"})
+
+
+DISPUTE_WORDS = {"NAHI", "NAHIN", "NO", "GALAT", "GALAT HAI", "GALAT H", "GALAT HE"}
+ACK_WORDS = {"HAAN", "HAN", "HA", "HAA", "HAAN JI", "HA JI", "YES", "OK", "SAHI", "SAHI HAI", "SAHI H", "SAHI HE",
+             "HA SAHI", "HA SAHI H", "HA SAHI HAI", "HAAN SAHI", "HAAN SAHI HAI", "HAAN SAHI H", "THEEK HAI", "THIK HAI"}
+PAID_WORDS = {"MAINE PAY KAR DIYA", "PAY KAR DIYA", "DE DIYA", "MAINE DE DIYA"}
+
+
+def classify_reply(m: dict) -> tuple[str | None, int | None]:
+    """-> (action, seq). Button ids (ours: "ack:12", "dis:12", "paid:12") win over text. Shapes:
+    interactive.button_reply {id, title} for reply buttons; button {payload, text} for template
+    quick replies; text.body for typed replies (Meta webhook reference)."""
+    t = m.get("type")
+    rid, words = "", ""
+    if t == "interactive":
+        br = (m.get("interactive") or {}).get("button_reply") or {}
+        rid, words = br.get("id") or "", br.get("title") or ""
+    elif t == "button":
+        b = m.get("button") or {}
+        rid, words = b.get("payload") or "", b.get("text") or ""
+    elif t == "text":
+        words = (m.get("text") or {}).get("body") or ""
+    kind, _, num = rid.partition(":")
+    if kind in ("ack", "dis", "paid"):
+        return kind, (int(num) if num.isdigit() else None)
+    w = " ".join(words.upper().replace(".", " ").replace("!", " ").replace(",", " ").split())
+    if w in DISPUTE_WORDS:
+        return "dis", None
+    if w in ACK_WORDS:
+        return "ack", None
+    if w in PAID_WORDS:
+        return "paid", None
+    return None, None

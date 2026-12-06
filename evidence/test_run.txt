@@ -1,3 +1,1 @@
-uv run pytest -q   (2026-12-06 IST, after the approved fixes, rev 00017)
-182 passed, 2 skipped, 359 warnings in 30.92s
-(the 2 skips are live model calls, run with RUN_LIVE=1)
+192 passed, 2 skipped, 359 warnings in 26.94s

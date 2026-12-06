@@ -255,6 +255,25 @@ async def post_owner_decision(request: Request, proposal_id: str, b: DecisionBod
     return reply(request, body)
 
 
+@app.get("/v1/claims")
+async def get_claims(request: Request, shop: str = Depends(shop_of)):
+    from app.gateway import claims
+    d = deps_of(request)
+    return [] if d.notifier is None else await claims.pending(d.notifier, shop)
+
+
+@app.post("/v1/claims/{customer_id}/decision")
+async def post_claim_decision(request: Request, customer_id: str, b: DecisionBody, shop: str = Depends(shop_of)):
+    from app.gateway import claims
+    d = deps_of(request)
+    if d.notifier is None:
+        raise HTTPException(503, "notifier")
+    body = await claims.decide(d.ledger, d.voice, d.notifier, shop, customer_id, b.yes,
+                               request_id=request.state.request_id)
+    after_commit(request, shop, body)
+    return reply(request, body)
+
+
 @app.get("/v1/customers")
 async def get_customers(request: Request, shop: str = Depends(shop_of)):
     from app.ledger import speech

@@ -71,3 +71,4 @@ nav { display: flex; gap: 6px; }
 input { width: 100%; padding: 12px; font-size: 16px; border-radius: 10px; border: 1px solid var(--line);
   margin-bottom: 10px; }
 .net { background: var(--bad); color: #fff; text-align: center; padding: 8px; font-size: 15px; position: sticky; top: 52px; z-index: 2; }
+.card.claim { border-color: var(--brand-2); margin-bottom: 12px; }

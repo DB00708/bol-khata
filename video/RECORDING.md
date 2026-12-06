@@ -35,10 +35,10 @@ Cloud Run already runs with **min-instances 1**, so there is no cold start. Noth
    uv run python scripts/demo_reset.py --yes
    ```
    Expect: 8 customers, Ramesh Sharma ₹1,250, chain OK.
-2. **Send any WhatsApp message from Cutu's phone to the business number** (for example "Hi"). Do it after the reset and 10 minutes before filming. The reset clears the 24-hour window that the proof voice note needs.
+2. **Send any WhatsApp message from Cutu's phone to the business number** (for example "Hi"). Do it after the reset and 10 minutes before filming. The receipt buttons and the voice note need WhatsApp's 24-hour window; this message opens it. (The reset keeps a window that is already open, but a fresh "Hi" makes sure.)
 3. Rehearse once without recording: Cutie says "Ramesh Sharma ji ka kitna baaki hai?" Expect "₹1,250 baaki". This does not write anything.
 4. Start the recording. Clap once (it marks the start). Record **take 1** (see `SCRIPT.md`). Stop.
-5. Start the recording again. Record **take 2** straight away. No reset between take 1 and take 2: take 2 disputes take 1's entry.
+5. Start the recording again. Record **take 2** straight away. No reset between take 1 and take 2: take 2 disputes take 1's entry with the **Galat hai** button.
 6. Watch both takes once. Check the list in section 4.
 7. If a take fails, go back to step 1 (reset, send "Hi" again, then take 1 and take 2).
 
@@ -46,8 +46,11 @@ Cloud Run already runs with **min-instances 1**, so there is no cold start. Noth
 - A turn takes longer than 4 s (Gemini sometimes spikes): retake.
 - The app asks a clarifying question instead of the read-back (unclear audio): speak closer and retake.
 - A notification, a personal message, an email or a phone number other than the demo ones is on screen: retake.
+- The receipt arrives without buttons (the window was closed): the app sent the approved template. Either type **NAHI** under it (same result: disputed + voice note), or reset, send "Hi" and retake.
 
-**WhatsApp sends per full attempt:** 2 (1 receipt + 1 proof voice note), all to the allowlisted number.
+**WhatsApp sends per full attempt:** 3 (1 receipt + 1 voice note + 1 text), all to the allowlisted number.
+
+**Optional extra (not in the 2-minute cut):** tap **Sahi hai** instead of Galat hai. Cutu gets "Dhanyavaad … Kul baaki ₹1,450" with a **₹1,450 Pay karein** button, then a **Maine pay kar diya** button. Tapping it shows the owner a card on the Counter tab: "Ramesh Sharma kehte hain ₹1,450 UPI se de diya. Confirm karein?" **Haan** writes the payment (balance ₹0, receipt "₹1,450 mil gaye…"); **Nahi** changes nothing. 3 more sends. Reset before filming the main takes.
 
 ## 3. Assemble (one command)
 

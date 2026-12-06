@@ -19,14 +19,15 @@ Built for the Hack2skill *Build with Google Gemini* hackathon, December 2026.
 | 3. Read back | Code | The sentence is built by code from the validated proposal, not by the model. It goes back as text; the phone speaks it. |
 | 4. Confirm | Customer | The customer's clip goes to the Verifier (Gemini audio): YES / NO / NONE plus the amount heard. |
 | 5. Commit | Code | One Firestore transaction: the clip may back one entry only, entry `n` stores `prev_hash = hash(n-1)`, balance and outbox row are written together. A "nahi" or a different amount never commits. |
-| 6. Notify | Code | Outbox worker sends the WhatsApp receipt (with the entry hash), schedules a reminder (Cloud Tasks) with a `/pay` link that opens UPI with the amount filled, sends proof on request. A customer reply "NAHI" marks the entry DISPUTED. |
-| 7. Gemini Enterprise | Owner | The same ledger as an ADK agent on **Agent Runtime**, registered in a **Gemini Enterprise** app: "Ramesh Sharma ji ka kitna baaki hai?", "reminder bhejo", "proof bhejo". |
+| 6. Notify | Code | Outbox worker sends the WhatsApp receipt (with the entry hash) and schedules a reminder (Cloud Tasks) with a `/pay` link that opens UPI with the amount filled. Inside WhatsApp's 24-hour window both are interactive: the receipt has **Sahi hai** / **Galat hai** buttons, the reminder a **₹… Pay karein** button; outside it the approved templates go out. |
+| 7. Customer reply | Customer | **Galat hai** (or typed NAHI) marks the entry DISPUTED (balance unchanged) and sends the customer their **own** confirmation clip back as a voice note with date and hash. **Sahi hai** sends one thank-you with a Pay button and **Maine pay kar diya**; that creates a payment *claim* the owner must confirm (Haan → normal payment entry, Nahi → nothing changes). The customer can never change the balance alone. |
+| 8. Gemini Enterprise | Owner | The same ledger as an ADK agent on **Agent Runtime**, registered in a **Gemini Enterprise** app: "Ramesh Sharma ji ka kitna baaki hai?", "reminder bhejo", "proof bhejo". |
 
 ## Numbers we measured
 
 | Metric | Value | How measured |
 | --- | --- | --- |
-| Tests | **182 passed, 2 skipped** | `uv run pytest -q` against the Firestore emulator (the 2 skips are live model calls, run with `RUN_LIVE=1`) |
+| Tests | **192 passed, 2 skipped** | `uv run pytest -q` against the Firestore emulator (the 2 skips are live model calls, run with `RUN_LIVE=1`) |
 | Wrong commits | **0** of 673 synthetic clips | NO, unclear and wrong-amount replies, end to end through the ledger |
 | Entry accuracy (owner turns) | 87% (307/351), holdout 85% | synthetic set, prompt v2 |
 | Verifier recall on clear YES | 80% (74/92) | synthetic set, prompt v3; a missed YES asks the customer again, it never commits wrongly |
@@ -34,7 +35,7 @@ Built for the Hack2skill *Build with Google Gemini* hackathon, December 2026.
 | Server time per turn | p50 1.30 s, p95 1.77 s (owner); p50 1.31 s, p95 1.70 s (confirm) | eval run, server-side total |
 | Model cost per confirmed entry | **₹0.05** (≈ $0.0006) | `usage` rows of the eval run, list prices |
 | Real voices: server time, cost | owner p50 1.27 s, p95 1.75 s; confirm p50 1.30 s; **₹0.08 per entry** (₹99 a month at 1,200 entries, ₹92.97/$) | real-set eval, 6 Dec |
-| Live end to end on Cloud Run | 10/10 checks; client round-trip p50 1.7 s; WhatsApp receipt delivered (webhook status) | `scripts/live_smoke.py`, run log in `eval/results/` |
+| Live end to end on Cloud Run | 10/10 checks; client round-trip p50 1.6 s; WhatsApp receipt with buttons delivered (webhook status) | `scripts/live_smoke.py`, run log in `eval/results/` |
 
 **Eval sets.** The ship bar is set on the **real** set: our own voices at a real counter, quiet and with TV noise, plus a role-swapped holdout (clips stay in a private bucket, never in this repo). The synthetic set (690 clips, 20 Gemini TTS voices, 249 with noise) was used for development only, and the prompts were frozen before the real run so they are not tuned to it.
 
@@ -90,11 +91,11 @@ uv run --with "google-cloud-aiplatform[adk,agent_engines]>=2.2,<3" \
 | `app/ledger` | guard, name and number parsing, hash chain, Firestore transactions |
 | `app/verifier` | customer confirmation (Gemini audio) and the commit rule |
 | `app/notifier` | WhatsApp Cloud API, outbox, reminders, `/pay`, `/proof`, webhook |
-| `app/gateway` | flows, shop auth, Gemini Enterprise agent auth |
+| `app/gateway` | flows, shop auth, Gemini Enterprise agent auth, customer payment claims |
 | `ge_agent` | ADK agent for Agent Runtime + Gemini Enterprise |
 | `pwa` | the phone app (plain JS) |
 | `prompts` | versioned prompts (v4 live; v3 gave the official real-set numbers) |
-| `scripts` | eval, demo reset, chain check, live smoke, holdout 2 pipeline |
+| `scripts` | eval, demo reset, chain check, live smoke, holdout 2 pipeline, button template submit |
 | `video` | demo video: HyperFrames projects for the AI parts, script, subtitles, `assemble.ps1` |
 | `evidence` | Gemini Enterprise registration (API read), Agent Runtime answers, tamper demo, test run |
 | `tests` | unit + emulator tests, including the unhappy paths |
@@ -102,13 +103,13 @@ uv run --with "google-cloud-aiplatform[adk,agent_engines]>=2.2,<3" \
 ## Known limits
 
 - **Gemini Enterprise web app needs an organization account.** The agent is deployed on Agent Runtime and registered in a Gemini Enterprise app (state ENABLED), and it answers through the Agent Runtime API; using it inside the GE web app needs a Workspace or Cloud Identity user.
-- **WhatsApp:** receipts and reminders use the approved templates outside the 24-hour customer service window, free text inside it. The proof voice note needs the window (a customer message opens it). Test number, one allowlisted recipient.
+- **WhatsApp:** buttons (interactive messages) and the proof voice note need the 24-hour customer service window (a customer message opens it). Outside it, receipts and reminders use the approved templates without buttons; templates with the same buttons are submitted and pending approval. Test number, one allowlisted recipient.
 - **Real-voice eval:** 82 clips from 2 speakers, below the 90% owner and 87.5% verifier ship bars. Every miss asks again or returns unavailable; none wrote a wrong entry. Gemini latency spikes cause timeouts (shown as "unavailable", the owner retries).
 - **Browser voice for read-back.** Gemini TTS missed the 0.8 s budget on new sentences, so the phone's own Hindi voice speaks the read-back (fixed sentences use cached Gemini TTS).
 ## Next steps
 
 - **Model Armor** screening of model inputs and outputs.
-- **A template for proof outside the 24-hour window** (a utility template with the `/proof` link), so proof does not need the customer to message first.
+- **Button templates outside the 24-hour window** (`udhaar_receipt_btn_hi`, `udhaar_reminder_btn_hi`, submitted 6 Dec, pending) and a proof template with the `/proof` link.
 - More real voices (more speakers, real shop noise) before raising the ship bar claims.
 - Multi-shop onboarding and the owner's own WhatsApp Business number.
 

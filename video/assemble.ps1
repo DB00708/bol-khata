@@ -5,14 +5,14 @@
 # Trim dead time at the start of a take:   ... -Take1Start 2.5 -Take2Start 1.0
 # Test the cut without takes (green slates):   ... -Placeholder
 #
-# Layout (default lengths): 0:00 hook (AI, 15 s) | 0:15 take 1 (53 s) | 1:08 take 2 (21.5 s)
+# Layout (default lengths): 0:00 hook (AI, 15 s) | 0:15 take 1 (37 s) | 0:52 take 2 (37.5 s)
 #                           | 1:29.5 architecture + GE (AI, 15 s) | 1:44.5 impact + end card (AI, 15 s) = 1:59.5
 # If you change -Take1Len or -Take2Len, move the matching cues in subs.srt by the same amount.
 param(
   [double]$Take1Start = 0,
-  [double]$Take1Len = 53,
+  [double]$Take1Len = 37,
   [double]$Take2Start = 0,
-  [double]$Take2Len = 21.5,
+  [double]$Take2Len = 37.5,
   [string]$Out = "out/bolkhata_demo.mp4",
   [switch]$Placeholder,
   [switch]$NoSubs
