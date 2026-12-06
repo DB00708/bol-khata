@@ -10,3 +10,8 @@ No third-party or copyrighted music. The WAV files stay local (`video/raw/music/
 | Resolve | `m3_resolve.wav` | Architecture, numbers, end card |
 
 Narration: Gemini TTS on Vertex AI (voice Sadaltager). The dispute voice note is the stored exchange clip of the filmed entry.
+
+## Final cut (6 Dec 2026)
+
+The final cut has no music. The owner asked for narration only.
+Build it with `assemble.ps1 -NoMusic`. The music bed stays in the script as an option.

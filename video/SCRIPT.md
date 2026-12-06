@@ -1,7 +1,7 @@
 # Bol Khata: demo video script (final cut)
 
 Length: **1:54.9** (limit 2:00). Build: `powershell -ExecutionPolicy Bypass -File video/assemble.ps1 -Out out/BolKhata_demo_final.mp4`.
-Narration (hook only): Gemini TTS. Music: see `MUSIC.md`. Reviews: see `REVIEW.md`.
+Narration (start to end): Gemini TTS, voice Sadaltager. Hook lines: `clips_hook/hook.txt`. Lines after the hook: `narrate.py`. No music in the final cut (see `MUSIC.md`). Reviews: see `REVIEW.md`.
 
 | Time | Part | Source |
 | --- | --- | --- |

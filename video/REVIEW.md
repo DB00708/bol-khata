@@ -14,3 +14,14 @@ Open items (not fixed, by decision or for lack of footage):
 - Narration is Gemini TTS; "nani" and "khata" sound non-native.
 - Small text on the dashboard and the architecture diagram is hard to read at phone size.
 - Integrated loudness is -17.3 LUFS (target was -14).
+
+## Round 3: narration from start to end, no music (6 Dec 2026)
+
+Owner feedback on round 2: remove the music, and explain every scene by voice.
+
+- `narrate.py` adds 12 Gemini TTS lines after the hook (28.3 s to 113.8 s). It leaves 41.0 to 48.5 s free for the customer's voice note.
+- `assemble.ps1 -NoMusic` mixes the narration and drops the music bed.
+- Burned captions: hook only. Later scenes have their own on-screen labels. The full `subs.srt` is the YouTube caption file.
+- Checks: 1:54.9, 1080p, H.264 + AAC, -13.5 LUFS. Longest silent gap 2.6 s (cut to the architecture card).
+- Gemini 3.8 Flash review: 6.8 / 6.5 / 7.2. Narration clear throughout. No personal data seen.
+- Still open: no live shot of the spoken entry at the counter; small text on the dashboard and architecture card.

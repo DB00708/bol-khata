@@ -45,14 +45,24 @@ for ($i = 0; $i -lt $segs.Count; $i++) {
 $total = $t
 $n = $segs.Count
 $pairs = (0..($n - 1) | ForEach-Object { "[v$_][a$_]" }) -join ""
-$filters += "$($pairs)concat=n=$($n):v=1:a=1[vc][dialog]"
+$filters += "$($pairs)concat=n=$($n):v=1:a=1[vc][seg]"
+# Narration after the hook (video/narrate.py writes raw/vo_rest.wav on the video timeline).
+$voIdx = -1
+if (Test-Path "raw/vo_rest.wav") {
+  $voIdx = $n
+  $inputs += @("-i", "raw/vo_rest.wav")
+  $filters += "[$($voIdx):a]aresample=48000,aformat=channel_layouts=stereo,volume=1.5[vo]"
+  $filters += "[seg][vo]amix=inputs=2:normalize=0:duration=first[dialog]"
+} else {
+  $filters += "[seg]anull[dialog]"
+}
 
 if ($NoMusic) {
   $filters += "[dialog]anull[mix]"
 } else {
   # m1 under the story, silent at the turn (21.5 s); m2 (looped once) under the product; m3 from the architecture card on.
   $demoStart = $starts[1]; $archStart = $starts[2]
-  $k = $n
+  $k = $n + $(if ($voIdx -ge 0) { 1 } else { 0 })
   $inputs += @("-i", "raw/music/m1_tension.wav", "-i", "raw/music/m2_warm.wav", "-i", "raw/music/m2_warm.wav", "-i", "raw/music/m3_resolve.wav")
   $m2Len = $archStart + 1.5 - 22.0
   $filters += "[$($k):a]atrim=0:21.6,afade=t=in:d=1.5,afade=t=out:st=19.4:d=2.2,asetpts=PTS-STARTPTS[m1]"
@@ -70,7 +80,13 @@ if ($NoSubs) {
   $filters += "[vc]null[v]"
 } else {
   $style = "FontName=Arial,FontSize=13,PrimaryColour=&H00FFFFFF,OutlineColour=&H99000000,BorderStyle=3,Outline=5,Shadow=0,MarginV=28"
-  $filters += "[vc]subtitles=subs.srt:force_style='$style'[v]"
+  # Burn only the hook captions (cues 1 to 7). Later scenes have their own on-screen labels;
+  # the full subs.srt goes to YouTube as the caption file.
+  $cues = ((Get-Content subs.srt -Raw -Encoding UTF8) -split "(?
+){2,}" | Where-Object { $_.Trim() }) | Select-Object -First 7
+  New-Item -ItemType Directory -Force -Path raw/work | Out-Null
+  [IO.File]::WriteAllText((Join-Path (Get-Location) "raw/work/subs_burn.srt"), (($cues -join "`n`n") + "`n"), (New-Object Text.UTF8Encoding $false))
+  $filters += "[vc]subtitles=raw/work/subs_burn.srt:force_style='$style'[v]"
 }
 New-Item -ItemType Directory -Force -Path (Split-Path $Out) | Out-Null
 $graph = $filters -join ";"

@@ -25,3 +25,51 @@ He apologised. But she never trusted that book again.
 7
 00:00:21,500 --> 00:00:27,400
 So I built Bol Khata: a ledger where every entry has both voices as proof.
+
+8
+00:00:28,300 --> 00:00:32,650
+On the shopkeeper's dashboard, two entries just came in by voice.
+
+9
+00:00:33,400 --> 00:00:40,550
+Ramesh gets each receipt on WhatsApp. He taps Sahi hai on one, and Galat hai on the other.
+
+10
+00:00:48,700 --> 00:00:55,450
+That is the proof: the shopkeeper's words, and Ramesh's own haan.
+
+11
+00:00:55,600 --> 00:01:00,830
+He agrees. The Pay button now asks for the full amount, and opens his UPI app.
+
+12
+00:01:02,200 --> 00:01:07,590
+He sends the payment screenshot. Gemini reads it, and code checks it against the bill.
+
+13
+00:01:08,000 --> 00:01:14,030
+Nothing is recorded yet. The shopkeeper verifies every payment, then taps Accept.
+
+14
+00:01:15,200 --> 00:01:19,790
+Ramesh hears back by name: Gupta ji confirmed the payment.
+
+15
+00:01:19,940 --> 00:01:23,410
+And the ledger keeps the proof for every entry.
+
+16
+00:01:25,200 --> 00:01:34,310
+A Gemini agent proposes each entry. A second Gemini call checks the customer's reply. Only then does code write it.
+
+17
+00:01:34,460 --> 00:01:39,690
+The same ledger runs as an agent, registered in Gemini Enterprise.
+
+18
+00:01:40,200 --> 00:01:48,350
+Measured on eighty-two real voice clips: zero wrong entries saved, eighty-six percent accuracy, and about eight paise per entry.
+
+19
+00:01:49,000 --> 00:01:53,910
+Bol Khata. Every entry has both voices as proof.
